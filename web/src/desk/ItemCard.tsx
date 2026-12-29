@@ -177,13 +177,13 @@ function SuggestionArea({ say, inspectionId, item }: { say: Say; inspectionId: s
   const slow = useWaitedLong(item.updatedAt, say.state === "waiting");
   const again = <button type="button" className="btn" disabled={busy} onClick={() => act(() => actions.suggest(inspectionId, item.id))}>{busy ? "Asking" : "Ask again"}</button>;
   const isMark = questionFor(item) === "new_mark";
-  const choose = isMark ? "Read both notes and say if anything is new." : "Read both notes and choose the label yourself.";
+  const choose = item.decision ? "You chose this one yourself." : isMark ? "Read both notes and say if anything is new." : "Read both notes and choose the label yourself.";
 
   if (say.state === "none") return null;
   if (say.state === "waiting") return (
     <div className="say" data-room={room} aria-busy={!slow}>
       {slow ? <><p className="say-line">No suggestion yet</p><p className="muted">This is taking longer than it should. {choose}</p>{again}</>
-        : <><p className="say-line wait"><Busy>Reading both notes</Busy></p><p className="muted">You can choose now without waiting.</p></>}
+        : <><p className="say-line wait"><Busy>Reading both notes</Busy></p><p className="muted">{item.decision ? choose : "You can choose now without waiting."}</p></>}
       <Problem>{problem}</Problem>
     </div>
   );

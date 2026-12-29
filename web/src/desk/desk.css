@@ -334,10 +334,10 @@ p.say { padding-bottom: 18px; }
   .viewer-top { grid-template-columns: 1fr auto; }
   .viewer-top > .btn { grid-column: 2; grid-row: 1; }
   .viewer-top > .seg { grid-column: 1 / -1; }
-  .viewer-top > .seg button { flex: 1; min-height: 44px; }
+  .viewer-top > .seg button { flex: 1; min-height: 48px; }
   .viewer-pair { grid-template-columns: 1fr; }
   .viewer-pair figure img { max-height: calc((100dvh - 230px) / 2); }
-  .sec-head .seg button { min-height: 42px; }
+  .sec-head .seg button { min-height: 48px; }
   .job { grid-template-columns: 76px minmax(0, 1fr); gap: 8px 14px; padding: 14px; }
   .job-photo { grid-row: 1; }
   .job-what { grid-column: 2; grid-row: 1; align-self: center; }
@@ -390,6 +390,7 @@ p.say { padding-bottom: 18px; }
 .acc-facts dt { color: var(--text-2); font-size: 0.875rem; }
 .acc-facts dd { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
 .misses { margin: 0; padding: 0; list-style: none; }
+.accuracy .misses { margin-top: 12px; }
 .misses li { padding: 18px 20px; }
 .misses li + li { border-top: 1px solid var(--line-soft); }
 .misses dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 16px; margin: 8px 0 0; font-size: 0.9375rem; }
@@ -407,7 +408,7 @@ p.say { padding-bottom: 18px; }
   .table td { white-space: nowrap; }
   .table tbody th span { font-size: 0.8125rem; line-height: 1.4; }
   .accuracy > .seg { width: 100%; }
-  .accuracy > .seg button { flex: 1; min-height: 44px; padding: 0 6px; }
+  .accuracy > .seg button { flex: 1; min-height: 48px; padding: 0 6px; }
   .acc-facts { grid-template-columns: 1fr; }
   .acc-facts > div { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 16px; }
   .misses li { padding: 16px; }

@@ -13,7 +13,7 @@ interface CaseResult {
   outcome: "right" | "unsure" | "wrong" | "failed"; shown: string | null; reason: string; failedChecks: string[];
 }
 interface Half {
-  ranAt: string; model: string;
+  ranAt: string; model: string; prompts: string;
   labels: { total: number; right: number; unsure: number; wrong: number; failed: number; rules: { name: string; how: string; right: number }[] };
   marks: {
     total: number; right: number; newTotal: number; newFound: number; newSentToPerson: number; oldTotal: number; oldCalledNew: number; oldSentToPerson: number;
@@ -30,7 +30,7 @@ interface Notes { moveIn: { rating: number | null; note: string }; moveOut: { ra
 const SETS: { which: Which; name: string; about: string }[] = [
   { which: "held_back", name: "Main test", about: "These items were kept aside and never used to improve the tool, so this is the result to go by." },
   { which: "practice", name: "Practice items", about: "The tool’s instructions could be changed while looking at these items, so expect a better result here than in real use." },
-  { which: "sample", name: "Sample apartment", about: "The one apartment that comes with the tool. It’s a quick check only, because it’s small and the simple rules were written by someone who had read it." },
+  { which: "sample", name: "Sample apartment", about: "This is the apartment that comes with the tool, so it’s a quick check and not a fair test. The tool’s instructions were improved after a miss here, and the simple rules were written by someone who had read it." },
 ];
 
 export default function Accuracy(_: { id: string; room?: string }) {
@@ -62,7 +62,7 @@ export default function Accuracy(_: { id: string; room?: string }) {
                 {ran.map((s) => <button key={s.which} type="button" aria-pressed={s === set} onClick={() => setChosen(s.which)}>{s.name}</button>)}
               </div>
             )}
-            <Result half={half} about={set.about} which={set.which} notes={notes} />
+            <Result half={half} about={set.about} which={set.which} notes={notes} elsewhere={missesElsewhere(results!, set.which)} stale={ran.some((s) => results![s.which]!.ranAt > half.ranAt && results![s.which]!.prompts !== half.prompts)} />
           </>
         ) : problem || results ? <p className="lead-line">{problem || "The test hasn’t been run yet, so there’s nothing to show. Until it has, treat every suggestion as untested and read the notes yourself."}</p>
           : <p className="muted lead-line"><Busy>Loading the results</Busy></p>}
@@ -71,10 +71,18 @@ export default function Accuracy(_: { id: string; room?: string }) {
   );
 }
 
-function Result({ half, about, which, notes }: { half: Half; about: string; which: Which; notes: Map<string, Notes> }) {
+/** Where else it got labels wrong, so a perfect score is never shown on its own. */
+function missesElsewhere(results: Results, shown: Which): string {
+  const others = SETS.filter((s) => s.which !== shown && results[s.which]?.labels.wrong);
+  if (others.length === 0) return "";
+  return `it got ${list(others.map((s) => `${results[s.which]!.labels.wrong} of ${results[s.which]!.labels.total} wrong in the ${s.name.toLowerCase()}`))}`;
+}
+
+function Result({ half, about, which, notes, elsewhere, stale }: { half: Half; about: string; which: Which; notes: Map<string, Notes>; elsewhere: string; stale: boolean }) {
   const { labels: l, marks: m, safety: s } = half;
   const health = useHealth();
   const misses = half.cases.filter((c) => c.outcome !== "right").sort((a, b) => ORDER.indexOf(a.outcome) - ORDER.indexOf(b.outcome));
+  const second = half.cases.filter((c) => c.outcome === "right" && c.shown !== c.answer);
   const best = l.rules.reduce((a, b) => (b.right > a.right ? b : a));
   const gap = l.right - best.right;
   const otherModel = health?.ai.ready && health.ai.model && health.ai.model !== half.model;
@@ -82,7 +90,16 @@ function Result({ half, about, which, notes }: { half: Half; about: string; whic
   return (
     <>
       <section>
-        <p className="acc-main">On {l.total} items that got worse, the suggested label was right for <b>{l.right}</b>. It wasn’t sure about {l.unsure} and picked nothing. It was wrong about {l.wrong}{l.failed > 0 && `, and gave no answer for ${l.failed}`}.</p>
+        <p className="acc-main">
+          {l.right === l.total ? <>On {l.total} items that got worse, the suggested label was right for <b>all {l.total}</b>.</> : (
+            <>On {l.total} items that got worse, the suggested label was right for <b>{l.right}</b>. {list([
+              l.wrong && `${l.wrong} ${l.wrong === 1 ? "was" : "were"} wrong`,
+              l.unsure && `${l.unsure} ${l.unsure === 1 ? "was" : "were"} left to a person because it wasn’t sure`,
+              l.failed && `${l.failed} got no answer`,
+            ].filter((x): x is string => Boolean(x)))}.</>
+          )}
+        </p>
+        {l.right === l.total && <p>That doesn’t mean it never misses. This is a small, made-up set{elsewhere && `, and ${elsewhere}`}.</p>}
         <p className="muted">
           {gap > 0 ? `The best simple rule with no AI in it got ${best.right} right, ${gap} fewer.`
             : gap === 0 ? `The best simple rule with no AI in it got ${best.right} right, the same number. On these items the AI’s labels were no better than a rule.`
@@ -95,8 +112,8 @@ function Result({ half, about, which, notes }: { half: Half; about: string; whic
         <p>{l.total + m.total} items, each with two ratings, two notes and a right answer that was written down before the test. {about}</p>
         <p>{which === "sample"
           ? "The apartment and its notes are made up. The right answers were decided while building the tool."
-          : "The items, the notes and the right answers are all made up. Their author hadn’t seen the tool’s instructions, rules or code. For a few items a second label is also counted as right, because a fair manager could defend either."}</p>
-        <p className="small muted">Run on {day(half.ranAt)} with {half.model}.{otherModel && ` This computer now uses ${health.ai.model}, which these results don’t cover.`}</p>
+          : "The items, notes and right answers are made up. A separate AI wrote them, without seeing the tool’s instructions, rules or code. For a few items a second answer also counts as right, because a fair manager could defend either."}</p>
+        <p className="small muted">Run on {day(half.ranAt)} with {half.model}.{stale && " The tool’s instructions have changed since."}{otherModel && ` This computer now uses ${health.ai.model}, which these results don’t cover.`}</p>
       </section>
 
       <section aria-labelledby="labels">
@@ -148,13 +165,19 @@ function Result({ half, about, which, notes }: { half: Half; about: string; whic
       <section aria-labelledby="misses">
         <h2 id="misses">Every item it didn’t get right <span className="muted">{misses.length}</span></h2>
         {misses.length === 0 ? <p>None in this set.</p> : <ul className="misses card">{misses.map((c) => <Miss key={c.id} c={c} notes={notes.get(c.id)} />)}</ul>}
+        {second.length > 0 && (
+          <>
+            <p>{second.length === 1 ? "One counts" : `${second.length} count`} as right only because a second answer is accepted:</p>
+            <ul className="misses card">{second.map((c) => <Miss key={c.id} c={c} notes={notes.get(c.id)} />)}</ul>
+          </>
+        )}
       </section>
 
       <section aria-labelledby="limits">
         <h2 id="limits">What this test can’t tell you</h2>
         <ul className="acc-limits">
-          <li>How it does on your own notes. These were made up, and real ones may be shorter, messier or in another style.</li>
-          <li>Which answer is right when people disagree. Wear or damage is a judgement, and the right answers here are one author’s.</li>
+          <li>How it does on your own notes. {which === "sample" ? "These were made up, and real ones may be harder." : "These were written by AI and answered by AI, so both may find the same things obvious. Real notes may be harder."} A better test would be real inspections labelled by property managers.</li>
+          <li>Which answer is right when people disagree. Wear or damage is a judgement.</li>
           <li>How well it compares photos, turns speech into notes or picks a trade. Only labels and new marks were tested.</li>
           <li>Small differences. With {l.total + m.total} items, one or two going the other way changes the result.</li>
         </ul>
@@ -175,7 +198,7 @@ function Miss({ c, notes }: { c: CaseResult; notes: Notes | undefined }) {
       <dl>
         {notes && <><dt>Move-in</dt><dd>{side(notes.moveIn)}</dd><dt>Move-out</dt><dd>{side(notes.moveOut)}</dd></>}
         <dt>Right answer</dt><dd>{[c.answer, ...c.alsoAccept].map(word).join(" or ")}</dd>
-        <dt>It said</dt><dd><b>{c.outcome === "failed" ? "No answer" : word(c.shown)}</b>{c.outcome === "wrong" ? " · no warning" : c.outcome === "unsure" ? " · left to a person" : ""}</dd>
+        <dt>It said</dt><dd><b>{c.outcome === "failed" ? "No answer" : word(c.shown)}</b>{c.outcome === "wrong" ? " · no warning" : c.outcome === "unsure" ? " · left to a person" : c.outcome === "right" ? " · accepted" : ""}</dd>
         <dt>Its reason</dt><dd className="muted">{c.reason}</dd>
       </dl>
     </li>

@@ -24,7 +24,7 @@ export default function Home(_: { id: string; room?: string }) {
           <p className="muted">Load the Excel file from the move-in inspection. Then walk the apartment with a phone, and come back here to go through what changed.</p>
         </div>
         <LoadFile />
-        {health && !health.ai.ready && <p className="small muted ai-line">AI is off, so there are no suggested labels. {health.ai.why} Everything else works.</p>}
+        {health && !health.ai.ready && <p className="small muted ai-line">No suggested labels for now. {health.ai.why} Everything else works.</p>}
 
         <section className="recent" aria-labelledby="recent-head">
           <h2 id="recent-head">Recent inspections</h2>

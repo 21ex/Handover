@@ -127,7 +127,7 @@ function Changes({ inspection, ai }: { inspection: Inspection; ai: Health["ai"] 
               : reading > 0 ? `${reading} more kept ${reading === 1 ? "its" : "their"} rating but ${reading === 1 ? "has a note" : "have notes"} to read.`
               : "No note describes a new mark that the ratings missed."}
           </p>
-          {ai && !ai.ready && <p className="lead-line">AI is off. {ai.why} Everything here still works, and you choose each label yourself.</p>}
+          {ai && !ai.ready && <p className="lead-line">No suggested labels for now. {ai.why} Everything else works.</p>}
         </div>
         <p className="need" aria-live="polite">{left === 0 ? "Nothing needs you" : <><b>{left}</b> {left === 1 ? "needs you" : "need you"}</>}</p>
       </div>
