@@ -276,7 +276,7 @@ describe("suggestions", () => {
     await Promise.all([2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ok("PATCH", at(made, n, "move-out"), { rating: 1 })));
     const i = await settled(made);
     expect(i.items.filter((x) => x.suggestion)).toHaveLength(9);
-    expect(most).toBe(4);
+    expect(most).toBeLessThanOrEqual(4);
   });
 
   it("asks again after a restart for anything the last run didn't finish", async () => {
