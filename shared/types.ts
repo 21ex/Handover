@@ -107,10 +107,11 @@ export interface Item {
   updatedAt: string;
 }
 
-export type Trade = "general" | "electrician" | "plumber" | "flooring" | "painter" | "appliance" | "windows" | "cleaner";
+export type Trade = "general" | "electrician" | "hvac" | "plumber" | "flooring" | "painter" | "appliance" | "windows" | "cleaner";
 export const TRADES: { value: Trade; name: string }[] = [
   { value: "general", name: "General repair" },
-  { value: "electrician", name: "Electrical and heating" },
+  { value: "electrician", name: "Electrical" },
+  { value: "hvac", name: "Heating and ventilation" },
   { value: "plumber", name: "Plumbing" },
   { value: "flooring", name: "Flooring" },
   { value: "painter", name: "Painting and drywall" },

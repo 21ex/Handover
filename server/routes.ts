@@ -1,0 +1,691 @@
+import { readFile } from "node:fs/promises";
+import { networkInterfaces } from "node:os";
+import path from "node:path";
+import { serveStatic } from "@hono/node-server/serve-static";
+import { Hono, type Context } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { streamSSE } from "hono/streaming";
+import { z } from "zod";
+import { canFinish, changeOf, fingerprint, fixList, isCurrent, questionFor } from "../shared/compare.ts";
+import { RATINGS, TRADES, type Health, type Inspection, type Item, type Photo, type PhotoCheck, type Rating, type RoomDraft, type Suggestion, type Trade, type When } from "../shared/types.ts";
+import { MAX_FILE_BYTES, readInspectionFile } from "./import.ts";
+import { MAX_PHOTO_BYTES, type PhotoFiles } from "./photos.ts";
+import { contentDisposition, fixListCsv, renderPdf, renderReport, reportFileName } from "./report.ts";
+import { Problem, newId, type Store } from "./store.ts";
+
+/** What the server needs from the AI. Tests pass a stand-in. */
+export interface Ai {
+  health(): Health["ai"];
+  suggest(item: Item): Promise<Suggestion>;
+  checkPhotos(item: Item, read: (p: Photo) => Promise<Buffer>): Promise<PhotoCheck>;
+  draftRoom(room: string, items: Item[], transcript: string): Promise<RoomDraft>;
+  suggestTrades(items: Item[]): Promise<Record<string, Trade>>;
+}
+
+export interface Parts {
+  store: Store;
+  photos: PhotoFiles;
+  ai: Ai;
+  /** The built screens and the test results, both optional. */
+  distDir?: string;
+  accuracyFile?: string;
+  /** How long an item has to be left alone before the AI is asked about it. */
+  waitMs?: number;
+}
+
+// ---- Rules for one item ----
+
+const itemOf = (inspection: Inspection, itemId: string): Item => {
+  const item = inspection.items.find((i) => i.id === itemId);
+  if (!item) throw new Problem("This item isn’t in the inspection any more. Reload the page.", 404);
+  return item;
+};
+
+/** What a photo check rests on: which photos there are, and the notes they are compared with. */
+const photoFacts = (item: Item) =>
+  JSON.stringify([item.moveIn.photos.map((p) => p.id), item.moveOut.photos.map((p) => p.id), item.moveIn.note.trim(), item.moveOut.note.trim()]);
+const hasBothPhotos = (item: Item) => item.moveIn.photos.length > 0 && item.moveOut.photos.length > 0;
+const photoCheckIsCurrent = (item: Item) => item.photoCheck?.basedOn === photoFacts(item);
+
+type MoveOutEdit = z.infer<typeof MoveOutBody>;
+
+/** Rating it, saying why it couldn't be checked, or undoing either. */
+function enterMoveOut(item: Item, edit: MoveOutEdit, stamp: string) {
+  const out = item.moveOut;
+  const status = edit.status ?? (edit.rating ? "rated" : edit.rating === null && out.status === "rated" ? "todo" : out.status);
+  // Notes and reasons are kept exactly as typed. Trimming them here would take away a space someone is still typing after.
+  const reason = edit.notCheckedReason ?? out.notCheckedReason;
+  const rating = status === "rated" ? (edit.rating === undefined ? out.rating : edit.rating) : null;
+
+  if (status !== "rated" && edit.rating) throw new Problem("An item can’t have a rating and be marked as not checked. Choose one.");
+  if (status === "rated" && rating === null) throw new Problem("Pick a rating from 1 to 5.");
+  if (status === "not_checked" && !reason.trim()) throw new Problem("Say why it couldn’t be checked.");
+  if (status !== "not_checked" && edit.notCheckedReason?.trim()) throw new Problem("A reason only goes with an item that couldn’t be checked.");
+
+  const before = JSON.stringify([out.status, out.rating, out.notCheckedReason]);
+  out.status = status;
+  out.rating = rating;
+  out.notCheckedReason = status === "not_checked" ? reason : "";
+  if (edit.note !== undefined) out.note = edit.note;
+  if (edit.via !== undefined) out.via = edit.via;
+  if (JSON.stringify([out.status, out.rating, out.notCheckedReason]) !== before) out.enteredAt = stamp;
+  if (status === "todo") out.via = out.enteredAt = null;
+}
+
+/** After any edit: a decision made on other facts no longer stands, and neither does an answer about them. */
+function dropWhatIsOutOfDate(item: Item, factsBefore: string) {
+  if (fingerprint(item) !== factsBefore) item.decision = null;
+  if (item.suggestion && (!isCurrent(item) || !questionFor(item))) item.suggestion = null;
+  if (item.photoCheck && (!photoCheckIsCurrent(item) || !hasBothPhotos(item))) item.photoCheck = null;
+}
+
+function checkDecision(item: Item, label: string | null) {
+  const change = changeOf(item);
+  if (change === "to_do") throw new Problem("This item hasn’t been walked yet. Rate it first.", 409);
+  if (change === "cannot_compare") throw new Problem("This item can’t be compared, so it doesn’t get a label.", 409);
+  if (!questionFor(item)) throw new Problem("Nothing is noted as changed on this item. Add a note first, then choose a label.", 409);
+  if (change === "worse" && label === null) throw new Problem("This item got worse, so it needs one of the three labels.");
+}
+
+// ---- Asking the AI in the background ----
+
+const AT_ONCE = 4;
+const GIVE_UP_MS = 5 * 60_000;
+
+/** Why a new try failed, when an earlier good answer was kept instead. Otherwise nothing. */
+type Outcome = string | void;
+
+/** Asks after things settle down, never more than a few at once, and only saves an answer that still fits. */
+export class Assistant {
+  private parts: Parts;
+  private timers = new Map<string, NodeJS.Timeout>();
+  private running = new Map<string, { about: string; done: Promise<Outcome> }>();
+  private waiting: (() => void)[] = [];
+  private busy = 0;
+  private opened = new Set<string>();
+
+  constructor(parts: Parts) {
+    this.parts = parts;
+  }
+
+  /** Called after each save that could need an answer. */
+  itemChanged(inspection: Inspection, itemId: string) {
+    const item = itemOf(inspection, itemId);
+    if (questionFor(item) && !isCurrent(item) && !item.decision) this.later(`suggest/${itemId}`, () => this.suggest(inspection.id, itemId));
+    if (hasBothPhotos(item) && !photoCheckIsCurrent(item)) this.later(`photos/${itemId}`, () => this.checkPhotos(inspection.id, itemId));
+    if (fixList(inspection.items).some((i) => !i.trade)) this.later(`trades/${inspection.id}`, () => this.suggestTrades(inspection.id));
+  }
+
+  /** The first time an inspection is opened after a start, ask again for anything the last run never got to. */
+  inspectionOpened(inspection: Inspection) {
+    if (this.opened.has(inspection.id)) return;
+    this.opened.add(inspection.id);
+    const ready = this.parts.ai.health().ready;
+    const failedBefore = (answer: { status: string } | null) => ready && answer?.status === "failed";
+    for (const item of inspection.items) {
+      if (questionFor(item) && !item.decision && (!isCurrent(item) || failedBefore(item.suggestion)))
+        this.later(`suggest/${item.id}`, () => this.suggest(inspection.id, item.id), 0);
+      if (hasBothPhotos(item) && (!photoCheckIsCurrent(item) || (failedBefore(item.photoCheck) && !item.decision)))
+        this.later(`photos/${item.id}`, () => this.checkPhotos(inspection.id, item.id), 0);
+    }
+    if (fixList(inspection.items).some((i) => !i.trade)) this.later(`trades/${inspection.id}`, () => this.suggestTrades(inspection.id), 0);
+  }
+
+  /** `byHand` is a person asking again. Otherwise an item someone has already decided is left alone. */
+  suggest(id: string, itemId: string, byHand = false): Promise<Outcome> {
+    const wanted = () => {
+      const item = this.parts.store.find(id)?.items.find((i) => i.id === itemId);
+      if (!item || !questionFor(item)) return undefined;
+      return byHand || (!item.decision && (!isCurrent(item) || item.suggestion?.status === "failed")) ? item : undefined;
+    };
+    const item = wanted();
+    if (!item) return Promise.resolve();
+    return this.start(`suggest/${itemId}`, fingerprint(item), async () => {
+      const asked = wanted();
+      if (!asked) return;
+      const facts = fingerprint(asked);
+      const answer = await inTime(this.parts.ai.suggest(structuredClone(asked))).catch((error): Suggestion => {
+        console.error("The suggestion failed:", error);
+        return {
+          kind: questionFor(asked)!, status: "failed", label: null, alternative: null, mark: null, evidence: [], checkNext: "", checks: [],
+          reason: "The suggestion couldn’t be made. Choose the label yourself, or ask again.",
+          secondRead: null, model: "", at: new Date().toISOString(), basedOn: facts,
+        };
+      });
+      let kept = undefined as Outcome;
+      await this.save(id, itemId, (now) => {
+        if (fingerprint(now) !== facts || !questionFor(now)) return;
+        // Decided while the AI was thinking. A late "nothing new here" must not take the item out of the review.
+        if (now.decision && !byHand) return;
+        // A failed second try doesn't wipe out a good answer.
+        if (answer.status === "failed" && isCurrent(now) && now.suggestion!.status !== "failed") kept = answer.reason;
+        else now.suggestion = { ...answer, basedOn: facts };
+      });
+      return kept;
+    });
+  }
+
+  checkPhotos(id: string, itemId: string, byHand = false): Promise<Outcome> {
+    const wanted = () => {
+      const item = this.parts.store.find(id)?.items.find((i) => i.id === itemId);
+      if (!item || !hasBothPhotos(item)) return undefined;
+      return byHand || !photoCheckIsCurrent(item) || item.photoCheck?.status === "failed" ? item : undefined;
+    };
+    const item = wanted();
+    if (!item) return Promise.resolve();
+    return this.start(`photos/${itemId}`, photoFacts(item), async () => {
+      const asked = wanted();
+      if (!asked) return;
+      const facts = photoFacts(asked);
+      const read = async (photo: Photo) => (await this.parts.photos.read(photo.file)).data;
+      const answer = await inTime(this.parts.ai.checkPhotos(structuredClone(asked), read)).catch((error): PhotoCheck => {
+        console.error("The photo check failed:", error);
+        return {
+          status: "failed", sameView: "no", differences: [], mismatch: "The photos couldn’t be compared. Look at them yourself, or ask again.",
+          checkNext: "", model: "", at: new Date().toISOString(), basedOn: facts,
+        };
+      });
+      let kept = undefined as Outcome;
+      await this.save(id, itemId, (now) => {
+        if (photoFacts(now) !== facts) return;
+        if (answer.status === "failed" && photoCheckIsCurrent(now) && now.photoCheck!.status !== "failed") kept = answer.mismatch;
+        else now.photoCheck = { ...answer, basedOn: facts };
+      });
+      return kept;
+    });
+  }
+
+  private suggestTrades(id: string): Promise<Outcome> {
+    const tried = new Set<string>();
+    const lacking = () => fixList(this.parts.store.find(id)?.items ?? []).filter((i) => !i.trade && !tried.has(i.id));
+    // One request at a time for each inspection. Repairs added meanwhile go into the next round.
+    return this.start(`trades/${id}`, "all", async () => {
+      for (let asked = lacking(); asked.length > 0 && this.parts.ai.health().ready; asked = lacking()) {
+        for (const item of asked) tried.add(item.id);
+        const answer = await inTime(this.parts.ai.suggestTrades(structuredClone(asked)));
+        await this.parts.store.update(id, (inspection) => {
+          for (const item of fixList(inspection.items)) {
+            const trade = answer[item.id];
+            // Someone may have chosen while the AI was thinking. Their choice stays.
+            if (!item.trade && TRADES.some((t) => t.value === trade)) item.trade = trade!;
+          }
+        });
+      }
+    });
+  }
+
+  /** Stops asking. Answers already on their way are dropped with the process. */
+  stop() {
+    for (const timer of this.timers.values()) clearTimeout(timer);
+    this.timers.clear();
+  }
+
+  /** Waits until nothing is planned or running. */
+  async idle(): Promise<void> {
+    while (this.timers.size || this.running.size) {
+      await Promise.all([...this.running.values()].map((r) => r.done));
+      await new Promise((r) => setTimeout(r, 5));
+    }
+  }
+
+  private save(id: string, itemId: string, edit: (item: Item) => void) {
+    return this.parts.store.update(id, (inspection) => {
+      const item = inspection.items.find((i) => i.id === itemId);
+      if (item) edit(item);
+    });
+  }
+
+  private later(key: string, ask: () => Promise<Outcome>, wait = this.parts.waitMs ?? 1200) {
+    clearTimeout(this.timers.get(key));
+    const timer = setTimeout(() => {
+      this.timers.delete(key);
+      void ask();
+    }, wait);
+    this.timers.set(key, timer);
+  }
+
+  /** Asking about the same facts twice joins the request already under way. Never rejects. */
+  private start(key: string, about: string, work: () => Promise<Outcome>): Promise<Outcome> {
+    clearTimeout(this.timers.get(key));
+    this.timers.delete(key);
+    const already = this.running.get(key);
+    if (already?.about === about) return already.done;
+    const run = { about, done: Promise.resolve() as Promise<Outcome> };
+    run.done = this.inTurn(work)
+      .catch((error): Outcome => {
+        // Deleted while the AI was thinking, or AI is off. Neither needs a person to do anything.
+        if (!(error instanceof Problem && error.status === 404) && error?.name !== "AiUnavailable") console.error("Background work failed:", error);
+      })
+      .finally(() => {
+        if (this.running.get(key) === run) this.running.delete(key);
+      });
+    this.running.set(key, run);
+    return run.done;
+  }
+
+  private async inTurn(work: () => Promise<Outcome>): Promise<Outcome> {
+    if (this.busy >= AT_ONCE) await new Promise<void>((go) => this.waiting.push(go));
+    else this.busy++;
+    try {
+      return await work();
+    } finally {
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.busy--;
+    }
+  }
+}
+
+/** The AI has its own time limits. This one only stops a lost answer from holding a place in the line for good. */
+async function inTime<T>(answer: Promise<T>): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const limit = new Promise<never>((_, fail) => {
+    timer = setTimeout(() => fail(new Error("no answer in time")), GIVE_UP_MS);
+    timer.unref();
+  });
+  try {
+    return await Promise.race([answer, limit]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ---- What a request may contain ----
+
+const text = (what: string, longest: number) =>
+  z.string({ error: `${what} has to be text.` }).max(longest, { error: `${what} is too long. Keep it under ${longest} letters.` });
+const needed = (what: string, longest: number) => text(what, longest).trim().min(1, { error: `${what} is missing.` });
+const ratingOrNone = z.union([z.null(), ...RATINGS.map((r) => z.literal(r.value))], { error: "A rating has to be a whole number from 1 to 5." }) as z.ZodType<Rating | null>;
+const label = z.enum(["wear", "damage", "maintenance"], { error: "The label has to be Normal wear, Damage or Maintenance." });
+
+const MoveOutBody = z.object({
+  rating: ratingOrNone.optional(),
+  note: text("The note", 2000).optional(),
+  status: z.enum(["todo", "rated", "not_checked"], { error: "That isn’t something an item can be marked as." }).optional(),
+  notCheckedReason: text("The reason", 500).optional(),
+  via: z.enum(["tap", "voice"], { error: "An entry is either tapped or spoken." }).nullable().optional(),
+});
+const NewItemBody = z.object({
+  room: needed("The room", 80),
+  name: needed("What to check", 120),
+  ageAtMoveIn: text("The age", 80).trim().default(""),
+  rating: ratingOrNone.default(null),
+  note: text("The note", 2000).trim().default(""),
+});
+const DecisionBody = z.object({ label: label.nullable(), note: text("The note", 2000).trim().default("") });
+const TradeBody = z.object({ trade: z.enum(TRADES.map((t) => t.value) as [Trade, ...Trade[]], { error: "That isn’t one of the trades on the list." }) });
+const FinishedBody = z.object({ finished: z.boolean({ error: "Say whether the report is finished or not." }) });
+const DraftBody = z.object({ room: needed("The room", 80), transcript: needed("What was said about the room", 10_000) });
+
+async function bodyOf<T>(c: Context, shape: z.ZodType<T>): Promise<T> {
+  const sent = await c.req.json().catch(() => null);
+  if (typeof sent !== "object" || sent === null || Array.isArray(sent)) throw new Problem("That couldn’t be read. Reload the page and try again.");
+  const result = shape.safeParse(sent);
+  if (!result.success) throw new Problem(result.error.issues[0]!.message);
+  return result.data;
+}
+
+async function formOf(c: Context): Promise<FormData> {
+  return c.req.raw.formData().catch(() => {
+    throw new Problem("The file didn’t arrive in one piece. Try again.");
+  });
+}
+
+/** A phone that lost signal sends the same change again with the same id. */
+function changeIdOf(c: Context): string | undefined {
+  const id = c.req.header("x-change-id")?.trim();
+  if (id && id.length > 100) throw new Problem("The change id is too long. Reload the page and try again.");
+  return id || undefined;
+}
+
+// ---- Who may change things ----
+
+const DEV_SCREENS_PORT = "4311"; // `npm run dev` serves the screens here and passes requests on
+
+/** Other websites open in the same browser must not be able to change anything. Tools without a browser send no origin. */
+function fromAnotherSite(c: Context): boolean {
+  const site = c.req.header("sec-fetch-site");
+  if (site === "same-origin") return false;
+  if (site === "cross-site") return true;
+  const origin = c.req.header("origin");
+  if (!origin) return false;
+  if (!URL.canParse(origin)) return true;
+  const from = new URL(origin);
+  if (from.host === c.req.header("host")) return false;
+  return !(from.port === DEV_SCREENS_PORT && isThisComputer(from.hostname));
+}
+
+function isThisComputer(host: string): boolean {
+  if (host === "localhost" || host === "127.0.0.1" || host === "[::1]") return true;
+  return Object.values(networkInterfaces()).some((list) => list?.some((a) => a.address === host));
+}
+
+// ---- The routes ----
+
+export function createApp(parts: Parts) {
+  const { store, photos, ai } = parts;
+  const assistant = new Assistant(parts);
+  const app = new Hono();
+
+  app.onError((error, c) => {
+    if (error instanceof Problem) return c.json({ error: error.message }, error.status, error.status === 403 ? { connection: "close" } : undefined);
+    console.error(error);
+    const full = (error as NodeJS.ErrnoException).code === "ENOSPC";
+    return c.json({ error: full ? "Nothing was saved because this computer’s disk is full. Free some space and try again." : "Something went wrong and nothing was saved. Try again." }, 500);
+  });
+
+  app.use(async (c, next) => {
+    if (!["GET", "HEAD", "OPTIONS"].includes(c.req.method) && fromAnotherSite(c))
+      throw new Problem("Changes can only be made from the tool’s own pages.", 403);
+    await next();
+    c.header("x-content-type-options", "nosniff");
+  });
+  app.use("/api/*", async (c, next) => {
+    await next();
+    if (!c.res.headers.has("cache-control")) c.header("cache-control", "no-store");
+  });
+
+  const limit = (megabytes: number, message: string) =>
+    bodyLimit({
+      maxSize: megabytes * 1024 * 1024,
+      onError: async (c) => {
+        await letItArrive(c.req.raw.body);
+        return c.json({ error: message }, 413, { connection: "close" });
+      },
+    });
+  const roomForForm = 1; // the form around a file takes a little space too
+  const fileLimit = limit(MAX_FILE_BYTES / 1024 / 1024 + roomForForm, "This file is bigger than 10 MB. Remove any pictures from it and load it again.");
+  const photoLimit = limit(MAX_PHOTO_BYTES / 1024 / 1024 + roomForForm, "That photo is bigger than 12 MB. Choose a smaller one.");
+  const textLimit = limit(1, "That is too much text to save at once.");
+
+  /** Edits one item, clears what no longer fits, saves, and asks the AI about it if needed. */
+  async function changeItem(c: Context, edit: (item: Item, stamp: string) => void): Promise<Inspection> {
+    const itemId = c.req.param("itemId")!;
+    const saved = await store.update(
+      c.req.param("id")!,
+      (inspection, stamp) => {
+        const item = itemOf(inspection, itemId);
+        const facts = fingerprint(item);
+        edit(item, stamp);
+        dropWhatIsOutOfDate(item, facts);
+      },
+      changeIdOf(c),
+    );
+    assistant.itemChanged(saved, itemId);
+    return saved;
+  }
+
+  app.get("/api/health", (c) => c.json({ ok: true, ai: ai.health() } satisfies Health));
+
+  app.get("/api/inspections", (c) => c.json(store.list()));
+
+  app.post("/api/inspections/import", fileLimit, async (c) => {
+    const file = (await formOf(c)).get("file");
+    const changeId = changeIdOf(c);
+    const already = store.createdBy(changeId);
+    if (already) return c.json(already);
+    if (!(file instanceof File)) throw new Problem("No file arrived. Choose the Excel file with the move-in inspection.");
+    const imported = await readInspectionFile(Buffer.from(await file.arrayBuffer()), file.name);
+    return c.json(await store.create(imported, changeId));
+  });
+
+  app.get("/api/inspections/:id", (c) => {
+    const inspection = store.get(c.req.param("id"));
+    assistant.inspectionOpened(inspection);
+    return c.json(inspection);
+  });
+
+  app.delete("/api/inspections/:id", async (c) => {
+    const gone = await store.remove(c.req.param("id"));
+    await photos.remove(gone.items.flatMap((i) => [...i.moveIn.photos, ...i.moveOut.photos]).map((p) => p.file));
+    return c.json({ ok: true });
+  });
+
+  app.get("/api/inspections/:id/events", (c) => {
+    const id = c.req.param("id");
+    const seen = c.req.header("last-event-id");
+    const now = store.get(id).updatedAt;
+    return streamSSE(c, async (stream) => {
+      // Says hello with the current version, so a phone that was offline catches up when it reconnects.
+      const toSend: string[] = seen === now ? [] : [now];
+      let wake = () => {};
+      const stop = store.subscribe(id, (updatedAt) => {
+        toSend.push(updatedAt);
+        wake();
+      });
+      stream.onAbort(() => {
+        stop();
+        wake();
+      });
+      while (!stream.aborted) {
+        const next = toSend.shift();
+        if (next) {
+          await stream.writeSSE({ data: JSON.stringify({ updatedAt: next }), id: next });
+          continue;
+        }
+        let quiet: NodeJS.Timeout | undefined;
+        const heard = await new Promise<boolean>((done) => {
+          wake = () => done(true);
+          quiet = setTimeout(() => done(false), 25_000);
+        });
+        clearTimeout(quiet);
+        if (!heard) await stream.write(": still here\n\n");
+      }
+      stop();
+    });
+  });
+
+  app.patch("/api/inspections/:id/items/:itemId/move-out", textLimit, async (c) => {
+    const edit = await bodyOf(c, MoveOutBody);
+    if (Object.values(edit).every((v) => v === undefined)) throw new Problem("There was nothing to save.");
+    return c.json(await changeItem(c, (item, stamp) => enterMoveOut(item, edit, stamp)));
+  });
+
+  app.post("/api/inspections/:id/items", textLimit, async (c) => {
+    const entry = await bodyOf(c, NewItemBody);
+    const saved = await store.update(
+      c.req.param("id"),
+      (inspection) => {
+        const known = inspection.rooms.find((r) => r.toLowerCase() === entry.room.toLowerCase());
+        if (!known) inspection.rooms.push(entry.room);
+        inspection.items.push({
+          id: newId(),
+          number: Math.max(0, ...inspection.items.map((i) => i.number)) + 1,
+          room: known ?? entry.room,
+          name: entry.name,
+          ageAtMoveIn: entry.ageAtMoveIn,
+          moveIn: { rating: entry.rating, note: entry.note, photos: [] },
+          moveOut: { rating: null, note: "", photos: [], status: "todo", notCheckedReason: "", via: null, enteredAt: null },
+          addedLater: true,
+          suggestion: null,
+          photoCheck: null,
+          decision: null,
+          trade: null,
+          updatedAt: "",
+        });
+      },
+      changeIdOf(c),
+    );
+    return c.json(saved);
+  });
+
+  app.post("/api/inspections/:id/items/:itemId/photos/:when", photoLimit, async (c) => {
+    const { id, itemId, when } = c.req.param();
+    const form = await formOf(c); // always read to the end, or the connection can't be used again
+    if (when !== "moveIn" && when !== "moveOut") throw new Problem("A photo is either from move-in or from move-out.");
+    itemOf(store.get(id!), itemId!); // before saving a file for an item that isn't there
+    if (store.hasApplied(id!, changeIdOf(c))) return c.json(store.get(id!));
+
+    const file = form.get("photo");
+    if (!(file instanceof File)) throw new Problem("No photo arrived. Take it again.");
+    const [width, height] = ["width", "height"].map((side) => Number(form.get(side)));
+    if (![width, height].every((n) => Number.isInteger(n) && n! > 0 && n! <= 20_000)) throw new Problem("The size of the photo is missing. Take it again.");
+
+    const photo = await photos.save(Buffer.from(await file.arrayBuffer()), { width: width!, height: height! });
+    const isKept = (i: Inspection) => itemOf(i, itemId!)[when as When].photos.some((p) => p.id === photo.id);
+    try {
+      const saved = await changeItem(c, (item) => void item[when as When].photos.push(photo));
+      // The same photo sent twice at the same moment: the first one counts.
+      if (!isKept(saved)) await photos.remove([photo.file]);
+      return c.json(saved);
+    } catch (error) {
+      await photos.remove([photo.file]);
+      throw error;
+    }
+  });
+
+  app.delete("/api/inspections/:id/items/:itemId/photos/:photoId", async (c) => {
+    const { photoId } = c.req.param();
+    const gone: string[] = [];
+    const saved = await changeItem(c, (item) => {
+      for (const side of [item.moveIn, item.moveOut]) {
+        gone.push(...side.photos.filter((p) => p.id === photoId).map((p) => p.file));
+        side.photos = side.photos.filter((p) => p.id !== photoId);
+      }
+      if (gone.length === 0) throw new Problem("This photo was already removed.", 404);
+    });
+    await photos.remove(gone);
+    return c.json(saved);
+  });
+
+  app.post("/api/inspections/:id/items/:itemId/suggest", async (c) => {
+    const { id, itemId } = c.req.param();
+    if (!questionFor(itemOf(store.get(id), itemId))) throw new Problem("There is nothing to suggest for this item.", 409);
+    const failed = await assistant.suggest(id, itemId, true);
+    if (failed) throw new Problem(`${failed} The earlier suggestion is still here.`, 503);
+    return c.json(store.get(id));
+  });
+
+  app.post("/api/inspections/:id/items/:itemId/check-photos", async (c) => {
+    const { id, itemId } = c.req.param();
+    if (!hasBothPhotos(itemOf(store.get(id), itemId))) throw new Problem("Add a photo from both dates first, then they can be compared.", 409);
+    const failed = await assistant.checkPhotos(id, itemId, true);
+    if (failed) throw new Problem(`${failed} The earlier answer is still here.`, 503);
+    return c.json(store.get(id));
+  });
+
+  app.post("/api/inspections/:id/draft-room", textLimit, async (c) => {
+    const inspection = store.get(c.req.param("id"));
+    const { room, transcript } = await bodyOf(c, DraftBody);
+    const here = inspection.items.filter((i) => i.room.toLowerCase() === room.toLowerCase());
+    if (here.length === 0) throw new Problem(`There is no room called “${room}” in this inspection.`, 404);
+    try {
+      return c.json(await inTime(ai.draftRoom(here[0]!.room, structuredClone(here), transcript)));
+    } catch (error) {
+      if ((error as Error).name === "AiUnavailable") throw new Problem((error as Error).message, 503);
+      console.error("The room draft failed:", error);
+      throw new Problem("The notes couldn’t be turned into entries. Your words are still here. Try again, or enter the items by hand.", 502);
+    }
+  });
+
+  app.put("/api/inspections/:id/items/:itemId/decision", textLimit, async (c) => {
+    const choice = await bodyOf(c, DecisionBody);
+    const saved = await changeItem(c, (item, stamp) => {
+      checkDecision(item, choice.label);
+      const suggested = isCurrent(item) && item.suggestion!.status !== "failed" ? item.suggestion!.label : null;
+      item.decision = { ...choice, suggested, at: stamp };
+    });
+    return c.json(saved);
+  });
+  app.delete("/api/inspections/:id/items/:itemId/decision", async (c) => c.json(await changeItem(c, (item) => void (item.decision = null))));
+
+  app.put("/api/inspections/:id/items/:itemId/trade", textLimit, async (c) => {
+    const { trade } = await bodyOf(c, TradeBody);
+    return c.json(await changeItem(c, (item) => void (item.trade = trade)));
+  });
+
+  app.put("/api/inspections/:id/finished", textLimit, async (c) => {
+    const { finished } = await bodyOf(c, FinishedBody);
+    const saved = await store.update(
+      c.req.param("id"),
+      (inspection, stamp) => {
+        if (finished) mustBeComplete(inspection);
+        inspection.finishedAt = finished ? (inspection.finishedAt ?? stamp) : null;
+      },
+      changeIdOf(c),
+    );
+    return c.json(saved);
+  });
+
+  // ---- Files to take away. Shown in the page unless ?download is added. ----
+
+  const readPhoto = async (photo: Photo) => (await photos.read(photo.file)).data;
+  const howToOpen = (c: Context) => (c.req.query("download") === undefined ? "inline" : "attachment");
+
+  app.get("/api/inspections/:id/report.html", async (c) => {
+    const inspection = store.get(c.req.param("id"));
+    mustBeComplete(inspection);
+    c.header("content-disposition", contentDisposition(reportFileName(inspection, "html"), howToOpen(c)));
+    return c.html(await renderReport(inspection, readPhoto));
+  });
+  app.get("/api/inspections/:id/report.pdf", async (c) => {
+    const inspection = store.get(c.req.param("id"));
+    mustBeComplete(inspection);
+    const pdf = await renderPdf(await renderReport(inspection, readPhoto)).catch((error) => {
+      if (error?.code === "no_browser") throw new Problem(error.message, 503);
+      console.error("The PDF failed:", error);
+      throw new Problem("The PDF couldn’t be made. Try again, or download the web page and print it.", 500);
+    });
+    return c.body(new Uint8Array(pdf), 200, {
+      "content-type": "application/pdf",
+      "content-disposition": contentDisposition(reportFileName(inspection, "pdf"), howToOpen(c)),
+    });
+  });
+  app.get("/api/inspections/:id/fix-list.csv", (c) => {
+    const inspection = store.get(c.req.param("id"));
+    return c.body(fixListCsv(inspection), 200, {
+      "content-type": "text/csv; charset=utf-8",
+      "content-disposition": contentDisposition(reportFileName(inspection, "csv")),
+    });
+  });
+
+  app.get("/api/accuracy", async (c) => {
+    const results = parts.accuracyFile && (await readFile(parts.accuracyFile, "utf8").catch(() => null));
+    if (!results) throw new Problem("The test set hasn’t been run yet. Run “npm run eval” to see how well the AI does.", 404);
+    return c.body(results, 200, { "content-type": "application/json" });
+  });
+
+  app.get("/photos/:file", async (c) => {
+    const { data, type } = await photos.read(c.req.param("file"));
+    // Names are random and never reused, so a copy never goes out of date.
+    return c.body(new Uint8Array(data), 200, { "content-type": type, "cache-control": "private, max-age=31536000, immutable" });
+  });
+
+  app.all("/api/*", () => {
+    throw new Problem("There is nothing at this address.", 404);
+  });
+
+  // ---- The screens. Any other address is a page inside the tool. ----
+
+  if (parts.distDir) {
+    const dist = parts.distDir;
+    app.use("*", serveStatic({
+      root: dist,
+      onFound: (file, c) => c.header("cache-control", file.includes(`${path.sep}assets${path.sep}`) ? "public, max-age=31536000, immutable" : "no-cache"),
+    }));
+    app.get("*", async (c) => {
+      if (path.extname(c.req.path)) return c.text("Not found", 404);
+      const page = await readFile(path.join(dist, "index.html"), "utf8").catch(() => null);
+      if (!page) return c.text("The screens haven’t been built yet. Stop this and run “npm start”.", 503);
+      return c.html(page, 200, { "cache-control": "no-cache" });
+    });
+  }
+
+  return { app, assistant };
+}
+
+/** A browser only reads the answer once its upload is done. Cutting it off would show a network error instead of the reason. */
+async function letItArrive(body: ReadableStream<Uint8Array> | null) {
+  if (!body || body.locked) return;
+  const reader = body.getReader();
+  for (let size = 0; size < 100 * 1024 * 1024; ) {
+    const { done, value } = await reader.read();
+    if (done) return;
+    size += value.length;
+  }
+}
+
+function mustBeComplete(inspection: Inspection) {
+  const { ok, missing } = canFinish(inspection);
+  if (!ok) throw new Problem(`The report isn’t ready yet: ${missing.join(" and ")}.`, 409);
+}

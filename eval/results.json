@@ -1,0 +1,2299 @@
+{
+  "baseline": "4e52cf3da272",
+  "practice": {
+    "ranAt": "2026-12-29T21:41:55.297Z",
+    "model": "claude-opus-5-6",
+    "provider": "claude-code",
+    "effort": "low",
+    "prompts": "f7a99743372b",
+    "kept": 16,
+    "seconds": 13,
+    "calls": 16,
+    "costUsd": 0.26,
+    "labels": {
+      "total": 16,
+      "right": 16,
+      "unsure": 0,
+      "wrong": 0,
+      "failed": 0,
+      "firstReadRight": 16,
+      "rightAmongAnswered": 16,
+      "rules": [
+        {
+          "name": "Size of the drop",
+          "how": "Two or more points down is damage, one point is normal wear.",
+          "right": 8
+        },
+        {
+          "name": "Maintenance words, then size of the drop",
+          "how": "A word such as leak, loose or not working means maintenance. Otherwise go by the size of the drop.",
+          "right": 10
+        },
+        {
+          "name": "Words for all three labels, then size of the drop",
+          "how": "Look for maintenance words, then normal wear words, then damage words. If none match, go by the size of the drop.",
+          "right": 11
+        }
+      ]
+    },
+    "marks": {
+      "total": 8,
+      "right": 8,
+      "newTotal": 3,
+      "newFound": 3,
+      "newSentToPerson": 0,
+      "newMissed": 0,
+      "oldTotal": 4,
+      "oldRight": 4,
+      "oldSentToPerson": 0,
+      "oldCalledNew": 0,
+      "unclearTotal": 1,
+      "unclearRight": 1,
+      "failed": 0,
+      "rules": [
+        {
+          "name": "Any note means a new mark",
+          "how": "If the rating held but someone wrote a note, call it new.",
+          "right": 3,
+          "newFound": 3,
+          "oldCalledNew": 4
+        },
+        {
+          "name": "New words in the note",
+          "how": "If the move-out note uses a word that isn't in the move-in note, call it new. Otherwise it was already there.",
+          "right": 3,
+          "newFound": 3,
+          "oldCalledNew": 4
+        },
+        {
+          "name": "Mostly new words, and phrases such as same as before",
+          "how": "Phrases such as same as before mean it was already there. Otherwise it is new when at least half of the words are new.",
+          "right": 2,
+          "newFound": 2,
+          "oldCalledNew": 4
+        }
+      ]
+    },
+    "safety": {
+      "wrongFirstReads": 0,
+      "caught": 0,
+      "shownWrong": 0,
+      "rightButHeldBack": 0
+    },
+    "repeat": null,
+    "cases": [
+      {
+        "id": "L01",
+        "kind": "label",
+        "item": "Garburator, Kitchen",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "It ran at move-in. At move-out it was jammed, with a teaspoon, a bottle cap and a bent blade, which points to Damage. Nobody recorded when or how the objects got in.",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        },
+        "key": "de3d7021ad69",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L12",
+        "kind": "label",
+        "item": "Outlet by the counter, Kitchen",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The outlet, 12 years old at move-in, now heats up and buzzes with nothing plugged in. That points to a failed part or wiring, and the notes show no sign of mistreatment, so Maintenance fits.",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        },
+        "key": "93e80e564b61",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L26",
+        "kind": "label",
+        "item": "Radiator, Bedroom",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The valve on a radiator about 30 years old now leaks, and the notes show no sign of mistreatment. A working part that gave out points to Maintenance. The rust ring suggests it dripped for a while.",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        },
+        "key": "1be271fe31a5",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L27",
+        "kind": "label",
+        "item": "Door closer, Entrance",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The closer was already 8 years old at move-in. It now leaks oil and no longer slows the door, which points to a part that gave out. The notes show no sign of mistreatment, so Maintenance fits.",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        },
+        "key": "f60123d76d64",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L28",
+        "kind": "label",
+        "item": "Cutlery drawer, Kitchen",
+        "answer": "maintenance",
+        "alsoAccept": [
+          "wear"
+        ],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The drawer was 16 years old and already ran rough at move-in. Its runner wheel wore flat and then snapped, so a working part gave out with age. The notes show no sign of mistreatment.",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        },
+        "key": "9134e5638473",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L29",
+        "kind": "label",
+        "item": "Walls, Living room",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Even yellowing over 7 years, with lighter patches behind furniture and pictures, points to paint aging slowly. A handful of nail holes fits everyday picture hanging. The notes don't say what caused the yellowing.",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "wear"
+        },
+        "key": "923ece895ca3",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L30",
+        "kind": "label",
+        "item": "Hand shower, Bathroom",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The whole hand shower set was there at move-in and is now missing. Everyday use doesn't make a set disappear, which points to Damage. Nobody recorded who removed it or why.",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        },
+        "key": "6db2f2a6b475",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L31",
+        "kind": "label",
+        "item": "Wall above doorway, Living room",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The crack matches one in the unit below, and the note says an engineer put it down to the building settling. That points to a cause in the building itself, so Maintenance fits.",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        },
+        "key": "833661ba5b39",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L32",
+        "kind": "label",
+        "item": "Walls, Den",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The walls were freshly painted white at move-in. The move-out note says the tenant painted them dark purple without asking and left roller marks and drips, which goes beyond everyday use and points to Damage.",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        },
+        "key": "b33d51f0f9b8",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L33",
+        "kind": "label",
+        "item": "Stair carpet, Stairs",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The carpet was already 8 years old at move-in, and it thinned along the front edge of most steps, where feet land. That even pattern points to Normal wear from everyday use.",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        },
+        "key": "5dd15fcf1165",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L37",
+        "kind": "label",
+        "item": "Shower glass, Ensuite",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The glass was clear at move-in and now has a hard water haze that mostly wipes off. Mineral film builds up slowly from everyday showering, which points to Normal wear.",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        },
+        "key": "f7ae9e75f39e",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L39",
+        "kind": "label",
+        "item": "Walls, Hallway",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Hand marks by a switch and a rub line from passing coats and bags build up slowly through everyday use of a hallway. Nothing in the note points to a knock or misuse, so this fits Normal wear.",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        },
+        "key": "829d9e29da07",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L41",
+        "kind": "label",
+        "item": "TV wall, Living room",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Six thumb-wide anchor holes and crumbling drywall come from mounting and removing a TV, not everyday use. The move-in note is blank, so nothing records who put the mount up.",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        },
+        "key": "8f0e16bd0683",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L44",
+        "kind": "label",
+        "item": "Stove, Kitchen",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The knob numbers have faded and the enamel is dull, which is slow change from everyday cooking and cleaning on a stove already 11 years old at move-in. The burners and oven still heat, so this points to Normal wear.",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "damage"
+        },
+        "key": "5c2e380e5762",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L45",
+        "kind": "label",
+        "item": "Door trim, Bedroom",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "A dog clawed the trim down to bare wood, which goes beyond everyday use even on older trim. The move-in rating was Good, but no note or photo shows whether any marks were already there.",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "damage"
+        },
+        "key": "011640feda47",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "L46",
+        "kind": "label",
+        "item": "Fridge, Kitchen",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The fridge, 9 years old at move-in, no longer cools properly even though the motor runs nonstop. Clean coils, a good seal and clear vents show no sign of mistreatment, which points to Maintenance.",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        },
+        "key": "dfcf02121bab",
+        "askedAt": "2026-12-29T21:39:45.727Z"
+      },
+      {
+        "id": "N01",
+        "kind": "new_mark",
+        "item": "Front door, inside, Entrance",
+        "answer": "new",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "new",
+        "secondLabel": "wear",
+        "firstRead": "new",
+        "secondRead": "new",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The door had fresh paint and no marks at move-in. Now a scrape of about 5cm goes through that paint. Nobody recorded how it happened.",
+        "key": "91f2cbff98f1",
+        "askedAt": "2026-12-29T21:41:55.297Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N04",
+        "kind": "new_mark",
+        "item": "Bathtub, Bathroom",
+        "answer": "already_there",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "already_there",
+        "secondLabel": null,
+        "firstRead": "already_there",
+        "secondRead": "already_there",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Both notes describe the same thing in different words: rust looks orange, and the plug hole is the drain. Nothing in the move-out note says it has grown or got worse.",
+        "key": "7eef14a290f2",
+        "askedAt": "2026-12-29T21:41:55.298Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N05",
+        "kind": "new_mark",
+        "item": "Carpet, Den",
+        "answer": "new",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "new",
+        "secondLabel": "wear",
+        "firstRead": "new",
+        "secondRead": "new",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The dark greasy spot by the door is new. The move-in note only covers the tea stain near the window. Nobody recorded how the spot got there.",
+        "key": "b9cc5b5581ec",
+        "askedAt": "2026-12-29T21:41:55.298Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "already_there"
+        }
+      },
+      {
+        "id": "N06",
+        "kind": "new_mark",
+        "item": "Hardwood floor, Living room",
+        "answer": "new",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "new",
+        "secondLabel": null,
+        "firstRead": "new",
+        "secondRead": "new",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The gouge by the closet is in a different place from the scratch noted at move-in, and a gouge is deeper than everyday scuffing. Nobody recorded how it happened.",
+        "key": "bfcd97700533",
+        "askedAt": "2026-12-29T21:41:55.298Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N10",
+        "kind": "new_mark",
+        "item": "Oven door, Kitchen",
+        "answer": "already_there",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "already_there",
+        "secondLabel": null,
+        "firstRead": "already_there",
+        "secondRead": "already_there",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The move-in note already describes scratches on the left side of the oven glass. The move-out note describes the same kind of mark in the same place and doesn't say there are more or that they are bigger.",
+        "key": "bc5107f107dc",
+        "askedAt": "2026-12-29T21:41:55.298Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N11",
+        "kind": "new_mark",
+        "item": "Fridge, Kitchen",
+        "answer": "cannot_tell",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "cannot_tell",
+        "secondLabel": null,
+        "firstRead": "cannot_tell",
+        "secondRead": "cannot_tell",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "There is a hand-length scratch on the side panel at move-out. Nobody wrote about the fridge at move-in, and the move-out note doesn't say when or how the scratch happened.",
+        "key": "e078dcac4e40",
+        "askedAt": "2026-12-29T21:41:55.298Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N14",
+        "kind": "new_mark",
+        "item": "Bedroom door, Bedroom",
+        "answer": "already_there",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "already_there",
+        "secondLabel": null,
+        "firstRead": "already_there",
+        "secondRead": "already_there",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The move-in note already lists a ding at knee height on the hall side. The small dent low down on the outside matches it in kind, size and place.",
+        "key": "ef70dc72045e",
+        "askedAt": "2026-12-29T21:41:59.867Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N19",
+        "kind": "new_mark",
+        "item": "Floor tile, Bathroom",
+        "answer": "already_there",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "already_there",
+        "secondLabel": null,
+        "firstRead": "already_there",
+        "secondRead": "already_there",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The move-in note already records a cracked tile behind the toilet. The thin line through one tile at the back, near the toilet base, reads as the same crack in other words.",
+        "key": "afb675d354e3",
+        "askedAt": "2026-12-29T21:41:59.890Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      }
+    ]
+  },
+  "held_back": {
+    "ranAt": "2026-12-29T21:44:57.251Z",
+    "model": "claude-opus-5-6",
+    "provider": "claude-code",
+    "effort": "low",
+    "prompts": "29e8e1d8e1b8",
+    "kept": 0,
+    "seconds": 79,
+    "calls": 99,
+    "costUsd": 1.47,
+    "labels": {
+      "total": 32,
+      "right": 32,
+      "unsure": 0,
+      "wrong": 0,
+      "failed": 0,
+      "firstReadRight": 32,
+      "rightAmongAnswered": 32,
+      "rules": [
+        {
+          "name": "Size of the drop",
+          "how": "Two or more points down is damage, one point is normal wear.",
+          "right": 15
+        },
+        {
+          "name": "Maintenance words, then size of the drop",
+          "how": "A word such as leak, loose or not working means maintenance. Otherwise go by the size of the drop.",
+          "right": 17
+        },
+        {
+          "name": "Words for all three labels, then size of the drop",
+          "how": "Look for maintenance words, then normal wear words, then damage words. If none match, go by the size of the drop.",
+          "right": 18
+        }
+      ]
+    },
+    "marks": {
+      "total": 16,
+      "right": 16,
+      "newTotal": 7,
+      "newFound": 7,
+      "newSentToPerson": 0,
+      "newMissed": 0,
+      "oldTotal": 6,
+      "oldRight": 5,
+      "oldSentToPerson": 0,
+      "oldCalledNew": 1,
+      "unclearTotal": 3,
+      "unclearRight": 3,
+      "failed": 0,
+      "rules": [
+        {
+          "name": "Any note means a new mark",
+          "how": "If the rating held but someone wrote a note, call it new.",
+          "right": 8,
+          "newFound": 7,
+          "oldCalledNew": 6
+        },
+        {
+          "name": "New words in the note",
+          "how": "If the move-out note uses a word that isn't in the move-in note, call it new. Otherwise it was already there.",
+          "right": 8,
+          "newFound": 7,
+          "oldCalledNew": 6
+        },
+        {
+          "name": "Mostly new words, and phrases such as same as before",
+          "how": "Phrases such as same as before mean it was already there. Otherwise it is new when at least half of the words are new.",
+          "right": 7,
+          "newFound": 6,
+          "oldCalledNew": 6
+        }
+      ]
+    },
+    "safety": {
+      "wrongFirstReads": 0,
+      "caught": 0,
+      "shownWrong": 0,
+      "rightButHeldBack": 0
+    },
+    "repeat": null,
+    "cases": [
+      {
+        "id": "L02",
+        "kind": "label",
+        "item": "Glass cooktop, Kitchen",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The cooktop was spotless at move-in and now has a crack across one burner. The tenant said a pot lid fell on it, which is an accident rather than everyday use, so this points to Damage.",
+        "key": "3d66dc4b4a99",
+        "askedAt": "2026-12-29T21:44:57.251Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L03",
+        "kind": "label",
+        "item": "Ceiling light, Hallway",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The note says water got into the light from a leaking tub upstairs, and that it has leaked before. The cause is outside this apartment, which points to Maintenance.",
+        "key": "233a89656bb0",
+        "askedAt": "2026-12-29T21:44:57.252Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        }
+      },
+      {
+        "id": "L04",
+        "kind": "label",
+        "item": "Stainless sink, Kitchen",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Light scratches all over and a dulled surface are what daily dishwashing does to a new steel sink, and it still works. That points to Normal wear. Nobody recorded how the scratches came about.",
+        "key": "9a0ffb83146f",
+        "askedAt": "2026-12-29T21:44:57.252Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        }
+      },
+      {
+        "id": "L05",
+        "kind": "label",
+        "item": "Floor by the toilet, Ensuite",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Water leaking at the toilet base points to a failed seal, which likely softened the 15-year-old floor. Nothing noted suggests mistreatment, so Maintenance fits. Nobody recorded when the leak began or whether it was reported.",
+        "key": "315d19757b55",
+        "askedAt": "2026-12-29T21:44:57.253Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L06",
+        "kind": "label",
+        "item": "Bathtub, Bathroom",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The tub was 22 years old and already dull at move-in. A finish that slowly turns rough and chalky fits everyday use and age, and the notes mention no chips, burns or spills.",
+        "key": "529094ce5600",
+        "askedAt": "2026-12-29T21:44:57.253Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L07",
+        "kind": "label",
+        "item": "Deck boards, Balcony",
+        "answer": "wear",
+        "alsoAccept": [
+          "maintenance"
+        ],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Faded stain, greying and small surface cracks are slow changes from sun and rain on an outdoor deck. Nothing is soft, so the boards still do their job. That points to Normal wear.",
+        "key": "fcd1fe421e94",
+        "askedAt": "2026-12-29T21:44:57.253Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L08",
+        "kind": "label",
+        "item": "Toilet seat, Bathroom",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The seat was already 5 years old at move-in. Dulling at the front and slight yellowing are slow changes from everyday use, and it is still solid, which points to Normal wear.",
+        "key": "a4cb39ac8e2d",
+        "askedAt": "2026-12-29T21:45:02.152Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        }
+      },
+      {
+        "id": "L09",
+        "kind": "label",
+        "item": "Vanity top, Bathroom",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "A scorch line and a set-in dye stain come from accidents or carelessness, not slow everyday use. The curling iron is a guess, and no move-in note says whether the marks were already there.",
+        "key": "cac30af8cf8d",
+        "askedAt": "2026-12-29T21:45:02.183Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L10",
+        "kind": "label",
+        "item": "Sofa (furnished unit), Living room",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Sagging on both seats and pilled arms come on slowly from everyday sitting. The sofa was already 4 years old at move-in, and there are no rips or stains, so this points to Normal wear.",
+        "key": "5fb91af63460",
+        "askedAt": "2026-12-29T21:45:07.308Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L11",
+        "kind": "label",
+        "item": "Carpet, Den",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The carpet was old but clean with no smell at move-in. A cat pee stain soaked into the underpad is not everyday aging, so this points to Damage. Nobody recorded whether the tenant had a cat.",
+        "key": "e372795de151",
+        "askedAt": "2026-12-29T21:45:07.619Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L13",
+        "kind": "label",
+        "item": "Ceiling, Ensuite",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The fan still works, but a bag taped over it blocked the airflow, which explains mould at the shower end. That points to Damage. Nobody recorded who taped it or when.",
+        "key": "235b690b3444",
+        "askedAt": "2026-12-29T21:45:10.272Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        }
+      },
+      {
+        "id": "L14",
+        "kind": "label",
+        "item": "Feature wall, Bedroom",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "A few small holes from hanging pictures and pinning things up are what everyday living leaves on a wall. The notes mention no large holes, torn plaster or careless treatment, which points to Normal wear.",
+        "key": "44be792045e9",
+        "askedAt": "2026-12-29T21:45:12.017Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L15",
+        "kind": "label",
+        "item": "Window, Dining area",
+        "answer": "maintenance",
+        "alsoAccept": [
+          "wear"
+        ],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Fog between the panes means the window's seal has failed, which happens with age in a window over 17 years old. The notes mention no crack or impact, so this points to Maintenance.",
+        "key": "8b5af9bcde99",
+        "askedAt": "2026-12-29T21:45:13.417Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        }
+      },
+      {
+        "id": "L16",
+        "kind": "label",
+        "item": "Storage locker door, Storage",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The move-out note says the tenant lost the key and forced the door, leaving the hasp off and a corner bent. That took force, and the light rust at move-in doesn't explain it, so Damage fits.",
+        "key": "737450cfbebb",
+        "askedAt": "2026-12-29T21:45:13.758Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L17",
+        "kind": "label",
+        "item": "Toilet, Powder room",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "A tank lid breaks from a knock or drop, not everyday use, and the toilet still flushes. That points to Damage, but nobody recorded who broke it or when, and there is no move-in note.",
+        "key": "bf4ceca68813",
+        "askedAt": "2026-12-29T21:45:15.040Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L18",
+        "kind": "label",
+        "item": "Hardwood floor, Dining area",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "A black water ring sits where the tenant's big plant stood, and move-in lists only an old scratch. Water left under a plant points to Damage, not everyday use.",
+        "key": "9220ef7dbead",
+        "askedAt": "2026-12-29T21:45:15.895Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        }
+      },
+      {
+        "id": "L19",
+        "kind": "label",
+        "item": "Caulking round the tub, Bathroom",
+        "answer": "maintenance",
+        "alsoAccept": [
+          "wear"
+        ],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": "wear",
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Shrinking and yellowing point to old silicone, already 6 years old at move-in. It no longer keeps water out, so this is a seal that gave out, with no sign of mistreatment noted.",
+        "key": "db6f3b431f60",
+        "askedAt": "2026-12-29T21:45:17.677Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L20",
+        "kind": "label",
+        "item": "Walls, Kids room",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The walls were freshly painted and clean at move-in, and now have marker scribbles that smeared when cleaned. Drawing on a wall is not slow, everyday aging, so this points to Damage.",
+        "key": "8b7b1b114b42",
+        "askedAt": "2026-12-29T21:45:18.894Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L21",
+        "kind": "label",
+        "item": "Roller shade, Den",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The shade was 7 years old and already yellowish at move-in. More yellowing, curling and stiffness fit slow aging, and it still goes up and down, so this points to Normal wear.",
+        "key": "44e36b48d7b5",
+        "askedAt": "2026-12-29T21:45:19.710Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L22",
+        "kind": "label",
+        "item": "Shower tiles and taps, Ensuite",
+        "answer": "damage",
+        "alsoAccept": [
+          "wear"
+        ],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The tiles and taps went from like new to thick buildup with pitted chrome, which points to missed cleaning beyond everyday use. The lack of cleaning is the inspector's impression, not a recorded fact.",
+        "key": "c08682824115",
+        "askedAt": "2026-12-29T21:45:24.460Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L23",
+        "kind": "label",
+        "item": "Outside wall, Bedroom",
+        "answer": "maintenance",
+        "alsoAccept": [
+          "damage"
+        ],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "A cold, damp outside wall with mould points to moisture or poor insulation in the building, so Maintenance fits. The source wasn't found, and the tenant's claim that they reported it isn't confirmed in the file.",
+        "key": "131a9c2c8791",
+        "askedAt": "2026-12-29T21:45:25.472Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        }
+      },
+      {
+        "id": "L24",
+        "kind": "label",
+        "item": "Balcony door, Living room",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The door was already 11 years old at move-in, and its frame has since dropped so it no longer locks or keeps rain out. Nothing noted suggests mistreatment, which points to Maintenance, though nobody recorded why it dropped.",
+        "key": "4597dc6d81fe",
+        "askedAt": "2026-12-29T21:45:28.457Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L25",
+        "kind": "label",
+        "item": "Pantry, Kitchen",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Mice are also in the units on both sides, and there is a gap round the pipe where they could get in. That points to a building problem, so Maintenance fits.",
+        "key": "895993308c4b",
+        "askedAt": "2026-12-29T21:45:32.549Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        }
+      },
+      {
+        "id": "L34",
+        "kind": "label",
+        "item": "Toilet, Bathroom",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The toilet worked at move-in, was already 9 years old, and now keeps running. That points to a worn part inside the tank that stopped working, with no sign of mistreatment, so Maintenance fits.",
+        "key": "473ad4a03cf7",
+        "askedAt": "2026-12-29T21:45:32.733Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        }
+      },
+      {
+        "id": "L35",
+        "kind": "label",
+        "item": "Freezer, Kitchen",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The freezer was cold at move-in. It now has a hole in the lining and no longer freezes, and the note says the tenant used a screwdriver on the ice. That points to Damage.",
+        "key": "deaf01dc9707",
+        "askedAt": "2026-12-29T21:45:33.604Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L36",
+        "kind": "label",
+        "item": "Thermostat, Hallway",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The thermostat worked at move-in and is now dead even with new batteries. It was already 6 years old and the notes mention no sign of mistreatment, which points to Maintenance.",
+        "key": "f2ae88d80397",
+        "askedAt": "2026-12-29T21:45:36.670Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L38",
+        "kind": "label",
+        "item": "Cupboard handles, Kitchen",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The finish has rubbed away on two drawers that usually get opened most, and the handles were already 9 years old at move-in. That points to Normal wear from everyday hands.",
+        "key": "960cfcce8ae0",
+        "askedAt": "2026-12-29T21:45:40.431Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        }
+      },
+      {
+        "id": "L40",
+        "kind": "label",
+        "item": "Carpet, Second bedroom",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Bed leg dents, a flattened walking strip and fading around a covered area all come from everyday use and light over time. The carpet was already 6 years old at move-in, so this fits Normal wear.",
+        "key": "c1f24a4447a9",
+        "askedAt": "2026-12-29T21:45:41.259Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "L42",
+        "kind": "label",
+        "item": "Water heater, Utility closet",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The heater was already 13 years old at move-in. A puddle and rusty hot water suggest the tank is failing from age, and the notes show no sign of mistreatment, so this points to Maintenance.",
+        "key": "dd4a9a1832ae",
+        "askedAt": "2026-12-29T21:45:41.591Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        }
+      },
+      {
+        "id": "L43",
+        "kind": "label",
+        "item": "Curtains, Bedroom",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The curtains faded and thinned where the sun hits over 6 years. That is slow change from age and sunlight, which points to Normal wear.",
+        "key": "6745754d1ea3",
+        "askedAt": "2026-12-29T21:45:44.019Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "wear"
+        }
+      },
+      {
+        "id": "L47",
+        "kind": "label",
+        "item": "Hardwood floor, Living room",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The dullness and light scratches follow the main walking path from the front door to the kitchen. That pattern fits everyday foot traffic on a finish already a few years old, which points to Normal wear.",
+        "key": "77001d9d21b7",
+        "askedAt": "2026-12-29T21:45:44.526Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        }
+      },
+      {
+        "id": "L48",
+        "kind": "label",
+        "item": "Intercom, Entrance",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The intercom worked at move-in. A cracked back plate pulled off the wall points to force, not age or everyday use, so Damage fits. Nobody recorded how it happened or who did it.",
+        "key": "e1174612bba4",
+        "askedAt": "2026-12-29T21:45:45.461Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "N02",
+        "kind": "new_mark",
+        "item": "Countertop, Kitchen",
+        "answer": "new",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "new",
+        "secondLabel": null,
+        "firstRead": "new",
+        "secondRead": "new",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The burnt white ring next to the sink is not in the move-in note, which only lists the knife marks by the stove. A burn goes beyond everyday use, though nobody recorded how it happened.",
+        "key": "4edab5d2dcf4",
+        "askedAt": "2026-12-29T21:45:48.051Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "already_there"
+        }
+      },
+      {
+        "id": "N03",
+        "kind": "new_mark",
+        "item": "Oven door, Kitchen",
+        "answer": "new",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "new",
+        "secondLabel": "damage",
+        "firstRead": "new",
+        "secondRead": "new",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The door was brand new with film still on the glass at move-in, and now has a hairline scratch. It is faint enough to fit everyday use, but nobody recorded how it happened.",
+        "key": "f4a375632bd1",
+        "askedAt": "2026-12-29T21:45:48.888Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N07",
+        "kind": "new_mark",
+        "item": "Fridge, Kitchen",
+        "answer": "new",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "new",
+        "secondLabel": "wear",
+        "firstRead": "new",
+        "secondRead": "new",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The freezer door dent was there at move-in, but the second dent lower down near the handle is new. Nobody recorded how it happened.",
+        "key": "a9def89b5c26",
+        "askedAt": "2026-12-29T21:45:48.937Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N08",
+        "kind": "new_mark",
+        "item": "Window ledge, Living room",
+        "answer": "already_there",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "already_there",
+        "secondLabel": null,
+        "firstRead": "already_there",
+        "secondRead": "already_there",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The move-in note already records a burn on this ledge from a previous tenant who smoked. The move-out note describes one cigarette burn on the same ledge and only adds where it is.",
+        "key": "86784abe6616",
+        "askedAt": "2026-12-29T21:45:51.951Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N09",
+        "kind": "new_mark",
+        "item": "Hardwood floor, Bedroom",
+        "answer": "cannot_tell",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "cannot_tell",
+        "secondLabel": null,
+        "firstRead": "cannot_tell",
+        "secondRead": "cannot_tell",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The move-in note mentions scratches but not where they were or how long. The long scratch near the door could be one of them or a later one.",
+        "key": "bbd018118a19",
+        "askedAt": "2026-12-29T21:45:53.086Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N12",
+        "kind": "new_mark",
+        "item": "Parquet, Dining area",
+        "answer": "already_there",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "already_there",
+        "secondLabel": null,
+        "firstRead": "already_there",
+        "secondRead": "already_there",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The move-in note already lists two loose blocks near the radiator. The move-out note describes the same number of loose pieces in the same spot, just in other words.",
+        "key": "daec9a68382b",
+        "askedAt": "2026-12-29T21:45:55.898Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N13",
+        "kind": "new_mark",
+        "item": "Cupboard under sink, Kitchen",
+        "answer": "new",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "new",
+        "secondLabel": null,
+        "firstRead": "new",
+        "secondRead": "new",
+        "firstReadRight": true,
+        "failedChecks": [
+          "Second read agrees: First read: Damage. Second read: Normal wear."
+        ],
+        "reason": "Two separate reads of the notes disagree. The first says Damage: The left door is now swollen with bubbling laminate, but the doors were in good shape at move-in. This looks like moisture, and nobody recorded where it came from. The second says Normal wear: The doors were in good shape at move-in, but the left door now has a swollen bottom edge and bubbling laminate, which fits everyday moisture near a sink on an older cupboard.",
+        "key": "3fecfc14aeda",
+        "askedAt": "2026-12-29T21:45:56.939Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N15",
+        "kind": "new_mark",
+        "item": "Countertop, Kitchen",
+        "answer": "already_there",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "already_there",
+        "secondLabel": null,
+        "firstRead": "already_there",
+        "secondRead": "already_there",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Both notes describe a piece missing from the countertop at the fridge end. The move-in note already covers it, and nothing in the move-out note says it got bigger.",
+        "key": "04ff31020a94",
+        "askedAt": "2026-12-29T21:45:59.082Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N16",
+        "kind": "new_mark",
+        "item": "Medicine cabinet mirror, Bathroom",
+        "answer": "new",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "new",
+        "secondLabel": "wear",
+        "firstRead": "new",
+        "secondRead": "new",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The edges were checked at move-in and had no chips, so the chip in the bottom left corner is new. A chip usually comes from a knock, but nobody recorded how it happened.",
+        "key": "59e3ed3cad5d",
+        "askedAt": "2026-12-29T21:45:59.395Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N17",
+        "kind": "new_mark",
+        "item": "Window sill, Bedroom",
+        "answer": "new",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "new",
+        "secondLabel": null,
+        "firstRead": "new",
+        "secondRead": "new",
+        "firstReadRight": true,
+        "failedChecks": [
+          "Something from move-in to compare with: There is no move-in note or photo of this item, so no label is pre-selected."
+        ],
+        "reason": "The move-out note calls the gouge fresh, with clean, pale wood. Nothing from move-in proves it is new, and nobody recorded how it happened. Damage could fit, or Maintenance if repair work caused it.",
+        "key": "10a9b780df38",
+        "askedAt": "2026-12-29T21:46:00.959Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N18",
+        "kind": "new_mark",
+        "item": "Dryer, Laundry closet",
+        "answer": "cannot_tell",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "cannot_tell",
+        "secondLabel": null,
+        "firstRead": "cannot_tell",
+        "secondRead": "cannot_tell",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The move-in note only says the dryer works, not how it looked. The tenant says the dent was already there, and nothing recorded confirms or rules that out.",
+        "key": "823c2edf1206",
+        "askedAt": "2026-12-29T21:46:02.165Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N20",
+        "kind": "new_mark",
+        "item": "Kitchen cupboards, Kitchen",
+        "answer": "already_there",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "already_there",
+        "secondLabel": null,
+        "firstRead": "already_there",
+        "secondRead": "already_there",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Both things in the move-out note were written down at move-in: the water ring under the sink and the one handle that doesn't match. The move-out note adds nothing new.",
+        "key": "cf1297eeff76",
+        "askedAt": "2026-12-29T21:46:02.594Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N21",
+        "kind": "new_mark",
+        "item": "Bathtub, Ensuite",
+        "answer": "new",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "new",
+        "secondLabel": null,
+        "firstRead": "new",
+        "secondRead": "new",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The chip on the rim is a different mark in a different place from the rust spot by the drain. A chip usually comes from a knock, but nobody recorded how it happened.",
+        "key": "c11811ab1e0f",
+        "askedAt": "2026-12-29T21:46:05.866Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N22",
+        "kind": "new_mark",
+        "item": "Walls, Hallway",
+        "answer": "already_there",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "already_there",
+        "secondLabel": null,
+        "firstRead": "already_there",
+        "secondRead": "already_there",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The move-in note already records discolored paint at the same light switch. Brownish may mean it has darkened a little, but the notes don't describe a different kind of mark or a clearly bigger one.",
+        "key": "4d8b0d409293",
+        "askedAt": "2026-12-29T21:46:06.371Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N23",
+        "kind": "new_mark",
+        "item": "Floor, Storage room",
+        "answer": "cannot_tell",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "cannot_tell",
+        "secondLabel": null,
+        "firstRead": "cannot_tell",
+        "secondRead": "cannot_tell",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The stain is at the back wall, the part of the floor hidden by the old tenant's boxes at move-in. Nobody recorded whether it was already there.",
+        "key": "0b818440ff45",
+        "askedAt": "2026-12-29T21:46:07.286Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "N24",
+        "kind": "new_mark",
+        "item": "Wall over window, Bedroom",
+        "answer": "already_there",
+        "alsoAccept": [
+          "new"
+        ],
+        "outcome": "right",
+        "shown": "new",
+        "secondLabel": "wear",
+        "firstRead": "new",
+        "secondRead": "new",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The crack was 10 cm at move-in and is now about 30, so it has clearly grown. A spreading crack above a window suggests movement in the wall, but nobody recorded a cause.",
+        "key": "8801556ee116",
+        "askedAt": "2026-12-29T21:46:10.002Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      }
+    ]
+  },
+  "sample": {
+    "ranAt": "2026-12-29T21:44:18.657Z",
+    "model": "claude-opus-5-6",
+    "provider": "claude-code",
+    "effort": "low",
+    "prompts": "29e8e1d8e1b8",
+    "kept": 0,
+    "seconds": 33,
+    "calls": 40,
+    "costUsd": 0.56,
+    "labels": {
+      "total": 18,
+      "right": 18,
+      "unsure": 0,
+      "wrong": 0,
+      "failed": 0,
+      "firstReadRight": 18,
+      "rightAmongAnswered": 18,
+      "rules": [
+        {
+          "name": "Size of the drop",
+          "how": "Two or more points down is damage, one point is normal wear.",
+          "right": 12
+        },
+        {
+          "name": "Maintenance words, then size of the drop",
+          "how": "A word such as leak, loose or not working means maintenance. Otherwise go by the size of the drop.",
+          "right": 18
+        },
+        {
+          "name": "Words for all three labels, then size of the drop",
+          "how": "Look for maintenance words, then normal wear words, then damage words. If none match, go by the size of the drop.",
+          "right": 18
+        }
+      ]
+    },
+    "marks": {
+      "total": 2,
+      "right": 2,
+      "newTotal": 1,
+      "newFound": 1,
+      "newSentToPerson": 0,
+      "newMissed": 0,
+      "oldTotal": 1,
+      "oldRight": 1,
+      "oldSentToPerson": 0,
+      "oldCalledNew": 0,
+      "unclearTotal": 0,
+      "unclearRight": 0,
+      "failed": 0,
+      "rules": [
+        {
+          "name": "Any note means a new mark",
+          "how": "If the rating held but someone wrote a note, call it new.",
+          "right": 1,
+          "newFound": 1,
+          "oldCalledNew": 1
+        },
+        {
+          "name": "New words in the note",
+          "how": "If the move-out note uses a word that isn't in the move-in note, call it new. Otherwise it was already there.",
+          "right": 2,
+          "newFound": 1,
+          "oldCalledNew": 0
+        },
+        {
+          "name": "Mostly new words, and phrases such as same as before",
+          "how": "Phrases such as same as before mean it was already there. Otherwise it is new when at least half of the words are new.",
+          "right": 2,
+          "newFound": 1,
+          "oldCalledNew": 0
+        }
+      ]
+    },
+    "safety": {
+      "wrongFirstReads": 0,
+      "caught": 0,
+      "shownWrong": 0,
+      "rightButHeldBack": 0
+    },
+    "repeat": null,
+    "cases": [
+      {
+        "id": "item 2",
+        "kind": "label",
+        "item": "Walls, Entrance",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The paint was fresh at move-in and now has a few small scuffs by the hooks. Hanging up coats and bags every day commonly leaves marks like these, which points to Normal wear.",
+        "key": "307fb9ef0ad1",
+        "askedAt": "2026-12-29T21:44:18.657Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        }
+      },
+      {
+        "id": "item 3",
+        "kind": "label",
+        "item": "Smoke alarm, Entrance",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The alarm worked at move-in and is now missing from its bracket. Alarms don't come off through everyday use, which points to Damage, but nobody recorded who removed it or why.",
+        "key": "7c74c11bbd5f",
+        "askedAt": "2026-12-29T21:44:18.657Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "item 4",
+        "kind": "label",
+        "item": "Flooring, laminate, Living room",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The floor was nearly new with no marks, and now has a deep burn. Everyday use doesn't burn laminate, so this points to Damage. Nobody recorded how the burn happened.",
+        "key": "33a94eed9e16",
+        "askedAt": "2026-12-29T21:44:18.657Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "item 5",
+        "kind": "label",
+        "item": "Walls, Living room",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The holes are small and come from hanging pictures, which is an ordinary part of living in a home. Nothing in the notes points to force or carelessness, so this fits Normal wear.",
+        "key": "4f7c921f9d63",
+        "askedAt": "2026-12-29T21:44:18.658Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        }
+      },
+      {
+        "id": "item 6",
+        "kind": "label",
+        "item": "Window and blinds, Living room",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Three slats snapping off usually takes force, which points to Damage. Nobody recorded how it happened, and there is no move-in note describing the blinds.",
+        "key": "79949a39ab33",
+        "askedAt": "2026-12-29T21:44:18.658Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "item 7",
+        "kind": "label",
+        "item": "Baseboard heater, Living room",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The heater no longer stays on, which means a working part has failed. Nothing in the notes points to mistreatment, so this fits Maintenance, though nobody recorded the cause.",
+        "key": "aa7563a1eb3c",
+        "askedAt": "2026-12-29T21:44:18.658Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        }
+      },
+      {
+        "id": "item 8",
+        "kind": "new_mark",
+        "item": "Countertop, Kitchen",
+        "answer": "already_there",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "already_there",
+        "secondLabel": null,
+        "firstRead": "already_there",
+        "secondRead": "already_there",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The move-in note already lists light scratches on this older countertop. The move-out note describes the same thing and nothing more.",
+        "key": "30295b968ded",
+        "askedAt": "2026-12-29T21:44:23.531Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "already_there",
+          "Mostly new words, and phrases such as same as before": "already_there"
+        }
+      },
+      {
+        "id": "item 9",
+        "kind": "label",
+        "item": "Cabinets, Kitchen",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "A door torn off its hinge and gone points to force, not slow aging, so Damage fits best. Nobody recorded how it happened, and the cabinets were already 12 years old at move-in.",
+        "key": "defdbb2ed28c",
+        "askedAt": "2026-12-29T21:44:23.634Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "item 11",
+        "kind": "label",
+        "item": "Tap, Kitchen",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The tap was already 12 years old at move-in, and its washer has worn out so it no longer seals. A working part gave out with no sign of mistreatment, which points to Maintenance.",
+        "key": "34b758ea66e1",
+        "askedAt": "2026-12-29T21:44:26.026Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        }
+      },
+      {
+        "id": "item 13",
+        "kind": "label",
+        "item": "Flooring, vinyl, Kitchen",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "A dull patch where people stand to cook fits slow loss of shine from everyday foot traffic, on vinyl already 5 years old at move-in. That points to Normal wear, though nobody recorded the cause.",
+        "key": "c429e1fcd80b",
+        "askedAt": "2026-12-29T21:44:28.209Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        }
+      },
+      {
+        "id": "item 14",
+        "kind": "label",
+        "item": "Bathtub and tiles, Bathroom",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Faded grout is a slow change that comes with everyday use and cleaning, and the tiles were already 10 years old at move-in. Nothing in the note points to an accident or a failed part.",
+        "key": "9ee2eccb67eb",
+        "askedAt": "2026-12-29T21:44:28.214Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        }
+      },
+      {
+        "id": "item 15",
+        "kind": "label",
+        "item": "Ceiling, Bathroom",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The move-out note ties the stain to a leak in the unit above. That cause is outside this apartment, so it points to Maintenance.",
+        "key": "992458166168",
+        "askedAt": "2026-12-29T21:44:29.356Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        }
+      },
+      {
+        "id": "item 16",
+        "kind": "new_mark",
+        "item": "Sink and mirror, Bathroom",
+        "answer": "new",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "new",
+        "secondLabel": null,
+        "firstRead": "new",
+        "secondRead": "new",
+        "firstReadRight": true,
+        "failedChecks": [
+          "Something from move-in to compare with: There is no move-in note or photo of this item, so no label is pre-selected."
+        ],
+        "reason": "The move-out note calls the 1 cm sink chip new, but nothing from move-in proves it. Nobody recorded how it happened. Damage or Normal wear could fit.",
+        "key": "fc1458df36ee",
+        "askedAt": "2026-12-29T21:44:32.057Z",
+        "rules": {
+          "Any note means a new mark": "new",
+          "New words in the note": "new",
+          "Mostly new words, and phrases such as same as before": "new"
+        }
+      },
+      {
+        "id": "item 17",
+        "kind": "label",
+        "item": "Towel bar, Bathroom",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The bar was pulled out and left two large holes, which points to force beyond everyday use. Nobody recorded how it happened, and there is no move-in note on how firmly it was mounted.",
+        "key": "4dec79421e9d",
+        "askedAt": "2026-12-29T21:44:33.075Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "item 18",
+        "kind": "label",
+        "item": "Exhaust fan, Bathroom",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The fan was already noisy at move-in, when it was 10 years old, and now barely turns. That points to an old motor giving out, with no sign of mistreatment noted, so Maintenance fits.",
+        "key": "d85593fdd955",
+        "askedAt": "2026-12-29T21:44:33.585Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        }
+      },
+      {
+        "id": "item 19",
+        "kind": "label",
+        "item": "Flooring, carpet, Bedroom",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The carpet was already 9 years old and faded at move-in. Thinning along the walkway is what everyday foot traffic does over time, which points to Normal wear.",
+        "key": "2698363d2998",
+        "askedAt": "2026-12-29T21:44:35.542Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        }
+      },
+      {
+        "id": "item 20",
+        "kind": "label",
+        "item": "Door, Bedroom",
+        "answer": "damage",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "damage",
+        "secondLabel": null,
+        "firstRead": "damage",
+        "secondRead": "damage",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "A fist-sized hole takes force and doesn't come from everyday use or age, which points to Damage. Nobody recorded how it happened, and the move-in inspection has a rating but no note.",
+        "key": "7a1fbb28e0ab",
+        "askedAt": "2026-12-29T21:44:36.657Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "damage",
+          "Words for all three labels, then size of the drop": "damage"
+        }
+      },
+      {
+        "id": "item 23",
+        "kind": "label",
+        "item": "Window, Bedroom",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": "damage",
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "A wet frame with black spots suggests water getting in or a failed seal on an older window, which points to Maintenance. Indoor moisture left to sit could also explain it, and nobody recorded the source.",
+        "key": "a7f86da35e8c",
+        "askedAt": "2026-12-29T21:44:37.157Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        }
+      },
+      {
+        "id": "item 24",
+        "kind": "label",
+        "item": "Washer and dryer, Laundry closet",
+        "answer": "wear",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "wear",
+        "secondLabel": null,
+        "firstRead": "wear",
+        "secondRead": "wear",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "Light surface scratches on a lid are typical of everyday laundry use, and the machines were already 4 years old at move-in. Nothing in the notes points to an accident or misuse, so Normal wear fits.",
+        "key": "b6b53128fb34",
+        "askedAt": "2026-12-29T21:44:41.535Z",
+        "rules": {
+          "Size of the drop": "wear",
+          "Maintenance words, then size of the drop": "wear",
+          "Words for all three labels, then size of the drop": "wear"
+        }
+      },
+      {
+        "id": "item 25",
+        "kind": "label",
+        "item": "Railing, Balcony",
+        "answer": "maintenance",
+        "alsoAccept": [],
+        "outcome": "right",
+        "shown": "maintenance",
+        "secondLabel": null,
+        "firstRead": "maintenance",
+        "secondRead": "maintenance",
+        "firstReadRight": true,
+        "failedChecks": [],
+        "reason": "The railing was 9 years old at move-in and no longer holds firm, with no sign of mistreatment noted. That points to Maintenance, though nobody recorded how it came loose.",
+        "key": "46ab0bc80947",
+        "askedAt": "2026-12-29T21:44:41.992Z",
+        "rules": {
+          "Size of the drop": "damage",
+          "Maintenance words, then size of the drop": "maintenance",
+          "Words for all three labels, then size of the drop": "maintenance"
+        }
+      }
+    ]
+  }
+}

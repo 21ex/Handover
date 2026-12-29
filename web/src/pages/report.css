@@ -1,0 +1,44 @@
+/* The Report screen. The report itself is a separate white page with its own styles (server/report/style.ts). */
+.rep { display: grid; gap: 20px; }
+.rep .lead { margin-bottom: 4px; }
+.rep-left h2 { padding: 18px 20px 12px; }
+.rep-left ul { margin: 0; padding: 0; list-style: none; }
+.rep-left li { border-top: 1px solid var(--line-soft); }
+.rep-left a { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 60px; padding: 10px 20px; color: var(--text); text-decoration: none; }
+.rep-left li:last-child a { border-radius: 0 0 var(--radius) var(--radius); }
+.rep-left a:hover { background: var(--surface-2); }
+.rep-left a:focus-visible { outline-offset: -2px; }
+.rep-left a > :first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.rep-left b { font-weight: 600; }
+.rep-left .muted { font-size: 0.9375rem; line-height: 1.4; }
+.rep-go { flex: none; color: var(--ice); font-size: 0.9375rem; font-weight: 600; }
+.rep-left a:hover .rep-go { text-decoration: underline; }
+
+.rep-thin { padding: 18px 20px 20px; }
+.rep-thin dl { display: grid; gap: 14px; margin: 16px 0 0; }
+.rep-thin dt { font-weight: 600; }
+.rep-thin dd { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; }
+.rep-thin dd a { display: inline-flex; align-items: center; min-height: 32px; font-size: 0.9375rem; }
+
+.rep-files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; padding: 20px; }
+.rep-files .btn { width: 100%; min-height: 48px; }
+.rep-files p { margin-top: 8px; overflow-wrap: anywhere; }
+.rep-nowrap { white-space: nowrap; }
+.rep-saved { min-height: 1.5em; margin-top: -8px; }
+.rep-trouble { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0; padding: 14px 16px; }
+.rep-trouble p { flex: 1 1 320px; }
+
+.rep-preview h2 { margin-bottom: 12px; }
+.rep-paper { position: relative; height: max(560px, calc(100dvh - 180px)); border: 1px solid var(--line); border-radius: var(--radius); background: #e9ebed; overflow: hidden; }
+.rep-paper iframe { display: block; width: 100%; height: 100%; border: 0; visibility: hidden; }
+.rep-paper iframe[data-ready] { visibility: visible; }
+.rep-wait { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; color: #26323d; text-align: center; }
+.rep-wait .spinner { border-color: #b9c2ca; border-top-color: #26323d; }
+
+@media (max-width: 860px) {
+  .rep .lead { flex-direction: column; }
+  .rep .lead-actions, .rep .lead-actions .btn { width: 100%; }
+  .rep .lead-actions .btn { min-height: 48px; }
+  .rep-files { grid-template-columns: 1fr; }
+  .rep-thin dd a { min-height: 48px; }
+}
