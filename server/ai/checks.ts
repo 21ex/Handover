@@ -50,6 +50,13 @@ export function offLimits(...texts: string[]): { what: string; word: string } | 
   return null;
 }
 
+/** The person reading this wrote the move-out note, so "ask whoever wrote it" gets them nowhere. */
+export function usefulNext(checkNext: string): string {
+  return /^(ask|check with|confirm with)\b.*\bmove-out\b/i.test(checkNext)
+    ? "Look at it again up close, and look for an earlier photo or repair record of this item."
+    : checkNext;
+}
+
 export function checkLabel(...labels: (Label | null)[]): Check {
   const odd = labels.find((l) => l !== null && !LABELS.some((x) => x.value === l));
   return {

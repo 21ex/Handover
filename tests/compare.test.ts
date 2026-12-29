@@ -58,8 +58,6 @@ describe("one item", () => {
     expect(worthALook(noted)).toBe(""); // nothing has read it yet
     expect(worthALook(asked)).toBe("Look at the front edge.");
     expect(beforeYouLeave([asked])).toContainEqual({ itemId: "item1", ask: "Take a closer look and a photo", look: "Look at the front edge." });
-    const circular = { ...asked, suggestion: { ...asked.suggestion!, checkNext: "Ask the person who wrote the move-out note." } };
-    expect(worthALook(circular)).toMatch(/^Look at it once more/); // that person is holding the phone
     const decided: Item = { ...asked, decision: { label: "damage", suggested: null, note: "", at: "" } };
     expect(worthALook(decided)).toBe("");
     const edited: Item = { ...asked, moveOut: { ...asked.moveOut, note: "Chip, 1 cm" } };

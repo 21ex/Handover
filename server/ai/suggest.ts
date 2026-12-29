@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { fingerprint, questionFor } from "../../shared/compare.ts";
 import { labelName, type Item, type Label, type Suggestion } from "../../shared/types.ts";
-import { checkLabel, checkQuotes, checkReason, checkWords, isQuotedFrom, offLimits, tidy, type Check } from "./checks.ts";
+import { checkLabel, checkQuotes, checkReason, checkWords, isQuotedFrom, offLimits, tidy, usefulNext, type Check } from "./checks.ts";
 import { moveInProof, recordFor } from "./facts.ts";
 import { prompt } from "./prompts.ts";
 import { ask, model, type Answer, type Effort, type Part } from "./provider.ts";
@@ -129,7 +129,7 @@ async function firstRead(kind: Suggestion["kind"], item: Item): Promise<Checked>
         : await ask({ system, content, schema: MarkFirst, effort: EFFORT });
     if (!answer.ok) return { ok: false, why: answer.why, checks: [] };
 
-    const read: FirstRead = { ...answer.data, reason: tidy(answer.data.reason), checkNext: tidy(answer.data.checkNext) };
+    const read: FirstRead = { ...answer.data, reason: tidy(answer.data.reason), checkNext: usefulNext(tidy(answer.data.checkNext)) };
     if (read.alternative === read.label || read.label === null) read.alternative = null;
     if (read.mark !== null && read.mark !== "new") read.label = read.alternative = null;
 

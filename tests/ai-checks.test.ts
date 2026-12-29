@@ -8,7 +8,7 @@ import { z } from "zod";
 import { LABELS, type Item, type Photo, type Rating } from "../shared/types.ts";
 import { ai } from "../server/ai/index.ts";
 import { askAnthropic, replaceClient } from "../server/ai/anthropic.ts";
-import { isQuotedFrom, offLimits } from "../server/ai/checks.ts";
+import { isQuotedFrom, offLimits, usefulNext } from "../server/ai/checks.ts";
 import { readOutput } from "../server/ai/claude-code.ts";
 import { asData } from "../server/ai/facts.ts";
 import { chooseProvider, replaceAsker, WHY, type Answer, type Ask } from "../server/ai/provider.ts";
@@ -72,6 +72,14 @@ describe("words the tool leaves to people", () => {
     "The outlet has an electrical fault.", "Water got in under the sill.", "The lawn chair left a mark.", "The current drops when it starts.",
     "Caused by the tenant beyond everyday use.", "The parent company replaced it.",
   ])("allows: %s", (text) => expect(offLimits(text)).toBeNull());
+});
+
+describe("what to look at next", () => {
+  it("never sends someone to ask themselves", () => {
+    expect(usefulNext('Ask the person who wrote the move-out note what they based "new" on.')).toMatch(/^Look at it again/);
+    expect(usefulNext("Ask the last contractor about the washer.")).toBe("Ask the last contractor about the washer.");
+    expect(usefulNext("Check the move-out photo.")).toBe("Check the move-out photo.");
+  });
 });
 
 describe("the prompts", () => {
