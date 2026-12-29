@@ -357,6 +357,14 @@ describe("decisions", () => {
     expect(summarize(i.items).byLabel.damage).toBe(1);
   });
 
+  it("keeps a decision when a move-in photo turns up later", async () => {
+    const made = await importSample();
+    await ok("PATCH", at(made, 2, "move-out"), { rating: 4, note: "Scuffs" });
+    await ok("PUT", at(made, 2, "decision"), { label: "damage" });
+    const i = await ok("POST", at(made, 2, "photos/moveIn"), photoForm());
+    expect(numbered(i, 2).decision).toMatchObject({ label: "damage" });
+  });
+
   it("clears a decision when the facts under it change, and only then", async () => {
     const made = await importSample();
     const decided = async () => {

@@ -6,7 +6,7 @@ import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { streamSSE } from "hono/streaming";
 import { z } from "zod";
-import { canFinish, changeOf, fingerprint, fixList, isCurrent, questionFor } from "../shared/compare.ts";
+import { canFinish, changeOf, factsOf, fingerprint, fixList, isCurrent, questionFor } from "../shared/compare.ts";
 import { RATINGS, TRADES, type Health, type Inspection, type Item, type Photo, type PhotoCheck, type Rating, type RoomDraft, type Suggestion, type Trade, type When } from "../shared/types.ts";
 import { MAX_FILE_BYTES, readInspectionFile } from "./import.ts";
 import { MAX_PHOTO_BYTES, type PhotoFiles } from "./photos.ts";
@@ -74,7 +74,7 @@ function enterMoveOut(item: Item, edit: MoveOutEdit, stamp: string) {
 
 /** After any edit: a decision made on other facts no longer stands, and neither does an answer about them. */
 function dropWhatIsOutOfDate(item: Item, factsBefore: string) {
-  if (fingerprint(item) !== factsBefore) item.decision = null;
+  if (factsOf(item) !== factsBefore) item.decision = null;
   if (item.suggestion && (!isCurrent(item) || !questionFor(item))) item.suggestion = null;
   if (item.photoCheck && (!photoCheckIsCurrent(item) || !hasBothPhotos(item))) item.photoCheck = null;
 }
@@ -405,7 +405,7 @@ export function createApp(parts: Parts) {
       c.req.param("id")!,
       (inspection, stamp) => {
         const item = itemOf(inspection, itemId);
-        const facts = fingerprint(item);
+        const facts = factsOf(item);
         edit(item, stamp);
         dropWhatIsOutOfDate(item, facts);
       },

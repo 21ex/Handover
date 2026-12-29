@@ -48,13 +48,18 @@ export function questionFor(item: Item): "label" | "new_mark" | null {
   return null;
 }
 
-/** The facts a suggestion rests on. When any of them change, the suggestion is out of date. */
-export function fingerprint(item: Item): string {
+/** The words and ratings a person decided on. If any of them change, the decision no longer stands. */
+export function factsOf(item: Item): string {
   return JSON.stringify([
     item.name, item.room, item.ageAtMoveIn,
     item.moveIn.rating, item.moveIn.note.trim(),
     item.moveOut.rating, item.moveOut.note.trim(),
   ]);
+}
+
+/** What a suggestion rests on: the same facts, and whether a move-in photo exists, since that can prove a mark is new. */
+export function fingerprint(item: Item): string {
+  return JSON.stringify([factsOf(item), item.moveIn.photos.length > 0]);
 }
 export const isCurrent = (item: Item) => item.suggestion?.basedOn === fingerprint(item);
 
@@ -64,7 +69,10 @@ export function needsReading(item: Item): boolean {
 }
 
 export function needsDecision(item: Item): boolean {
-  return changeOf(item) === "worse" || hiddenMark(item) || needsReading(item);
+  const change = changeOf(item);
+  if (change === "to_do" || change === "cannot_compare") return false;
+  // Once a person has decided, the item stays on the list even if the AI is asked again and changes its mind.
+  return change === "worse" || hiddenMark(item) || needsReading(item) || item.decision !== null;
 }
 export const isDecided = (item: Item) => item.decision !== null;
 
