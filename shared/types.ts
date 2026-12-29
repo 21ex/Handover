@@ -1,0 +1,159 @@
+/** The shapes every part of the tool shares: phone, desk, server, AI and report. */
+
+export type Rating = 1 | 2 | 3 | 4 | 5;
+export const RATINGS: { value: Rating; word: string }[] = [
+  { value: 5, word: "Excellent" },
+  { value: 4, word: "Good" },
+  { value: 3, word: "Fair" },
+  { value: 2, word: "Poor" },
+  { value: 1, word: "Unsafe" },
+];
+
+export type Label = "wear" | "damage" | "maintenance";
+export const LABELS: { value: Label; name: string; meaning: string }[] = [
+  { value: "wear", name: "Normal wear", meaning: "From everyday use or age" },
+  { value: "damage", name: "Damage", meaning: "Caused by the tenant beyond everyday use" },
+  { value: "maintenance", name: "Maintenance", meaning: "Something the landlord needs to fix" },
+];
+export const labelName = (l: Label) => LABELS.find((x) => x.value === l)!.name;
+
+export type When = "moveIn" | "moveOut";
+
+export interface Photo {
+  id: string;
+  file: string; // served at /photos/<file>
+  width: number;
+  height: number;
+  addedAt: string;
+}
+
+export interface Side {
+  rating: Rating | null;
+  note: string;
+  photos: Photo[];
+}
+
+export interface MoveOut extends Side {
+  /** "todo" until someone rates it or says why they couldn't. */
+  status: "todo" | "rated" | "not_checked";
+  /** Only when status is "not_checked", in the person's own words: "Covered in snow". */
+  notCheckedReason: string;
+  via: "tap" | "voice" | null;
+  enteredAt: string | null;
+}
+
+/** What the AI said about one item. Always a suggestion, never the record. */
+export interface Suggestion {
+  /** "label": the rating fell. "new_mark": same or better rating, but there is a note to read. */
+  kind: "label" | "new_mark";
+  status: "ok" | "unsure" | "failed";
+  /** Filled for a fall, or for a mark that looks new. Null when the tool shouldn't lean either way. */
+  label: Label | null;
+  /** A second label that also fits the words. */
+  alternative: Label | null;
+  /** new_mark only. */
+  mark: "new" | "already_there" | "cannot_tell" | null;
+  reason: string;
+  /** Exact words from this item's notes. Checked by code before anyone sees them. */
+  evidence: { when: When; quote: string }[];
+  /** One thing a person can look at to settle it. Empty if nothing would help. */
+  checkNext: string;
+  /** Each check code ran on the answer, so the screen can show them. */
+  checks: { name: string; passed: boolean; detail: string }[];
+  /** What the separate second read said. */
+  secondRead: { label: Label | null; mark: Suggestion["mark"]; agrees: boolean } | null;
+  model: string;
+  at: string;
+  /** Fingerprint of the words and ratings it was based on. If they change, it is out of date. */
+  basedOn: string;
+}
+
+/** What the AI saw in the two photos. It points, a person decides. */
+export interface PhotoCheck {
+  status: "ok" | "failed";
+  sameView: "yes" | "partly" | "no";
+  differences: { what: string; where: string; alsoInNote: boolean }[];
+  /** Something in the photos the note doesn't mention, or the other way round. */
+  mismatch: string;
+  checkNext: string;
+  model: string;
+  at: string;
+  basedOn: string; // photo ids and note
+}
+
+export interface Decision {
+  /** null means "no label needed", used for a mark that turned out to be old. */
+  label: Label | null;
+  /** What the tool had suggested when the person decided. */
+  suggested: Label | null;
+  note: string;
+  at: string;
+}
+
+export interface Item {
+  id: string;
+  number: number;
+  room: string;
+  name: string;
+  ageAtMoveIn: string;
+  moveIn: Side;
+  moveOut: MoveOut;
+  addedLater: boolean;
+  suggestion: Suggestion | null;
+  photoCheck: PhotoCheck | null;
+  decision: Decision | null;
+  /** Fix list: who should do the work. Suggested by AI, changed by a person. */
+  trade: Trade | null;
+  updatedAt: string;
+}
+
+export type Trade = "general" | "electrician" | "plumber" | "flooring" | "painter" | "appliance" | "windows" | "cleaner";
+export const TRADES: { value: Trade; name: string }[] = [
+  { value: "general", name: "General repair" },
+  { value: "electrician", name: "Electrical and heating" },
+  { value: "plumber", name: "Plumbing" },
+  { value: "flooring", name: "Flooring" },
+  { value: "painter", name: "Painting and drywall" },
+  { value: "appliance", name: "Appliances" },
+  { value: "windows", name: "Windows and doors" },
+  { value: "cleaner", name: "Cleaning" },
+];
+
+export interface Inspection {
+  id: string;
+  unit: string; // "Apartment 210"
+  building: string; // "Maple Court"
+  moveInDate: string; // 2024-09-01
+  moveOutDate: string;
+  sourceFile: string;
+  rooms: string[]; // walking order
+  items: Item[];
+  /** Things the import noticed: an odd rating, a missing column. Shown, never hidden. */
+  importNotes: string[];
+  createdAt: string;
+  updatedAt: string;
+  finishedAt: string | null;
+}
+
+/** What voice or typed room notes turn into. Nothing is saved until a person says so. */
+export interface RoomDraft {
+  room: string;
+  transcript: string;
+  entries: {
+    itemId: string;
+    rating: Rating | null;
+    /** "said" if the person spoke a rating, "suggested" if the AI worked it out from the words, "none" if neither. */
+    ratingFrom: "said" | "suggested" | "none";
+    note: string;
+    quote: string; // exact words from the transcript
+  }[];
+  /** Words that didn't match any item, so nothing said is lost. */
+  leftover: string[];
+  /** Items in the room nobody mentioned. */
+  notMentioned: string[];
+}
+
+export interface Health {
+  ok: true;
+  ai: { ready: boolean; provider: "anthropic" | "claude-code" | "none"; model: string; why: string };
+}
