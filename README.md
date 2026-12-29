@@ -1,0 +1,92 @@
+# Handover
+
+A property manager walks an empty apartment with a phone, then finishes the move-out report at a desk. Handover compares every item with its move-in record, suggests why each one got worse, and leaves every decision to the person.
+
+## The problem
+
+Apartments are checked at move-in and again at move-out. Comparing the two by hand is slow, and it is easy to mistake ordinary wear for damage. Ratings alone also miss things: a sink rated 4 on both dates can still have a new chip.
+
+## What it does
+
+1. **Load the move-in record.** Drop in the Excel file. Items appear by room, and anything with no move-in rating is pointed out. The move-out sheet in the file is never read: the move-out is entered on the phone. (`server/import.ts`)
+2. **Walk the apartment on a phone.** One tap when an item is the same, a rating and a note when it isn't, and a photo taken with the move-in photo in view. Changes are kept on the phone until they are sent. Before you leave, it lists what is missing and what deserves a closer look. (`web/src/walk/`)
+3. **See what changed.** Plain code compares the ratings. AI reads the notes and suggests normal wear, damage or maintenance, with the words it used. The person agrees, changes it, or adds a note. (`web/src/pages/Review.tsx`)
+4. **Finish the report.** A PDF and a web page with both dates, both ratings, both notes and the photos, showing the labels the person chose. If they changed a suggestion, the report says so. The last page is a list of what to fix before the next tenant, unsafe items first. (`server/report/`)
+
+A finished example is in [`report/`](report/).
+
+## Where AI is used, and why
+
+| Job | Why code isn't enough |
+| --- | --- |
+| Suggest a label for an item that got worse | The same drop can be age, an accident or a failed part. Only the notes say which. |
+| Spot a new mark when the rating stayed the same | The two notes have to be compared by meaning, not by matching words. |
+| Point at differences between two photos | It says where to look. It never labels or rates. |
+| Turn a spoken walk through a room into entries | The person checks every entry before anything is saved. |
+| Suggest who does each repair | Saves sorting the list by hand. |
+
+Finding changes, counting, spotting missing ratings and building the report are plain code (`shared/compare.ts`). The model is Claude Opus 5.6. Every prompt is in [`prompts/`](prompts/), one file for each job.
+
+## How AI answers are checked
+
+- **A second read.** Each label and each possible new mark is read twice with different instructions. The second read never sees the first answer. If they disagree, the tool shows both and doesn't pick.
+- **Checks in code.** The quoted words must be in the notes, the label must be one of the three, and wording about money, the law or blame is refused. (`server/ai/checks.ts`)
+- **A person.** The report stays locked until someone has decided every change. If AI is off or fails, the tool says so and the person labels the item without a suggestion.
+
+## How well it does
+
+48 made-up notes were kept back while the prompts were written, then run once.
+
+| Held-back notes | The tool | Best simple rule |
+| --- | --- | --- |
+| Label for an item that got worse | 32 of 32 | 18 of 32 |
+| New mark, old mark or can't tell | 16 of 16 | 8 of 16 |
+
+- On the sample apartment, a keyword rule ties the AI: both get 18 of 18 labels. The difference shows on notes written in other words.
+- An AI wrote the test notes and their answers, so real notes may be harder.
+- The first read made no mistakes on the held-back notes, so they don't show how well the second read catches one.
+- One of the 16 marks counts as right through a second accepted answer (N24).
+
+How the test was made is in [`eval/README.md`](eval/README.md), and every answer is in [`eval/results.md`](eval/results.md). Run it again with `npm run eval`.
+
+## Tricky cases it handles
+
+- **No rating on one of the dates.** Shown as "Can't be compared" with the reason and a next step. Nothing is guessed.
+- **A new mark with the same rating.** The sink in the sample is 4 on both dates. With no move-in photo to prove the chip is new, the tool doesn't choose a label. It says what to look at.
+- **An item that got better.** Counted as a change, with no label.
+- **An unsafe item.** Flagged during the walk and listed first in the report and the repair list.
+
+## What doesn't work yet
+
+- **Over plain Wi-Fi, phone browsers block some features:** the live camera overlay, the microphone button, and opening the page with no signal. The phone's own camera and the microphone on its keyboard still work, and a page that is already open keeps saving.
+- **There is no sign-in.** Anyone on the same Wi-Fi can open the tool.
+- **AI can be wrong without warning.** That is why a person decides every label.
+- **Photo comparison, spoken rooms and trades haven't been measured.** They were tried by hand on a few examples.
+- It doesn't work out costs, decide who pays, give legal advice or connect to other property software.
+
+## What is made up
+
+The apartment, the ratings, the notes and the test notes are made up.
+
+## Start it
+
+You need [Node.js](https://nodejs.org) 22.12 or newer, and Google Chrome or Edge for the PDF.
+
+```
+npm install
+cp .env.example .env
+npm start
+```
+
+Open http://localhost:4310 and load `sample/maple-court-210.xlsx`. To use a phone, join the same Wi-Fi and open the address shown on the record page. A narrow browser window works too.
+
+For AI suggestions, put an Anthropic API key in `.env`, or set `AI_PROVIDER=claude-code` if Claude Code is installed and signed in on the computer. Without either, everything else still works. With AI on, item details, notes, spoken text and photos are sent to Anthropic.
+
+`npm test` runs the automated tests and `npm run check` checks the types.
+
+## Tools and components
+
+- **AI coding tools:** Claude Code with Claude Opus 5.6 wrote the code, the prompts, the tests and the test notes.
+- **AI in the tool:** Claude Opus 5.6, through the Anthropic SDK or Claude Code. The microphone button uses the browser's own speech service.
+- **Packages:** React, Vite, Hono, Zod, ExcelJS and tsx (MIT); idb (ISC); Anthropic SDK and Puppeteer (Apache-2.0). For testing: Vitest (MIT), TypeScript and fake-indexeddb (Apache-2.0).
+- **Font:** Inter (OFL-1.1).
