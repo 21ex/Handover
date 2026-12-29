@@ -109,10 +109,10 @@ function Result({ half, about, which, notes, elsewhere, stale }: { half: Half; a
 
       <section aria-labelledby="what">
         <h2 id="what">What was tested</h2>
-        <p>{l.total + m.total} items, each with two ratings, two notes and a right answer that was written down before the test. {about}</p>
+        <p>{l.total + m.total} items: {l.total} that got worse and {m.total} with the same rating. Each has two ratings, two notes and a right answer written down before the test. {about}</p>
         <p>{which === "sample"
           ? "The apartment and its notes are made up. The right answers were decided while building the tool."
-          : "The items, notes and right answers are made up. A separate AI wrote them, without seeing the tool’s instructions, rules or code. For a few items a second answer also counts as right, because a fair manager could defend either."}</p>
+          : "The items, notes and right answers are made up. The same AI model wrote them in a separate session, without being shown the tool’s instructions, rules or code. For a few items a second answer also counts as right, because a fair manager could defend either."}</p>
         <p className="small muted">Run on {day(half.ranAt)} with {half.model}.{stale && " The tool’s instructions have changed since."}{otherModel && ` This computer now uses ${health.ai.model}, which these results don’t cover.`}</p>
       </section>
 

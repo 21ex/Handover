@@ -8,8 +8,8 @@ Apartments are checked at move-in and again at move-out. Comparing the two by ha
 
 ## What it does
 
-1. **Load the move-in record.** Drop in the Excel file. Items appear by room, and anything with no move-in rating is pointed out. The move-out sheet in the file is never read: the move-out is entered on the phone. (`server/import.ts`)
-2. **Walk the apartment on a phone.** One tap when an item is the same, a rating and a note when it isn't, and a photo taken with the move-in photo in view. Changes are kept on the phone until they are sent. Before you leave, it lists what is missing and what deserves a closer look. (`web/src/walk/`)
+1. **Load the move-in record.** Drop in the Excel file. Items appear by room, and anything with no move-in rating is pointed out. The move-out sheet in the file is never loaded: the move-out is entered on the phone. (`server/import.ts`)
+2. **Walk the apartment on a phone.** One tap when an item is the same, a rating and a note when it isn't, and a photo, with the move-in photo shown first to match the view. Changes are kept on the phone until they are sent. Before you leave, it lists what is missing and what deserves a closer look. (`web/src/walk/`)
 3. **See what changed.** Plain code compares the ratings. AI reads the notes and suggests normal wear, damage or maintenance, with the words it used. The person agrees, changes it, or adds a note. (`web/src/pages/Review.tsx`)
 4. **Finish the report.** A PDF and a web page with both dates, both ratings, both notes and the photos, showing the labels the person chose. If they changed a suggestion, the report says so. The last page is a list of what to fix before the next tenant, unsafe items first. (`server/report/`)
 
@@ -29,7 +29,7 @@ Finding changes, counting, spotting missing ratings and building the report are 
 
 ## How AI answers are checked
 
-- **A second read.** Each label and each possible new mark is read twice with different instructions. The second read never sees the first answer. If they disagree, the tool shows both and doesn't pick.
+- **A second read.** Each label and each possible new mark is read twice with different instructions. The second read never sees the first answer. If they disagree, the tool shows both and doesn't pick. This happened on held-back case N13, a swollen cupboard door.
 - **Checks in code.** The quoted words must be in the notes, the label must be one of the three, and wording about money, the law or blame is refused. (`server/ai/checks.ts`)
 - **A person.** The report stays locked until someone has decided every change. If AI is off or fails, the tool says so and the person labels the item without a suggestion.
 
@@ -42,17 +42,17 @@ Finding changes, counting, spotting missing ratings and building the report are 
 | Label for an item that got worse | 32 of 32 | 18 of 32 |
 | New mark, old mark or can't tell | 16 of 16 | 8 of 16 |
 
-- On the sample apartment, a keyword rule ties the AI: both get 18 of 18 labels. The difference shows on notes written in other words.
-- An AI wrote the test notes and their answers, so real notes may be harder.
-- The first read made no mistakes on the held-back notes, so they don't show how well the second read catches one.
+- On the sample apartment, a keyword rule ties the AI: both get 18 of 18 labels, because the rule's author had read those notes. The difference shows on new ones. "Runs non stop unless you jiggle the handle" (L34) is maintenance. The word list says normal wear.
+- The same AI model wrote the test notes and their answers in a separate session, so real notes may be harder.
+- Every first read matched the right answer on the held-back notes, so they don't show how well the second read catches a mistake.
 - One of the 16 marks counts as right through a second accepted answer (N24).
 
-How the test was made is in [`eval/README.md`](eval/README.md), and every answer is in [`eval/results.md`](eval/results.md). Run it again with `npm run eval`.
+How the test was made is in [`eval/README.md`](eval/README.md), the numbers are in [`eval/results.md`](eval/results.md), and every answer is in `eval/results.json`. Ask everything again with `npm run eval -- --fresh`.
 
 ## Tricky cases it handles
 
 - **No rating on one of the dates.** Shown as "Can't be compared" with the reason and a next step. Nothing is guessed.
-- **A new mark with the same rating.** The sink in the sample is 4 on both dates. With no move-in photo to prove the chip is new, the tool doesn't choose a label. It says what to look at.
+- **A new mark with the same rating.** The sink in the sample is 4 on both dates. With no move-in photo to prove the chip is new, the tool doesn't choose a label. It suggests another look, and the person decides. (If the AI's advice is to ask whoever wrote the move-out note, the tool shows a fixed line instead, because that is the person reading it.)
 - **An item that got better.** Counted as a change, with no label.
 - **An unsafe item.** Flagged during the walk and listed first in the report and the repair list.
 
@@ -61,7 +61,7 @@ How the test was made is in [`eval/README.md`](eval/README.md), and every answer
 - **Over plain Wi-Fi, phone browsers block some features:** the live camera overlay, the microphone button, and opening the page with no signal. The phone's own camera and the microphone on its keyboard still work, and a page that is already open keeps saving.
 - **There is no sign-in.** Anyone on the same Wi-Fi can open the tool.
 - **AI can be wrong without warning.** That is why a person decides every label.
-- **Photo comparison, spoken rooms and trades haven't been measured.** They were tried on a few examples. On the six sample pairs the photo comparison found every change that had been put in, but those are clean, computer-made pictures.
+- **Photo comparison, spoken rooms and trades haven't been measured.** They were tried on a few examples. On the six sample pairs the photo comparison found every change that had been put in ([`eval/photo-pairs.md`](eval/photo-pairs.md)), but those are clean, computer-made pictures.
 - It doesn't work out costs, decide who pays, give legal advice or connect to other property software.
 
 ## What is made up
@@ -79,6 +79,8 @@ npm start
 ```
 
 Open http://localhost:4310 and load `sample/maple-court-210.xlsx`. To use a phone, join the same Wi-Fi and open the address shown on the record page. A narrow browser window works too.
+
+The pictures are added by hand: move-in ones on the record page, move-out ones during the walk. The number in each file name in `sample/photos/` is the item number.
 
 For AI suggestions, put an Anthropic API key in `.env`, or set `AI_PROVIDER=claude-code` if Claude Code is installed and signed in on the computer. Without either, everything else still works. With AI on, item details, notes, spoken text and photos are sent to Anthropic.
 

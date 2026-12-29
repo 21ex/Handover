@@ -159,7 +159,10 @@ async function run(cases: Case[], earlier: Half | null): Promise<Half> {
     }
   }));
   // Nothing was asked, so the date, time and cost of the run that did the asking still stand.
-  if (earlier && kept === cases.length) return { ...earlier, ...tally(done, cases), cases: done };
+  if (earlier && kept === cases.length) {
+    console.log(`  Nothing was asked. These answers are from ${earlier.ranAt.slice(0, 16).replace("T", " ")} UTC. Add --fresh to ask again.`);
+    return { ...earlier, ...tally(done, cases), cases: done };
+  }
   return {
     ranAt: new Date(started).toISOString(),
     model: ready.model,

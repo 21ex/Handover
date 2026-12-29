@@ -72,7 +72,7 @@ p.then { margin-top: 0.8rem; }
 .sides .rate { font-size: 1.05rem; font-weight: 700; margin: 0.05rem 0 0.15rem; break-after: avoid; }
 .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 1.4rem; margin-top: 0.6rem; align-items: start; }
 .shots .side { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; align-items: start; }
-.shot { break-inside: avoid; grid-column: 1 / -1; --tall: 2.6in; }
+.shot { break-inside: avoid; grid-column: 1 / -1; --tall: 2.3in; }
 .shot.half { grid-column: auto; --tall: 2.2in; }
 .shot > img, .shot > .none { display: block; width: min(100%, calc(var(--tall) * var(--r))); aspect-ratio: var(--r); object-fit: contain; border: 1px solid #999; }
 .shot > .none { display: flex; align-items: center; justify-content: center; padding: 0.6rem; text-align: center; color: #333; border-style: dashed; }
@@ -81,7 +81,7 @@ p.then { margin-top: 0.8rem; }
 .verdict p + p { margin-top: 0.2rem; }
 .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; margin-top: 0.8rem; align-items: start; }
 .thumbs .shot { grid-column: auto; --tall: 1.5in; }
-.how { break-inside: avoid; }
+.how, .together { break-inside: avoid; }
 .how li { margin: 0 0 0.35rem 1.1rem; }
 
 @media print {

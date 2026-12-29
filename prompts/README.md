@@ -6,7 +6,7 @@ Each file here is the full prompt for one job. The server reads them when it nee
 | --- | --- |
 | `label-first-read.md` | The rating fell: suggest one label, a reason, the words it rests on and what to look at next. |
 | `label-second-read.md` | The same facts read again from a different angle. It is never shown the first answer. |
-| `mark-first-read.md` | The rating held or rose but there is a note: is it a new mark, an old one, or can't tell? |
+| `mark-first-read.md` | The rating stayed the same but there is a note: is it a new mark, an old one, or can't tell? |
 | `mark-second-read.md` | The second read for that question. |
 | `photo-check.md` | Compare the two photos and point at differences. No label, no rating. |
 | `room-draft.md` | Turn one spoken walk through a room into entries to approve. |

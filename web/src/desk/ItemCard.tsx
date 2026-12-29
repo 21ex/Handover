@@ -198,13 +198,15 @@ function SuggestionArea({ say, inspectionId, item }: { say: Say; inspectionId: s
   );
   const { s } = say;
   const { heading, reason, held } = wording(say);
+  // The label is suggested from the notes alone. Once the photos have been compared, their advice is the better one.
+  const photosSayMore = item.photoCheck?.status === "ok" && item.photoCheck.checkNext !== "";
   return (
     <div className="say" data-room={room}>
       <p className="say-by">AI suggestion</p>
       <p className="say-line">{heading}</p>
       <p>{reason}</p>
       {held && <p>{held}</p>}
-      {s.checkNext && <p><span className="muted">What to look at: </span>{s.checkNext}</p>}
+      {s.checkNext && !photosSayMore && <p><span className="muted">What to look at: </span>{s.checkNext}</p>}
       {say.state === "unsure" && !held && <p className="muted">Nothing is picked for you here.</p>}
       <details className="how">
         <summary>How this was checked</summary>

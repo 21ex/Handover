@@ -32,7 +32,7 @@ export function whyNotComparable(item: Item): string {
 export function nextStepForGap(item: Item): string {
   if (changeOf(item) !== "cannot_compare") return "";
   if (item.moveOut.rating === null) return "Go back and check it, then add a rating.";
-  return "There is nothing to compare it with. Keep the move-out note and photos as the new starting point.";
+  return "There is nothing to compare it with. Keep the move-out note and any photos as the new starting point.";
 }
 
 export function isUnsafe(item: Item): boolean {

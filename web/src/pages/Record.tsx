@@ -71,7 +71,7 @@ function WalkCard({ inspection, health }: { inspection: Inspection; health: Heal
       <Link to={s.entered > 0 && s.entered === s.total ? `/i/${inspection.id}/review` : path} className="btn primary big">{words.button}</Link>
       {address ? (
         <div className="phone">
-          <p className="small muted">To use a phone, connect it to the same Wi-Fi and open this address:</p>
+          <p className="small muted">To use a phone, open this address on the same Wi-Fi before you set off, and keep the page open. It saves there and sends when you’re back.</p>
           <p className="address">{address}{path}</p>
           {navigator.clipboard && <button type="button" className="btn quiet" onClick={() => navigator.clipboard.writeText(address + path).then(() => setCopied(true), () => {})}>{copied ? "Copied" : "Copy the address"}</button>}
         </div>

@@ -150,7 +150,7 @@ describe("the report", () => {
     expect(block(html, 22)).toContain("No label");
     expect(block(html, 22)).not.toContain("Damage");
     expect(block(html, 22)).toContain("Why: No move-in rating (“Not checked, boxes in the way”).");
-    expect(block(html, 26)).toContain("Not checked: Covered in snow, not checked");
+    expect(block(html, 26)).toContain("Covered in snow, not checked");
     expect(block(html, 26)).toContain("Next step: Go back and check it, then add a rating.");
   });
 

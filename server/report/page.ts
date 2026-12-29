@@ -101,7 +101,7 @@ function summary(c: Ctx): Markup {
 ${boxes.filter((k) => k !== "todo" || n(k) > 0).map((k) => html`<div><dt>${CHANGE[k]}</dt><dd>${n(k)}</dd></div>`)}
 <div><dt>Items in all</dt><dd>${c.items.length}</dd></div>
 </dl>
-${changed.length > 0 && html`<h3 class="then">Labels a person chose for the ${count(changed.length, "change")}</h3>
+${changed.length > 0 && html`<h3 class="then">Labels a person chose for the ${count(changed.length, "item")} that needed one</h3>
 <dl class="counts">
 ${LABELS.map((l) => html`<div><dt><b>${l.name}</b><br>${l.meaning}</dt><dd>${changed.filter((x) => x.decision?.label === l.value).length}</dd></div>`)}
 </dl>`}
@@ -163,7 +163,7 @@ function itemBlock(c: Ctx, item: Item, verdict: Part): Markup {
     return html`<div>
 <h4>${sideName[when]}, ${c.dates[when]}</h4>
 <p class="rate"><span class="${s.rating === 1 && "unsafe"}">${ratingText(s.rating)}</span></p>
-${reason && html`<p class="said">Not checked: ${reason}</p>`}
+${reason && html`<p class="said">${reason}</p>`}
 ${s.note.trim() ? html`<p class="said">${s.note.trim()}</p>` : !reason && html`<p class="quiet">No note</p>`}
 </div>`;
   };
@@ -265,7 +265,7 @@ function unchanged(c: Ctx): Part {
   const items = of(c, "same");
   if (items.length === 0) return null;
   const pictures = items.flatMap((x) => (["moveIn", "moveOut"] as const).flatMap((when) => x[when].photos.map((p) => shot(c, x, when, p, true, 0, true))));
-  return html`<section>
+  return html`<section class="${items.length <= 12 && pictures.length === 0 && "together"}">
 <h2 id="same">Unchanged</h2>
 <table aria-labelledby="same">
 <thead><tr><th scope="col" class="num">Item</th><th scope="col">What was checked</th><th scope="col">Rating on both dates</th><th scope="col">Move-in note</th><th scope="col">Move-out note</th></tr></thead>
