@@ -131,7 +131,9 @@ export function fixList(items: Item[]): Item[] {
 export function worthALook(item: Item): string {
   const s = item.suggestion;
   if (!s || !isCurrent(item) || item.decision || !needsDecision(item)) return "";
-  return s.status === "unsure" || s.mark === "new" || s.mark === "cannot_tell" ? s.checkNext : "";
+  if (s.status !== "unsure" && s.mark !== "new" && s.mark !== "cannot_tell") return "";
+  // The person holding the phone is the one who wrote the note, so asking them gets nowhere.
+  return /^(ask|check with)\b.*\bmove-out\b/i.test(s.checkNext) ? "Look at it once more, note exactly where it is and take a close photo." : s.checkNext;
 }
 
 /** Asked before leaving the apartment, while it can still be fixed. Mostly plain rules; "look" is what the AI would check. */

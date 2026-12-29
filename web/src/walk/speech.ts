@@ -12,7 +12,8 @@ interface Recognition {
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
 }
-const Recognizer = (): (new () => Recognition) | undefined => (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+/** Browsers only allow the microphone on secure pages. On plain http the keyboard's own microphone still works. */
+const Recognizer = (): (new () => Recognition) | undefined => (!window.isSecureContext ? undefined : (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition);
 
 const PROBLEMS: Record<string, string> = {
   "not-allowed": "The microphone isn’t allowed on this page. Type instead, or use the microphone on your keyboard.",
@@ -76,15 +77,17 @@ export function useSpeech(onWords: (text: string) => void) {
   };
 
   /** Comes back when the last words are in. */
-  const stop = () =>
-    new Promise<void>((ok) => {
-      const run = now.current;
-      if (!run) return ok();
+  const stop = async (hadWords: () => boolean) => {
+    const run = now.current;
+    if (!run) return;
+    await new Promise<void>((ok) => {
       run.wanted = false;
       run.done = ok;
       run.rec.stop();
       setTimeout(ok, 2500);
     });
+    if (!hadWords()) setProblem("Nothing was heard. Try again a little closer, or type instead.");
+  };
 
   useEffect(() => () => {
     const run = now.current;

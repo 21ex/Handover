@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { plural } from "../../../shared/compare.ts";
+import { plural, worthALook } from "../../../shared/compare.ts";
 import type { Inspection, Item, Rating } from "../../../shared/types.ts";
 import { enter } from "../store.ts";
 import { Link, RatingBadge, ratingWord } from "../ui.tsx";
@@ -28,6 +28,8 @@ export function RoomList({ inspection, room }: { inspection: Inspection; room: R
     setMarked([]);
     void setExtra(restKey(id, room.name), null);
   };
+  // A line that arrives while the list is open stays on one line, inside space the row already has, so no row moves under a thumb.
+  const [looksAtOpen] = useState(() => new Set(room.items.filter(worthALook).map((i) => i.id)));
   const after = stepAfterRoom(inspection, roomsOf(inspection), room.name);
 
   return (
@@ -45,7 +47,8 @@ export function RoomList({ inspection, room }: { inspection: Inspection; room: R
           <li key={i.id}>
             <Link to={paths.item(id, i)} className="w-row" data-done={isDone(i) || undefined}>
               <span className="w-tick">{isDone(i) && <Check />}</span>
-              <span className="w-row-main"><b>{i.name}</b>{i.moveOut.status === "not_checked" && <span className="small muted">{i.moveOut.notCheckedReason}</span>}</span>
+              <span className="w-row-main"><b>{i.name}</b>{i.moveOut.status === "not_checked" && <span className="small muted">{i.moveOut.notCheckedReason}</span>}
+                {worthALook(i) && <span className={looksAtOpen.has(i.id) ? "small muted" : "small muted w-one-line"}>Worth a closer look: {worthALook(i)}</span>}</span>
               <span className="w-row-end">{i.moveOut.rating !== null ? <RatingBadge rating={i.moveOut.rating} /> : i.moveOut.status === "not_checked" ? "Not checked" : "To do"}</span>
               <Forward />
             </Link>

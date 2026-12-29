@@ -53,6 +53,8 @@ export function useTalk(id: string, room: string): Talk {
   return useSyncExternalStore((fn) => (listeners.add(fn), () => void listeners.delete(fn)), () => read(key));
 }
 
+export const hasWords = (id: string, room: string) => read(talkKey(id, room)).words.trim() !== "";
+
 /** Adds spoken words to a note already there, unless one already says the other. */
 export function joinNotes(had: string, said: string): string {
   const [a, b] = [had.trim(), said.trim()];

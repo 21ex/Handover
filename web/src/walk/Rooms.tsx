@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { plural, summarize } from "../../../shared/compare.ts";
+import { plural, summarize, worthALook } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { Link } from "../ui.tsx";
 import { extraKeys } from "./db.ts";
@@ -34,11 +34,13 @@ export function Rooms({ inspection }: { inspection: Inspection }) {
       <ul className="w-list card">
         {rooms.map((r) => {
           const done = r.done === r.items.length;
+          const looks = r.items.filter(worthALook).length;
           return (
             <li key={r.name}>
               <Link to={paths.room(inspection.id, r.name)} className="w-row" data-done={done || undefined}>
                 <span className="w-tick">{done && <Check />}</span>
-                <span className="w-row-main"><b>{r.name}</b>{spoken.includes(r.name) && <span className="small">What you said isn’t saved to items yet</span>}</span>
+                <span className="w-row-main"><b>{r.name}</b>{spoken.includes(r.name) ? <span className="small w-one-line">What you said isn’t saved yet</span>
+                  : looks > 0 && <span className="small muted w-one-line">{looks} worth a closer look</span>}</span>
                 <span className="w-row-end">{done ? "Done" : `${r.done} of ${r.items.length}`}</span>
                 <Forward />
               </Link>

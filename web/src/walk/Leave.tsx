@@ -1,4 +1,4 @@
-import { beforeYouLeave, plural, summarize } from "../../../shared/compare.ts";
+import { beforeYouLeave, changeOf, plural, summarize } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { useSaveState } from "../store.ts";
 import { Link } from "../ui.tsx";
@@ -12,7 +12,10 @@ export function Leave({ inspection }: { inspection: Inspection }) {
   const { total, entered } = summarize(inspection.items);
   const { waiting, signal } = useSaveState();
   const items = new Map(inspection.items.map((i) => [i.id, i]));
-  const groups = [...new Set(asks.map((a) => a.ask))].map((ask) => ({ ask, items: asks.filter((a) => a.ask === ask).map((a) => items.get(a.itemId)!) }));
+  const groups = [...new Set(asks.map((a) => a.ask))].map((ask) => ({ ask, rows: asks.filter((a) => a.ask === ask).map((a) => ({ item: items.get(a.itemId)!, look: a.look })) }));
+  // Not checked first, then what needs eyes on it, then the rest.
+  const rank = (g: (typeof groups)[number]) => (g.rows.some((r) => changeOf(r.item) === "to_do") ? 0 : g.rows.some((r) => r.look) ? 1 : 2);
+  groups.sort((a, b) => rank(a) - rank(b));
   const walked = entered === total;
 
   return (
@@ -31,10 +34,10 @@ export function Leave({ inspection }: { inspection: Inspection }) {
         <section key={g.ask} className="w-group">
           <h2>{g.ask}</h2>
           <ul className="w-list card">
-            {g.items.map((i) => (
+            {g.rows.map(({ item: i, look }) => (
               <li key={i.id}>
                 <Link to={paths.item(inspection.id, i, "leave")} className="w-row">
-                  <span className="w-row-main"><b>{i.name}</b><span className="small muted">{i.room}</span></span>
+                  <span className="w-row-main"><b>{i.name}</b>{look && <span>{look}</span>}<span className="small muted">{i.room}</span></span>
                   <Forward />
                 </Link>
               </li>

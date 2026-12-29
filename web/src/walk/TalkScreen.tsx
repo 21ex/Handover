@@ -6,7 +6,7 @@ import { Busy, Link, ratingWord } from "../ui.tsx";
 import { Mic } from "./icons.tsx";
 import { RatingButtons, Screen, TextBox } from "./parts.tsx";
 import { useSpeech } from "./speech.ts";
-import { changeTalk, clearTalk, joinNotes, saveRows, sortWords, useTalk, type Row, type Talk } from "./talk.ts";
+import { changeTalk, clearTalk, hasWords, joinNotes, saveRows, sortWords, useTalk, type Row, type Talk } from "./talk.ts";
 import { isDone, moveOn, paths, type RoomInfo } from "./where.ts";
 
 /** Say or type the whole room in any order, then check the list made from it. Nothing is saved until the person says so. */
@@ -29,7 +29,7 @@ function Listen({ inspection, room, talk }: { inspection: Inspection; room: Room
   const firstLeft = room.items.find((i) => !isDone(i)) ?? room.items[0]!;
 
   const stop = async () => {
-    await speech.stop();
+    await speech.stop(() => hasWords(id, room.name));
     if (!off) sort();
   };
   const talkButton = <button type="button" className={`btn ${some ? "w-prev" : "primary w-next"}`} onClick={() => speech.start(talk.words)}><Mic />{some ? "Say more" : "Start talking"}</button>;
@@ -41,7 +41,7 @@ function Listen({ inspection, room, talk }: { inspection: Inspection; room: Room
         : off ? <Link to={paths.item(id, firstLeft)} className="btn primary big">Go item by item</Link>
         : <>{speech.supported && talkButton}{(some || !speech.supported) && <button type="button" className="btn primary w-next" disabled={!some} onClick={sort}>Make the list</button>}</>}>
       <div className="w-lead">
-        <h1>{off ? "AI is off, so this can’t be used" : speech.listening ? "Listening" : "Say what you see, in any order"}</h1>
+        <h1>{off ? "AI is off, so this can’t be used" : speech.listening ? "Listening" : speech.supported ? "Say what you see, in any order" : "Say or type what you see, in any order"}</h1>
         <p className="muted">{off ? "It sorts what you say into items, and that needs AI. Go item by item instead. Everything else works the same."
           : "Name each item, how it looks and a rating from 5, excellent, to 1, unsafe. You check the list before anything is saved."}</p>
       </div>
@@ -52,9 +52,9 @@ function Listen({ inspection, room, talk }: { inspection: Inspection; room: Room
           <p className="muted">{talk.words}</p>
         </div>
       ) : (!off || some) && (
-        <TextBox id="words" rows={5} label={speech.listening ? "What you’re saying" : "Your words"} value={talk.words} maxLength={10_000}
+        <TextBox id="words" rows={5} label={speech.listening ? "What you’re saying" : speech.supported ? "Your words" : "To speak, tap here and use the microphone on your keyboard"} value={talk.words} maxLength={10_000}
           onChange={(words) => set({ words, problem: "" })}
-          placeholder={speech.supported ? "Words show up here. You can also type or paste." : "Type or paste here. To speak, tap the microphone on your keyboard."} />
+          placeholder={speech.supported ? "Words show up here. You can also type or paste." : "You can also type or paste."} />
       )}
       {!off && <p className="small muted">In this room: {room.items.map((i) => i.name).join(" · ")}</p>}
     </Screen>
@@ -95,7 +95,7 @@ function Proposed({ inspection, room, talk, rows }: { inspection: Inspection; ro
         <h1>{rows.length ? "Is this right?" : "No items matched"}</h1>
         <p className="muted">
           {!rows.length ? "Your words are below. Put them with an item, or change them and try again."
-            : unrated ? `${unrated} ${unrated === 1 ? "has" : "have"} no rating you gave. Tap one, or save just the note and rate it later.`
+            : unrated ? `${unrated} ${plural(unrated, "item")} without a rating from you. Tap one, or save just the note and rate it later.`
             : "Change anything, or untick what you don’t want. Then save."}
         </p>
       </div>

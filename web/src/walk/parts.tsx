@@ -43,8 +43,10 @@ export function SaveStatus({ id }: { id: string }) {
 
   const words = slow ? "Saving"
     : !s.durable && s.waiting ? "This phone won’t keep changes. Leave this page open until it says sent."
-    : !s.signal ? `No signal. Keep going.${s.waiting ? ` ${s.waiting} saved on this phone.` : ""}`
+    // Without the app kept on the phone (plain http pages can't), a reload needs signal.
+    : !s.signal ? `No signal. Keep going${navigator.serviceWorker?.controller ? "" : " and leave this page open"}.${s.waiting ? ` ${s.waiting} saved on this phone.` : ""}`
     : s.waiting ? `Saved on this phone, ${s.waiting} to send`
+    : refused ? "Everything else is saved and sent"
     : "Saved and sent";
   return (
     <>

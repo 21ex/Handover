@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { changeOf } from "../../../shared/compare.ts";
+import { changeOf, worthALook } from "../../../shared/compare.ts";
 import type { Inspection, Item, Rating } from "../../../shared/types.ts";
 import { ageText } from "../desk/format.ts";
 import { enter, photoUrl, useSaveState } from "../store.ts";
@@ -46,6 +46,9 @@ function ItemForm({ inspection, item, fromLeave, onNext }: { inspection: Inspect
   const [explaining, setExplaining] = useState(out.status === "not_checked");
   const refused = useSaveState().refused.filter((c) => c.inspectionId === id && c.itemId === item.id);
   const worse = changeOf(item) === "worse";
+  // Known when the screen opened: shown near the top and left there. Arrived since: shown last, where it moves nothing.
+  const look = worthALook(item);
+  const [lookAtOpen] = useState(look);
   const save = (edit: Parameters<typeof enter.moveOut>[2]) => enter.moveOut(id, item.id, edit);
   const rate = (rating: Rating) => {
     setExplaining(false);
@@ -61,6 +64,8 @@ function ItemForm({ inspection, item, fromLeave, onNext }: { inspection: Inspect
     <fieldset className="w-item" disabled={Boolean(inspection.finishedAt)}>
       <h1 aria-live="polite">{item.name}</h1>
       <MoveIn item={item} />
+
+      {lookAtOpen && <p className="w-ask">Worth a closer look: {lookAtOpen}</p>}
 
       <h2 className="w-side">Move-out</h2>
       <RatingButtons value={out.rating} onPick={rate} label={`Move-out rating for ${item.name}`} />
@@ -83,6 +88,7 @@ function ItemForm({ inspection, item, fromLeave, onNext }: { inspection: Inspect
       <PhotoField inspectionId={id} item={item} ask={worse} />
       {out.status === "todo" && (out.note.trim() || out.photos.length > 0) && <p className="small muted">Saved. This one still needs a rating.</p>}
       {refused.map((c) => <Refusal key={c.key} change={c} inspection={inspection} />)}
+      <div role="status">{look && look !== lookAtOpen && <p className="w-ask">Worth a closer look: {look}</p>}</div>
     </fieldset>
   );
 }
