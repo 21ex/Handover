@@ -40,4 +40,4 @@ The rules were written at 16:30 on 29 December 2026, before `cases.json` existed
 - **The second read is barely tested.** The first read missed nothing in the held-back half, so there was nothing to catch. The tests in `tests/ai-checks.test.ts` show what happens when the two reads disagree, using a stand-in for the AI.
 - **The test is small.** One or two items going the other way would change the result.
 - **Photos, spoken rooms and trades aren't measured here.** They were only tried by hand on a few examples.
-- **Wear against damage is a judgement.** Seven cases accept a second answer because a fair manager could defend either.
+- **Wear against damage is a judgement.** Seven cases accept a second answer because a fair manager could defend either. Reading them again, these are open to argument too: N22 and N08 (a second mark, or the old one in other words), N09, L04 and L13. L28 accepts a second answer where similar cases L26 and L27 don't. The answers were left as first written, because the test had already been run.

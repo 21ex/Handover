@@ -11,10 +11,9 @@ export function changeOf(item: Item): Change {
   return after < before ? "worse" : after > before ? "better" : "same";
 }
 
-/** Same or better rating, but the note describes something new, or might. Ratings alone would miss these. */
+/** Same rating, but the note describes something new, or might. Ratings alone would miss these. */
 export function hiddenMark(item: Item): boolean {
-  const change = changeOf(item);
-  if (change !== "same" && change !== "better") return false;
+  if (changeOf(item) !== "same") return false;
   const s = item.suggestion;
   return s?.kind === "new_mark" && isCurrent(item) && (s.mark === "new" || s.mark === "cannot_tell");
 }
@@ -44,7 +43,7 @@ export function isUnsafe(item: Item): boolean {
 export function questionFor(item: Item): "label" | "new_mark" | null {
   const change = changeOf(item);
   if (change === "worse") return "label";
-  if ((change === "same" || change === "better") && item.moveOut.note.trim()) return "new_mark";
+  if (change === "same" && item.moveOut.note.trim()) return "new_mark"; // better is a change that needs no label
   return null;
 }
 
@@ -128,12 +127,21 @@ export function fixList(items: Item[]): Item[] {
     .sort((a, b) => rank(a) - rank(b) || a.moveOut.rating! - b.moveOut.rating! || a.number - b.number);
 }
 
-/** Asked before leaving the apartment, while it can still be fixed. Plain rules, no AI. */
-export function beforeYouLeave(items: Item[]): { itemId: string; ask: string }[] {
-  const out: { itemId: string; ask: string }[] = [];
+/** The AI couldn't settle this one, and there is something to look at while someone is still in the room. */
+export function worthALook(item: Item): string {
+  const s = item.suggestion;
+  if (!s || !isCurrent(item) || item.decision || !needsDecision(item)) return "";
+  return s.status === "unsure" || s.mark === "new" || s.mark === "cannot_tell" ? s.checkNext : "";
+}
+
+/** Asked before leaving the apartment, while it can still be fixed. Mostly plain rules; "look" is what the AI would check. */
+export function beforeYouLeave(items: Item[]): { itemId: string; ask: string; look?: string }[] {
+  const out: { itemId: string; ask: string; look?: string }[] = [];
   for (const i of items) {
     const change = changeOf(i);
+    const look = worthALook(i);
     if (change === "to_do") out.push({ itemId: i.id, ask: "Not checked yet" });
+    else if (look && i.moveOut.photos.length === 0) out.push({ itemId: i.id, ask: "Take a closer look and a photo", look });
     else if (change === "worse" && !i.moveOut.note.trim()) out.push({ itemId: i.id, ask: "It got worse, but there’s no note saying how" });
     else if (i.moveOut.rating !== null && i.moveOut.rating <= 2 && i.moveOut.photos.length === 0)
       out.push({ itemId: i.id, ask: "Rated poor or unsafe with no photo" });

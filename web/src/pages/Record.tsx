@@ -82,7 +82,7 @@ function WalkCard({ inspection, health }: { inspection: Inspection; health: Heal
 
 /** The address a phone can reach. "localhost" only works on this computer, so it is never shown. */
 function phoneAddress(health: Health | null): string {
-  const told = (health as (Health & { phoneUrl?: string }) | null)?.phoneUrl;
+  const told = health?.phoneUrl;
   if (told) return told.replace(/\/$/, "");
   return /^(localhost|127\.|\[?::1)/.test(location.hostname) ? "" : location.origin;
 }

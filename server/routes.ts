@@ -29,6 +29,7 @@ export interface Parts {
   /** The built screens and the test results, both optional. */
   distDir?: string;
   accuracyFile?: string;
+  phoneUrl?: () => string | undefined;
   /** How long an item has to be left alone before the AI is asked about it. */
   waitMs?: number;
 }
@@ -415,7 +416,7 @@ export function createApp(parts: Parts) {
     return saved;
   }
 
-  app.get("/api/health", (c) => c.json({ ok: true, ai: ai.health() } satisfies Health));
+  app.get("/api/health", (c) => c.json({ ok: true, phoneUrl: parts.phoneUrl?.(), ai: ai.health() } satisfies Health));
 
   app.get("/api/inspections", (c) => c.json(store.list()));
 

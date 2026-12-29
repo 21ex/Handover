@@ -156,5 +156,7 @@ export interface RoomDraft {
 
 export interface Health {
   ok: true;
+  /** What to open on a phone on the same Wi-Fi, when the computer has such an address. */
+  phoneUrl?: string;
   ai: { ready: boolean; provider: "anthropic" | "claude-code" | "none"; model: string; why: string };
 }

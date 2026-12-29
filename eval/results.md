@@ -4,7 +4,7 @@ Made by `npm run eval`. Don’t edit it by hand. What the numbers mean and how t
 
 ## Held-back half
 
-These cases were never used to change the prompts. This is the number to trust.
+These cases were never used to change the prompts.
 
 Run 2026-12-29 21:44 UTC with claude-opus-5-6 (claude-code, low effort, prompts 29e8e1d8e1b8). 99 calls, 79 seconds, $1.47 at list price.
 
@@ -43,9 +43,7 @@ None.
 
 These cases could be looked at while the prompts were being written, so expect them to flatter the tool.
 
-**The prompts have changed since this half was run.**
-
-Run 2026-12-29 21:41 UTC with claude-opus-5-6 (claude-code, low effort, prompts f7a99743372b). 16 calls, 13 seconds, $0.26 at list price. 16 of 24 answers were kept from an earlier run because nothing behind them had changed.
+Run 2026-12-29 21:54 UTC with claude-opus-5-6 (claude-code, low effort, prompts 29e8e1d8e1b8). 50 calls, 36 seconds, $0.72 at list price.
 
 ### Labels for 16 items that got worse
 

@@ -366,7 +366,7 @@ function toMarkdown(r: Results): string {
   return [
     "# How well the suggestions do", "",
     "Made by `npm run eval`. Don’t edit it by hand. What the numbers mean and how the test was set up is in [README.md](README.md).", "",
-    section("Held-back half", "These cases were never used to change the prompts. This is the number to trust.", r.held_back),
+    section("Held-back half", "These cases were never used to change the prompts.", r.held_back),
     section("Practice half", "These cases could be looked at while the prompts were being written, so expect them to flatter the tool.", r.practice),
     section("Sample apartment", "The apartment file that comes with the tool. A quick check only: it is small, and the simple rules were written by someone who had read it.", r.sample),
   ].join("\n");

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import ExcelJS from "exceljs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { readInspectionFile } from "../server/import.ts";
-import { beforeYouLeave, canFinish, changeOf, fingerprint, fixList, hiddenMark, needsDecision, nextStepForGap, questionFor, summarize, whyNotComparable } from "../shared/compare.ts";
+import { beforeYouLeave, canFinish, changeOf, fingerprint, fixList, hiddenMark, needsDecision, nextStepForGap, questionFor, summarize, whyNotComparable, worthALook } from "../shared/compare.ts";
 import type { Inspection, Item, Rating, Suggestion } from "../shared/types.ts";
 
 function item(before: Rating | null, after: Rating | null | "todo", over: { inNote?: string; outNote?: string; reason?: string; number?: number } = {}): Item {
@@ -44,11 +44,24 @@ describe("one item", () => {
   it("asks the AI only when there is something to read", () => {
     expect(questionFor(item(4, 3))).toBe("label");
     expect(questionFor(item(4, 4, { outNote: "Chip" }))).toBe("new_mark");
-    expect(questionFor(item(2, 5, { outNote: "New one" }))).toBe("new_mark");
+    expect(questionFor(item(2, 5, { outNote: "New one" }))).toBeNull(); // better is a change that needs no label
     expect(questionFor(item(4, 4, { outNote: "  " }))).toBeNull();
     expect(questionFor(item(2, 5))).toBeNull();
     expect(questionFor(item(null, 1, { outNote: "Broken" }))).toBeNull();
     expect(questionFor(item(5, null, { outNote: "Broken" }))).toBeNull();
+  });
+
+  it("asks for a closer look while someone is still there", () => {
+    const noted = item(4, 4, { outNote: "Chip" });
+    const asked = read(noted, "cannot_tell", "unsure");
+    asked.suggestion!.checkNext = "Look at the front edge.";
+    expect(worthALook(noted)).toBe(""); // nothing has read it yet
+    expect(worthALook(asked)).toBe("Look at the front edge.");
+    expect(beforeYouLeave([asked])).toContainEqual({ itemId: "item1", ask: "Take a closer look and a photo", look: "Look at the front edge." });
+    const decided: Item = { ...asked, decision: { label: "damage", suggested: null, note: "", at: "" } };
+    expect(worthALook(decided)).toBe("");
+    const edited: Item = { ...asked, moveOut: { ...asked.moveOut, note: "Chip, 1 cm" } };
+    expect(worthALook(edited)).toBe(""); // the answer was about other words
   });
 
   it("puts a mark the ratings miss in front of a person", () => {
@@ -104,7 +117,7 @@ describe("the sample, walked with its own move-out sheet", () => {
   it("isn't finished until a person has decided every change", () => {
     const { ok, missing } = canFinish(inspection);
     expect(ok).toBe(false);
-    // 18 that got worse, and 3 more with a note that nobody has read yet.
-    expect(missing).toEqual(["21 changes without a decision"]);
+    // 18 that got worse, and 2 with the same rating and a note that nobody has read yet.
+    expect(missing).toEqual(["20 changes without a decision"]);
   });
 });
