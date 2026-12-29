@@ -1,0 +1,13 @@
+.design section { margin-top: var(--s72); }
+.design h2 { margin-bottom: var(--s24); }
+.design h2:has(+ p) { margin-bottom: var(--s4); }
+.design__scales {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--s32);
+  margin-top: var(--s24);
+}
+.design__line { display: flex; flex-wrap: wrap; gap: var(--s12); }
+.design__phone { display: grid; gap: var(--s24); max-width: 390px; }
+.design__stack { display: grid; gap: var(--s12); }
+.design .panel { display: grid; gap: var(--s16); max-width: 640px; }

@@ -1,0 +1,116 @@
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--s32);
+  padding: 0 var(--edge);
+  min-height: 72px;
+  background: var(--ink);
+  color: #fff;
+}
+.top__name {
+  font-family: var(--serif);
+  font-size: var(--text-24);
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-decoration: none;
+}
+.top__steps {
+  display: flex;
+  gap: var(--s24);
+  align-self: stretch;
+}
+.top__steps a {
+  display: flex;
+  align-items: center;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+  color: #c4c4c4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.top__steps a:hover { color: #fff; }
+.top__steps a[aria-current] {
+  border-color: var(--gold);
+  color: #fff;
+}
+.top__unit {
+  margin-left: auto;
+  font-size: var(--text-14);
+  color: #c4c4c4;
+}
+.top__banner {
+  width: 100%;
+  max-width: calc(var(--wide) + var(--edge) * 2);
+  margin-inline: auto;
+  padding: var(--s16) var(--edge) 0;
+}
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: calc(var(--wide) + var(--edge) * 2);
+  margin-inline: auto;
+  padding: var(--s48) var(--edge) var(--s96);
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s8) var(--s24);
+  padding: var(--s12) var(--edge);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--text-14);
+}
+.foot a,
+.foot button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.foot button:disabled {
+  color: var(--muted);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+.foot__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s16);
+}
+
+@media (max-width: 720px) {
+  .top {
+    flex-wrap: wrap;
+    gap: 0 var(--s16);
+    min-height: 0;
+    padding-top: var(--s12);
+  }
+  .top__steps {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: var(--s12);
+  }
+  .top__steps a { min-height: 48px; }
+  .page { padding-block: var(--s32) var(--s72); }
+}
+
+@media print {
+  .top, .top__banner, .foot { display: none; }
+  .page { max-width: none; padding: 0; }
+}
