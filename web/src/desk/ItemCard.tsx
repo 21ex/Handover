@@ -245,7 +245,7 @@ function PhotoFindings({ inspection, item, ai }: { inspection: Inspection; item:
       {c.sameView === "no" && <p><b>The two photos don’t show the same view, so compare them with care.</b></p>}
       {c.sameView === "partly" && <p>The two photos only partly show the same view.</p>}
       {c.differences.length > 0 ? (
-        <ul>{c.differences.map((d, n) => <li key={n}>{d.what}{d.where && <span className="muted">, {d.where.charAt(0).toLowerCase() + d.where.slice(1)}</span>}{!d.alsoInNote && <b> · not in the note</b>}</li>)}</ul>
+        <ul>{c.differences.map((d, n) => <li key={n}>{d.what.replace(/[.\s]+$/, "")}{d.where && <span className="muted">, {d.where.charAt(0).toLowerCase() + d.where.slice(1)}</span>}{!d.alsoInNote && <b> · not in the note</b>}</li>)}</ul>
       ) : c.sameView !== "no" && <p>It found no clear difference between them.</p>}
       {c.mismatch && <p>{c.mismatch}</p>}
       {c.checkNext && <p><span className="muted">What to look at: </span>{c.checkNext}</p>}
