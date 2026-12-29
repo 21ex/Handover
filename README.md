@@ -61,12 +61,12 @@ How the test was made is in [`eval/README.md`](eval/README.md), and every answer
 - **Over plain Wi-Fi, phone browsers block some features:** the live camera overlay, the microphone button, and opening the page with no signal. The phone's own camera and the microphone on its keyboard still work, and a page that is already open keeps saving.
 - **There is no sign-in.** Anyone on the same Wi-Fi can open the tool.
 - **AI can be wrong without warning.** That is why a person decides every label.
-- **Photo comparison, spoken rooms and trades haven't been measured.** They were tried by hand on a few examples.
+- **Photo comparison, spoken rooms and trades haven't been measured.** They were tried on a few examples. On the six sample pairs the photo comparison found every change that had been put in, but those are clean, computer-made pictures.
 - It doesn't work out costs, decide who pays, give legal advice or connect to other property software.
 
 ## What is made up
 
-The apartment, the ratings, the notes and the test notes are made up.
+The apartment, the ratings, the notes and the test notes are made up. The pictures in [`sample/photos/`](sample/photos/) are computer-made in Blender, not photos of a real place. The scripts that made them are in `sample/photos/source/`.
 
 ## Start it
 
@@ -90,3 +90,4 @@ For AI suggestions, put an Anthropic API key in `.env`, or set `AI_PROVIDER=clau
 - **AI in the tool:** Claude Opus 5.6, through the Anthropic SDK or Claude Code. The microphone button uses the browser's own speech service.
 - **Packages:** React, Vite, Hono, Zod, ExcelJS and tsx (MIT); idb (ISC); Anthropic SDK and Puppeteer (Apache-2.0). For testing: Vitest (MIT), TypeScript and fake-indexeddb (Apache-2.0).
 - **Font:** Inter (OFL-1.1).
+- **Pictures:** made with Blender (GPL, which covers the program and not the pictures it makes).
