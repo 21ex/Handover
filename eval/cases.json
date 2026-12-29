@@ -1,0 +1,1531 @@
+{
+  "about": "Made-up test cases written from the project brief and its sample data only, by an author who had not seen the tool's prompts, rules or code. The notes imitate how a property manager types on a phone during a walk-through. Every apartment, item and note is invented, and none of the sample's wording is reused. Label cases are items whose rating fell; new_mark cases are items whose rating stayed the same. A mark that was there at move-in and has grown counts as already_there, with new also accepted. alsoAccept lists a second label only where a fair manager could defend it. The author then re-read every case with the answers hidden and found no answer that differed, and reworded or loosened four cases that were unclear. Use the practice cases to tune the tool and keep the held_back cases for the final score.",
+  "cases": [
+    {
+      "id": "L01",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Garburator",
+        "room": "Kitchen",
+        "ageAtMoveIn": "4 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "runs"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "hums and wont turn. pulled out a teaspoon and a bottle cap, blade is bent"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "Cutlery and a bottle cap went into it and bent the blade."
+    },
+    {
+      "id": "L02",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Glass cooktop",
+        "room": "Kitchen",
+        "ageAtMoveIn": "3 years",
+        "moveIn": {
+          "rating": 5,
+          "note": "spotless"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "crack right across front left burner. tenant said a pot lid fell on it"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "Something was dropped on the glass, which is an accident and not everyday use."
+    },
+    {
+      "id": "L03",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Ceiling light",
+        "room": "Hallway",
+        "ageAtMoveIn": "7 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 1,
+          "note": "water sitting in the glass globe!! upstairs tub is leaking again. breaker is off for now"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [],
+      "why": "Water is coming from the unit above and is unsafe around wiring."
+    },
+    {
+      "id": "L04",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Stainless sink",
+        "room": "Kitchen",
+        "ageAtMoveIn": "New",
+        "moveIn": {
+          "rating": 5,
+          "note": "new sink, plastic just came off"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "covered in fine scratches, no shine left. drains good no leaks"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "Every steel sink picks up fine scratches from washing dishes."
+    },
+    {
+      "id": "L05",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Floor by the toilet",
+        "room": "Ensuite",
+        "ageAtMoveIn": "15 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 1,
+          "note": "floor gives when you step next to toilet, water coming out at the base when it flushes"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [],
+      "why": "The toilet seal is leaking and has softened the floor, which is an unsafe plumbing repair."
+    },
+    {
+      "id": "L06",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Bathtub",
+        "room": "Bathroom",
+        "ageAtMoveIn": "22 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "original tub, a bit dull"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "bottom is rough and chalky now, shine is gone. scrubbed a test patch and it doesnt come back"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "A finish over twenty years old that was already dull has simply worn further."
+    },
+    {
+      "id": "L07",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Deck boards",
+        "room": "Balcony",
+        "ageAtMoveIn": "5 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "stained the summer before"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "stain is basically gone, wood turned grey and dry w small surface cracks. walked all of it, nothing soft"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [
+        "maintenance"
+      ],
+      "why": "Weather has greyed sound boards over time, though restaining a deck is also regular landlord upkeep."
+    },
+    {
+      "id": "L08",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Toilet seat",
+        "room": "Bathroom",
+        "ageAtMoveIn": "5 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "coating rubbed dull at the front, gone a bit yellow. still solid"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "The surface has aged with normal use and nothing is broken."
+    },
+    {
+      "id": "L09",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Vanity top",
+        "room": "Bathroom",
+        "ageAtMoveIn": "3 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "Brown scorch line, curling iron i guess. and purple hair dye that wont lift"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "A scorch and a permanent dye stain are accidents by the user, not gradual wear."
+    },
+    {
+      "id": "L10",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Sofa (furnished unit)",
+        "room": "Living room",
+        "ageAtMoveIn": "4 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "clean, firm"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "cushions sag on both seats and the arms are all pilled. no rips no stains, its just tired"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "Sagging and pilling come from people sitting on it, not from misuse."
+    },
+    {
+      "id": "L11",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Carpet",
+        "room": "Den",
+        "ageAtMoveIn": "12 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "old, flattened but clean, no smell"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "still the old carpet but theres a big yellow stain by the closet w strong cat pee smell, gone thru to the underpad when i lifted the corner"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "The carpet is old, but what made it worse is a pet stain soaked through to the underpad."
+    },
+    {
+      "id": "L12",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Outlet by the counter",
+        "room": "Kitchen",
+        "ageAtMoveIn": "12 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 1,
+          "note": "warm to the touch and buzzing with nothing plugged in. taped it off"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [],
+      "why": "A hot buzzing outlet is an unsafe wiring fault the landlord must fix."
+    },
+    {
+      "id": "L13",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Ceiling",
+        "room": "Ensuite",
+        "ageAtMoveIn": "3 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "fan pulls well"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "black mould over the whole shower end. found a garbage bag taped over the fan, took it off and fan runs like normal"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "The mould grew because someone in the unit covered a working fan."
+    },
+    {
+      "id": "L14",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Feature wall",
+        "room": "Bedroom",
+        "ageAtMoveIn": "Painted before move-in",
+        "moveIn": {
+          "rating": 5,
+          "note": "done white w the rest of unit"
+        },
+        "moveOut": {
+          "rating": 4,
+          "note": "3 picture hook holes and a few thumbtack pricks above the desk. bit of filler will do it"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "A few tiny holes from hanging pictures are part of ordinary living."
+    },
+    {
+      "id": "L15",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Window",
+        "room": "Dining area",
+        "ageAtMoveIn": "17 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "foggy between the two panes, cant be wiped from either side"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [
+        "wear"
+      ],
+      "why": "The sealed glass has failed and needs replacing, though seals go with age so wear is also fair."
+    },
+    {
+      "id": "L16",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Storage locker door",
+        "room": "Storage",
+        "ageAtMoveIn": "not known",
+        "moveIn": {
+          "rating": 3,
+          "note": "bit rusty, closes"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "hasp is pried off and doors bent at the corner. tenant lost the key and forced it last winter"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "The tenant forced the door open, and the old rust is not what made it worse."
+    },
+    {
+      "id": "L17",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Toilet",
+        "room": "Powder room",
+        "ageAtMoveIn": "8 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "tank lid is in two pieces, someones glued it. flushes ok"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "A heavy lid snapped in two and glued has been dropped or knocked."
+    },
+    {
+      "id": "L18",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Hardwood floor",
+        "room": "Dining area",
+        "ageAtMoveIn": "10 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "one old scratch by the wall"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "black water ring size of a dinner plate where they had the big plant. dont think sanding gets it out"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "Water from a plant pot was left to soak into the wood."
+    },
+    {
+      "id": "L19",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Caulking round the tub",
+        "room": "Bathroom",
+        "ageAtMoveIn": "6 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "silicone shrunk back and gone yellow, gap along the back edge big enough for a dime, water can get behind"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [
+        "wear"
+      ],
+      "why": "The seal has opened and must be redone before water gets in, though it failed from age so wear is also fair."
+    },
+    {
+      "id": "L20",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Walls",
+        "room": "Kids room",
+        "ageAtMoveIn": "Painted before move-in",
+        "moveIn": {
+          "rating": 5,
+          "note": "clean, just done"
+        },
+        "moveOut": {
+          "rating": 4,
+          "note": "marker scribbles low down by the door, tried magic eraser and it just smeared"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "Permanent marker on the wall was put there by the household and does not come from ordinary use."
+    },
+    {
+      "id": "L21",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Roller shade",
+        "room": "Den",
+        "ageAtMoveIn": "7 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "yellowish, works"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "more yellow, edges curling in and the fabrics gone stiff. still goes up n down"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "The shade was already yellowing and has kept ageing, and it still works."
+    },
+    {
+      "id": "L22",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Shower tiles and taps",
+        "room": "Ensuite",
+        "ageAtMoveIn": "4 years",
+        "moveIn": {
+          "rating": 5,
+          "note": "like new"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "Thick brown scale and soap all over the tile and taps, dont think it was cleaned once. Soaked it twice, chrome is pitted underneath"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [
+        "wear"
+      ],
+      "why": "Scale left until it pitted the chrome is neglect, though some managers would call any limescale wear."
+    },
+    {
+      "id": "L23",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Outside wall",
+        "room": "Bedroom",
+        "ageAtMoveIn": "Painted before move-in",
+        "moveIn": {
+          "rating": 5,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "mould patch behind where the dresser was, maybe 60 cm. Wall is cold and damp to touch. cant find a leak. tenant says they reported it, i dont see anything in the file"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [
+        "damage"
+      ],
+      "why": "A cold damp outside wall points to the building, but furniture against it and poor airing could also be the cause."
+    },
+    {
+      "id": "L24",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Balcony door",
+        "room": "Living room",
+        "ageAtMoveIn": "11 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "slides ok"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "Rain comes in under the track, towel was down when i got there. frame has dropped on one side and it wont lock"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [],
+      "why": "The frame has shifted and lets in rain, which is a building repair."
+    },
+    {
+      "id": "L25",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Pantry",
+        "room": "Kitchen",
+        "ageAtMoveIn": "not known",
+        "moveIn": {
+          "rating": 4,
+          "note": "clean, dry"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "mouse droppings on bottom shelf. hole round the pipe at the back, neighbours either side have them too"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [],
+      "why": "Mice are getting in through a gap in the building and affect several units."
+    },
+    {
+      "id": "L26",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Radiator",
+        "room": "Bedroom",
+        "ageAtMoveIn": "about 30 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "old but heats well"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "heats ok but valve hisses and drips, rust ring on the floor below"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [],
+      "why": "A leaking valve is a heating repair for the landlord."
+    },
+    {
+      "id": "L27",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Door closer",
+        "room": "Entrance",
+        "ageAtMoveIn": "8 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "Door slams hard, oil dripping down from the closer arm"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [],
+      "why": "The closer has lost its oil and needs replacing."
+    },
+    {
+      "id": "L28",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Cutlery drawer",
+        "room": "Kitchen",
+        "ageAtMoveIn": "16 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "runs a bit rough"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "plastic wheel on the runner was worn flat and finally snapped, drawer drops on the left when u open it"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [
+        "wear"
+      ],
+      "why": "An old runner has failed and needs replacing, though the cause is plain wear so that label is fair too."
+    },
+    {
+      "id": "L29",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Walls",
+        "room": "Living room",
+        "ageAtMoveIn": "Painted before move-in",
+        "moveIn": {
+          "rating": 5,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "Same tenant for 7 yrs. whole room has yellowed, you can see lighter squares where the bookcase and pictures were, handful of nail holes. Needs a full repaint before we list it"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "After seven years, yellowed paint, picture outlines and small nail holes are ordinary ageing."
+    },
+    {
+      "id": "L30",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Hand shower",
+        "room": "Bathroom",
+        "ageAtMoveIn": "2 years",
+        "moveIn": {
+          "rating": 5,
+          "note": "hand held type, good pressure"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "no hand shower. hose and holder gone too, just the pipe end. tenant didnt mention it"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "The whole fitting was there at move-in and is gone, and fittings do not wear away."
+    },
+    {
+      "id": "L31",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Wall above doorway",
+        "room": "Living room",
+        "ageAtMoveIn": "Painted before move-in",
+        "moveIn": {
+          "rating": 5,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "crack running from the corner of the door frame up to the ceiling, same spot as the unit below. engineer said building is settling"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [],
+      "why": "The building moving caused the crack, so it is the landlord's to repair."
+    },
+    {
+      "id": "L32",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Walls",
+        "room": "Den",
+        "ageAtMoveIn": "Painted before move-in",
+        "moveIn": {
+          "rating": 5,
+          "note": "white, 2 coats"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "They painted it dark purple, never asked us. roller marks everywhere and drips on the baseboards + outlet covers"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "The tenant repainted without asking and did it badly."
+    },
+    {
+      "id": "L33",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Stair carpet",
+        "room": "Stairs",
+        "ageAtMoveIn": "8 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "good shape for its age"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "bald along the front edge of most steps, backing showing on 3 of them. still tacked down fine"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "Stair edges take every footstep, so an eight year old carpet going bald there is use and age."
+    },
+    {
+      "id": "L34",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Toilet",
+        "room": "Bathroom",
+        "ageAtMoveIn": "9 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "flushes fine"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "Runs non stop unless you jiggle the handle. tenant reported it in oct"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [],
+      "why": "A toilet that keeps running is a plumbing fault the landlord needs to fix."
+    },
+    {
+      "id": "L35",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Freezer",
+        "room": "Kitchen",
+        "ageAtMoveIn": "5 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "cold, clean"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "Not freezing anymore. theres a hole in the back lining, tenant admitted going at the ice w a screwdriver"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "It stopped working because the tenant punctured the lining."
+    },
+    {
+      "id": "L36",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Thermostat",
+        "room": "Hallway",
+        "ageAtMoveIn": "6 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "set to 21, ok"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "blank screen, put new batteries in and still nothing"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [],
+      "why": "The unit has failed with no sign of misuse and needs repair or replacement."
+    },
+    {
+      "id": "L37",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Shower glass",
+        "room": "Ensuite",
+        "ageAtMoveIn": "6 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "clear"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "hard water haze on lower half, mostly comes off w vinegar"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "A light mineral haze that cleans off is what hard water does in normal use."
+    },
+    {
+      "id": "L38",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Cupboard handles",
+        "room": "Kitchen",
+        "ageAtMoveIn": "9 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "chrome rubbed off on the cutlery and garbage drawers, brass showing"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "The plating has worn off the drawers that get opened most."
+    },
+    {
+      "id": "L39",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Walls",
+        "room": "Hallway",
+        "ageAtMoveIn": "Painted before move-in",
+        "moveIn": {
+          "rating": 5,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 4,
+          "note": "Hand marks round the light switch and a grey rub line where coats and bags brush past"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "Hand marks and rubbing in a hallway are what everyday living leaves behind."
+    },
+    {
+      "id": "L40",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Carpet",
+        "room": "Second bedroom",
+        "ageAtMoveIn": "6 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "deep dents from the bed legs and a flat strip along side of the bed. colour under the bed is darker than the rest"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "Furniture dents, flattening and slight fading come from having a bed in a bedroom."
+    },
+    {
+      "id": "L41",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "TV wall",
+        "room": "Living room",
+        "ageAtMoveIn": "Painted before move-in",
+        "moveIn": {
+          "rating": 5,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "tv mount is gone, 6 anchor holes as wide as my thumb and the drywall is crumbling round the bottom two"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "Large anchor holes with broken drywall go well past hanging a few pictures."
+    },
+    {
+      "id": "L42",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Water heater",
+        "room": "Utility closet",
+        "ageAtMoveIn": "13 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "old but working"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "puddle under the tank and the hot water comes out rusty for first min"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [],
+      "why": "A leaking, rusting tank needs the landlord to repair or replace it."
+    },
+    {
+      "id": "L43",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Curtains",
+        "room": "Bedroom",
+        "ageAtMoveIn": "New",
+        "moveIn": {
+          "rating": 5,
+          "note": "new set, beige"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "been up 6 yrs now. were beige, almost white on the window side. fabric gone thin where the sun hits and the lining is starting to split"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "Sun slowly bleaches and thins fabric, so this is age and light even though the drop is large."
+    },
+    {
+      "id": "L44",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Stove",
+        "room": "Kitchen",
+        "ageAtMoveIn": "11 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "all burners ok"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "numbers nearly gone off the knobs and enamel round the burners lost its shine. burners + oven all heat fine"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "Rubbed-off numbers and dull enamel come from years of cooking and cleaning."
+    },
+    {
+      "id": "L45",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Door trim",
+        "room": "Bedroom",
+        "ageAtMoveIn": "9 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "dog has been at it, claw marks down to bare wood on one side up to abt knee high"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "A dog clawing the trim to bare wood is pet damage even though it only dropped one point."
+    },
+    {
+      "id": "L46",
+      "split": "practice",
+      "kind": "label",
+      "item": {
+        "name": "Fridge",
+        "room": "Kitchen",
+        "ageAtMoveIn": "9 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "4 degrees"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "sitting at 11 degrees, motor never stops. coils are clean, door seal ok, nothing blocking the vents"
+        }
+      },
+      "answer": "maintenance",
+      "alsoAccept": [],
+      "why": "The fridge has a mechanical fault and nothing suggests the tenant caused it."
+    },
+    {
+      "id": "L47",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Hardwood floor",
+        "room": "Living room",
+        "ageAtMoveIn": "14 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "refinished a few yrs back, looks good"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "finish gone dull from the front door to the kitchen, fine scratches all thru that path"
+        }
+      },
+      "answer": "wear",
+      "alsoAccept": [],
+      "why": "Fine scratches and lost shine along the route people walk come from ordinary use."
+    },
+    {
+      "id": "L48",
+      "split": "held_back",
+      "kind": "label",
+      "item": {
+        "name": "Intercom",
+        "room": "Entrance",
+        "ageAtMoveIn": "6 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "buzzes ok"
+        },
+        "moveOut": {
+          "rating": 2,
+          "note": "handset hanging by one wire, back plate cracked and pulled off the wall"
+        }
+      },
+      "answer": "damage",
+      "alsoAccept": [],
+      "why": "A cracked plate pulled off the wall takes force that normal use does not."
+    },
+    {
+      "id": "N01",
+      "split": "practice",
+      "kind": "new_mark",
+      "item": {
+        "name": "Front door, inside",
+        "room": "Entrance",
+        "ageAtMoveIn": "10 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "repainted in the spring, not a mark on it"
+        },
+        "moveOut": {
+          "rating": 4,
+          "note": "scrape under the peephole, 5cm or so, down to the old colour"
+        }
+      },
+      "answer": "new",
+      "alsoAccept": [],
+      "why": "The door had no marks at move-in."
+    },
+    {
+      "id": "N02",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Countertop",
+        "room": "Kitchen",
+        "ageAtMoveIn": "8 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "knife marks left of the stove"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "knife marks by the stove same as before, and a white ring burnt in next to the sink"
+        }
+      },
+      "answer": "new",
+      "alsoAccept": [],
+      "why": "The burnt ring is a different kind of mark in a different place from the one noted at move-in."
+    },
+    {
+      "id": "N03",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Oven door",
+        "room": "Kitchen",
+        "ageAtMoveIn": "New",
+        "moveIn": {
+          "rating": 5,
+          "note": "brand new, film still on the glass"
+        },
+        "moveOut": {
+          "rating": 5,
+          "note": "hairline scratch on the glass, only shows w the oven light on"
+        }
+      },
+      "answer": "new",
+      "alsoAccept": [],
+      "why": "The glass was brand new and still covered at move-in."
+    },
+    {
+      "id": "N04",
+      "split": "practice",
+      "kind": "new_mark",
+      "item": {
+        "name": "Bathtub",
+        "room": "Bathroom",
+        "ageAtMoveIn": "18 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "rust marks round the drain"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "orange staining at the plug hole"
+        }
+      },
+      "answer": "already_there",
+      "alsoAccept": [],
+      "why": "Orange staining at the plug hole is the rust noted at move-in."
+    },
+    {
+      "id": "N05",
+      "split": "practice",
+      "kind": "new_mark",
+      "item": {
+        "name": "Carpet",
+        "room": "Den",
+        "ageAtMoveIn": "5 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "faint tea stain near window"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "tea stain still there. Dark greasy spot by the door too, about the size of a loonie"
+        }
+      },
+      "answer": "new",
+      "alsoAccept": [],
+      "why": "The tea stain is old, but the greasy spot by the door was not noted at move-in."
+    },
+    {
+      "id": "N06",
+      "split": "practice",
+      "kind": "new_mark",
+      "item": {
+        "name": "Hardwood floor",
+        "room": "Living room",
+        "ageAtMoveIn": "12 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "scratch by the balcony door, abt 20 cm"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "gouge in front of the closet, opposite side from the balcony"
+        }
+      },
+      "answer": "new",
+      "alsoAccept": [],
+      "why": "The gouge is on the other side of the room from the scratch noted at move-in."
+    },
+    {
+      "id": "N07",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Fridge",
+        "room": "Kitchen",
+        "ageAtMoveIn": "6 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "dent on the freezer door"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "2 dents now, the freezer door one and another lower down near the handle"
+        }
+      },
+      "answer": "new",
+      "alsoAccept": [],
+      "why": "One dent is old, but the second one was not there at move-in."
+    },
+    {
+      "id": "N08",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Window ledge",
+        "room": "Living room",
+        "ageAtMoveIn": "20 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "prev tenant smoked, burn on the ledge"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "cig burn on the sill, right hand end"
+        }
+      },
+      "answer": "already_there",
+      "alsoAccept": [],
+      "why": "The burn on the ledge was left by the tenant before."
+    },
+    {
+      "id": "N09",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Hardwood floor",
+        "room": "Bedroom",
+        "ageAtMoveIn": "13 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "some scratches"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "long scratch near the door"
+        }
+      },
+      "answer": "cannot_tell",
+      "alsoAccept": [],
+      "why": "The move-in note does not say where the scratches were, so this could be one of them or a later one."
+    },
+    {
+      "id": "N10",
+      "split": "practice",
+      "kind": "new_mark",
+      "item": {
+        "name": "Oven door",
+        "room": "Kitchen",
+        "ageAtMoveIn": "8 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "glass is scratched on left side"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "scratches on the oven window, left. same ones i think"
+        }
+      },
+      "answer": "already_there",
+      "alsoAccept": [],
+      "why": "The scratches on the left of the glass were noted at move-in."
+    },
+    {
+      "id": "N11",
+      "split": "practice",
+      "kind": "new_mark",
+      "item": {
+        "name": "Fridge",
+        "room": "Kitchen",
+        "ageAtMoveIn": "5 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 4,
+          "note": "scratch down the side panel, abt as long as my hand"
+        }
+      },
+      "answer": "cannot_tell",
+      "alsoAccept": [],
+      "why": "Nothing was written at move-in and the note does not say when the scratch happened."
+    },
+    {
+      "id": "N12",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Parquet",
+        "room": "Dining area",
+        "ageAtMoveIn": "25 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "two blocks loose near the rad"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "couple of the wood pieces lift up when u walk by the radiator"
+        }
+      },
+      "answer": "already_there",
+      "alsoAccept": [],
+      "why": "These are the same two loose blocks by the radiator."
+    },
+    {
+      "id": "N13",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Cupboard under sink",
+        "room": "Kitchen",
+        "ageAtMoveIn": "7 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "dry inside, doors in good shape"
+        },
+        "moveOut": {
+          "rating": 4,
+          "note": "bottom edge of left door is swollen, laminate bubbling"
+        }
+      },
+      "answer": "new",
+      "alsoAccept": [],
+      "why": "The doors were noted as good at move-in, so the swelling came later."
+    },
+    {
+      "id": "N14",
+      "split": "practice",
+      "kind": "new_mark",
+      "item": {
+        "name": "Bedroom door",
+        "room": "Bedroom",
+        "ageAtMoveIn": "9 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "ding at knee height, hall side"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "small dent low down on the outside of the door"
+        }
+      },
+      "answer": "already_there",
+      "alsoAccept": [],
+      "why": "A low dent on the hall side is the ding noted at move-in."
+    },
+    {
+      "id": "N15",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Countertop",
+        "room": "Kitchen",
+        "ageAtMoveIn": "15 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "corner knocked off at the fridge end"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "Bit of laminate missing where it meets the fridge"
+        }
+      },
+      "answer": "already_there",
+      "alsoAccept": [],
+      "why": "The missing piece at the fridge end was noted at move-in."
+    },
+    {
+      "id": "N16",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Medicine cabinet mirror",
+        "room": "Bathroom",
+        "ageAtMoveIn": "5 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "checked edges, no chips"
+        },
+        "moveOut": {
+          "rating": 4,
+          "note": "tiny chip bottom left corner"
+        }
+      },
+      "answer": "new",
+      "alsoAccept": [],
+      "why": "The edges were checked at move-in and had no chips."
+    },
+    {
+      "id": "N17",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Window sill",
+        "room": "Bedroom",
+        "ageAtMoveIn": "9 years",
+        "moveIn": {
+          "rating": 4,
+          "note": ""
+        },
+        "moveOut": {
+          "rating": 4,
+          "note": "fresh gouge in the sill, bare wood is still clean and pale"
+        }
+      },
+      "answer": "new",
+      "alsoAccept": [],
+      "why": "The move-in note is blank, but clean pale wood shows the gouge is recent."
+    },
+    {
+      "id": "N18",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Dryer",
+        "room": "Laundry closet",
+        "ageAtMoveIn": "6 years",
+        "moveIn": {
+          "rating": 4,
+          "note": "works"
+        },
+        "moveOut": {
+          "rating": 4,
+          "note": "dent on the front, lower right. tenant says it was like that when they got the place, nothing in my notes"
+        }
+      },
+      "answer": "cannot_tell",
+      "alsoAccept": [],
+      "why": "Only the tenant's word says it was there, and the move-in note does not mention the body of the dryer."
+    },
+    {
+      "id": "N19",
+      "split": "practice",
+      "kind": "new_mark",
+      "item": {
+        "name": "Floor tile",
+        "room": "Bathroom",
+        "ageAtMoveIn": "11 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "cracked tile behind the toilet"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "thin line right through one of the tiles at the back, near toilet base"
+        }
+      },
+      "answer": "already_there",
+      "alsoAccept": [],
+      "why": "This is the same cracked tile described in other words."
+    },
+    {
+      "id": "N20",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Kitchen cupboards",
+        "room": "Kitchen",
+        "ageAtMoveIn": "16 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "Older set. one handle doesnt match, water ring on the shelf under the sink, door over the fridge rubs"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "ring stain inside the sink cupboard. one odd handle"
+        }
+      },
+      "answer": "already_there",
+      "alsoAccept": [],
+      "why": "Both the ring stain and the odd handle are on the move-in list."
+    },
+    {
+      "id": "N21",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Bathtub",
+        "room": "Ensuite",
+        "ageAtMoveIn": "14 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "rust spot by the drain"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "chip on the rim up at the tap end, black showing"
+        }
+      },
+      "answer": "new",
+      "alsoAccept": [],
+      "why": "A chip on the rim is not the rust spot by the drain."
+    },
+    {
+      "id": "N22",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Walls",
+        "room": "Hallway",
+        "ageAtMoveIn": "3 years since paint",
+        "moveIn": {
+          "rating": 3,
+          "note": "some yellowing by the light switch"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "paints gone brownish around the switch"
+        }
+      },
+      "answer": "already_there",
+      "alsoAccept": [],
+      "why": "It is the same discoloured patch by the switch."
+    },
+    {
+      "id": "N23",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Floor",
+        "room": "Storage room",
+        "ageAtMoveIn": "10 years",
+        "moveIn": {
+          "rating": 3,
+          "note": "couldnt see the back half, old tenants boxes still there"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "dark stain on the floor at the back wall"
+        }
+      },
+      "answer": "cannot_tell",
+      "alsoAccept": [],
+      "why": "That part of the floor could not be seen at move-in."
+    },
+    {
+      "id": "N24",
+      "split": "held_back",
+      "kind": "new_mark",
+      "item": {
+        "name": "Wall over window",
+        "room": "Bedroom",
+        "ageAtMoveIn": "4 years since paint",
+        "moveIn": {
+          "rating": 3,
+          "note": "hairline crack above the window, 10 cm"
+        },
+        "moveOut": {
+          "rating": 3,
+          "note": "crack over the window is longer now, more like 30"
+        }
+      },
+      "answer": "already_there",
+      "alsoAccept": [
+        "new"
+      ],
+      "why": "The crack itself was there at move-in and has grown, though the added length is new."
+    }
+  ]
+}
