@@ -34,7 +34,7 @@
   .job-photo, .job-what, .job-note, .job-state, .job-who { grid-column: auto; grid-row: auto; }
   .job-state { display: grid; }
   .job .thumb { width: 70px; height: 52px; }
-  .job-who .field { min-height: 0; padding: 0; border: 0; background: none; color: #000; opacity: 1; }
+  .job-who .field { min-height: 0; padding: 0; border: 0; background: none; color: var(--text); opacity: 1; }
   .fix-group { break-inside: auto; }
   .fix-trade h3 { break-after: avoid; }
   .fix-trade h3 { padding: 12px 0 2px; }

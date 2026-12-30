@@ -16,7 +16,7 @@ img { display: block; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
-mark { background: #bfe3ff2e; color: var(--text); border-bottom: 2px solid var(--blue-line); border-radius: 2px; padding: 0 1px; }
+mark { background: var(--mark); color: var(--text); border-bottom: 2px solid var(--blue-line); border-radius: 2px; padding: 0 1px; }
 @media (max-width: 640px) {
   h1 { font-size: 1.4375rem; }
 }

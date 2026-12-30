@@ -3,12 +3,12 @@
 .small { font-size: 0.875rem; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface-2); color: var(--text); font-weight: 600; text-decoration: none; transition: background-color 0.12s; }
 .btn:hover:not(:disabled) { background: var(--surface-3); }
-.btn.primary { background: #eef4f9; border-color: #eef4f9; color: #0b1825; }
-.btn.primary:hover:not(:disabled) { background: #fff; }
+.btn.primary { background: var(--action); border-color: var(--action); color: var(--on-action); }
+.btn.primary:hover:not(:disabled) { background: var(--action-hover); }
 .btn.quiet { background: transparent; border-color: transparent; color: var(--ice); padding: 0 10px; }
 .btn.big { min-height: var(--tap); width: 100%; font-size: 1.0625rem; }
 .card { background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); }
-.field { width: 100%; min-height: 48px; padding: 12px 14px; background: #0a1520; border: 1px solid var(--line); border-radius: var(--radius-s); }
+.field { width: 100%; min-height: 48px; padding: 12px 14px; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-s); }
 .field::placeholder { color: var(--text-3); }
 textarea.field { resize: vertical; line-height: 1.45; }
 .tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 6px; background: var(--surface-3); color: var(--text); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
@@ -19,7 +19,7 @@ textarea.field { resize: vertical; line-height: 1.45; }
 .seg { display: flex; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 8px; }
 .seg a { display: flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border-radius: 6px; color: var(--text-2); font-size: 0.875rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .seg a:hover { color: var(--text); background: var(--surface-3); }
-.seg a[aria-current="page"] { background: var(--blue); color: #fff; }
+.seg a[aria-current="page"] { background: var(--blue); color: var(--on-blue); }
 @media (max-width: 1080px) {
   .seg a { padding: 0 11px; }
 }
@@ -28,7 +28,7 @@ textarea.field { resize: vertical; line-height: 1.45; }
 }
 .seg button { display: flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
 .seg button:hover { color: var(--text); background: var(--surface-3); }
-.seg button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.seg button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
 .lead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 32px; margin-bottom: 28px; }
 .lead > :first-child { min-width: 0; }
 .lead h1 span { color: var(--text-2); }
@@ -47,9 +47,9 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 4px
 .sec-head p { font-size: 0.9375rem; }
 .panel h2 { margin-bottom: 14px; }
 .panel > .btn + .small { margin-top: 14px; }
-select.field { appearance: none; padding-right: 36px; background: #0a1520 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b4cbdd' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center; text-overflow: ellipsis; }
-.btn kbd { box-shadow: none; background: #ffffff14; }
-.btn.primary kbd { background: #0b18251a; color: #0b1825; }
+select.field { appearance: none; padding-right: 36px; background: var(--field) var(--select-arrow) no-repeat right 12px center; text-overflow: ellipsis; }
+.btn kbd { box-shadow: none; background: var(--key); }
+.btn.primary kbd { background: var(--key-on-action); color: var(--on-action); }
 .toast { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .toast[data-on] { position: fixed; left: 50%; bottom: 28px; z-index: 30; width: auto; height: auto; max-width: calc(100vw - 32px); padding: 12px 18px; clip-path: none; transform: translateX(-50%); border-radius: var(--radius); background: var(--surface-3); box-shadow: var(--shadow); animation: toast 5s forwards; }
 @keyframes toast { 0%, 85% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }

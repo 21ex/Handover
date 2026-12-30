@@ -19,9 +19,54 @@
   --radius-s: 7px;
   --tap: 52px;
   --shadow: 0 18px 34px -22px #000000d9;
+
+  /* By role. Raw colours live in this file only. */
+  --line-control: #7391ab;      /* edge of every field, outlined button, rating button and empty ring: 3:1 on every surface */
+  --action: #eef4f9;            /* the one filled button: "go on" */
+  --action-hover: #ffffff;
+  --on-action: #0b1825;
+  --key: #ffffff14;             /* key hint in a button */
+  --key-on-action: #0b18251a;
+  --chosen: #eef4f9;            /* what a person picked, and the current step */
+  --on-chosen: #0b1825;
+  --row-current: #1d4263;       /* the open row in a list */
+  --on-blue: #ffffff;           /* on --blue, until nothing uses it */
+  --on-blue-2: #d6e8f7;
+  --pencil: var(--text-2);      /* AI's word, until a person decides */
+  --pencil-line: var(--line-control); /* the dashed line round it. Dashes mean nothing else */
+  --unsafe-solid: #ff9c86;      /* the unsafe badge, nothing else */
+  --on-unsafe: #2a0a07;
+  --field: #0a1520;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b4cbdd' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  --mark: #bfe3ff2e;            /* words the AI quoted */
+  --scrim: #050c13d9;           /* behind a dialog */
+  --photo-label: #0b1825d9;
+  --on-photo-label: var(--text);
+  --divider: #ffffff;           /* the line dragged across two photos */
+  --on-divider: #0b1825;
+  --camera: #060e16;            /* the camera and a photo filling the phone: dark in every theme */
+  --camera-stage: #000000;
+  --on-camera: var(--text);
+  --on-camera-2: var(--text-2);
+  --paper: #e9ebed;             /* behind the report preview: light in every theme */
+  --on-paper: #26323d;
+  --paper-line: #b9c2ca;
+
   --font: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
 }
+/* On paper. Every colour above needs a value here, or it prints as it looks on screen. */
 @media print {
-  :root { --bg: #fff; --surface: #fff; --surface-2: #fff; --surface-3: #eee; --line: #999; --line-soft: #ccc; --text: #000; --text-2: #333; --text-3: #444; --ice: #000; --unsafe: #000; --unsafe-bg: #fff; color-scheme: light; }
+  :root {
+    --bg: #fff; --surface: #fff; --surface-2: #fff; --surface-3: #eee; --line: #999; --line-soft: #ccc;
+    --text: #000; --text-2: #333; --text-3: #444; --ice: #000; --unsafe: #000; --unsafe-bg: #fff;
+    --blue: #eee; --on-blue: #000; --on-blue-2: #333; --blue-line: #666; --shadow: none;
+    --line-control: #666; --row-current: #eee; --unsafe-solid: #fff; --on-unsafe: #000;
+    /* The same as on screen for now. The new look sets these. */
+    --action: #eef4f9; --action-hover: #fff; --on-action: #0b1825; --key: #ffffff14; --key-on-action: #0b18251a;
+    --chosen: #eef4f9; --on-chosen: #0b1825; --field: #0a1520; --mark: #bfe3ff2e; --scrim: #050c13d9;
+    --photo-label: #0b1825d9; --divider: #fff; --on-divider: #0b1825;
+    --camera: #060e16; --camera-stage: #000; --paper: #e9ebed; --on-paper: #26323d; --paper-line: #b9c2ca;
+    color-scheme: light;
+  }
 }

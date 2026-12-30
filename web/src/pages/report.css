@@ -30,11 +30,11 @@
 .rep-trouble p { flex: 1 1 320px; }
 
 .rep-preview h2 { margin-bottom: 12px; }
-.rep-paper { position: relative; height: max(560px, calc(100dvh - 180px)); border: 1px solid var(--line); border-radius: var(--radius); background: #e9ebed; overflow: hidden; }
+.rep-paper { position: relative; height: max(560px, calc(100dvh - 180px)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); overflow: hidden; }
 .rep-paper iframe { display: block; width: 100%; height: 100%; border: 0; visibility: hidden; }
 .rep-paper iframe[data-ready] { visibility: visible; }
-.rep-wait { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; color: #26323d; text-align: center; }
-.rep-wait .spinner { border-color: #b9c2ca; border-top-color: #26323d; }
+.rep-wait { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; color: var(--on-paper); text-align: center; }
+.rep-wait .spinner { border-color: var(--paper-line); border-top-color: var(--on-paper); }
 
 @media (max-width: 860px) {
   .rep .lead { flex-direction: column; }

@@ -18,7 +18,7 @@
 .rail-list button span { color: var(--text-2); font-size: 0.8125rem; }
 .rail-list button strong { color: var(--text); font-weight: 600; }
 .rail-list button[aria-current] { background: var(--blue); }
-.rail-list button[aria-current] span { color: #d6e8f7; }
+.rail-list button[aria-current] span { color: var(--on-blue-2); }
 .stream { display: grid; gap: 36px; min-width: 0; }
 .keys { margin-bottom: -16px; }
 .keys span { margin: 0 6px; }
@@ -39,7 +39,7 @@
 .shot { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; align-self: start; padding: 0; border: 0; border-radius: 7px; overflow: hidden; background: var(--surface-3); }
 .shot img { width: 100%; height: 100%; object-fit: cover; }
 .shot.empty { display: grid; place-items: center; background: transparent; border: 1px dashed var(--line); color: var(--text-2); font-size: 0.875rem; }
-.shot-count { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 5px; background: #0b1825d9; font-size: 0.8125rem; font-weight: 600; }
+.shot-count { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 5px; background: var(--photo-label); color: var(--on-photo-label); font-size: 0.8125rem; font-weight: 600; }
 .photos-say { margin: 14px 20px 0; padding-bottom: 14px; border-bottom: 1px solid var(--line-soft); font-size: 0.9375rem; }
 .photos-say ul { margin: 2px 0; padding: 0; list-style: none; }
 .photos-say .btn { min-height: 32px; font-size: inherit; }
