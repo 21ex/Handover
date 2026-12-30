@@ -2,9 +2,9 @@
 .muted { color: var(--text-2); }
 .small { font-size: 0.875rem; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface-2); color: var(--text); font-weight: 600; text-decoration: none; transition: background-color 0.12s; }
-.btn:hover:not(:disabled) { background: var(--surface-3); }
+.btn:hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-3); }
 .btn.primary { background: var(--action); border-color: var(--action); color: var(--on-action); }
-.btn.primary:hover:not(:disabled) { background: var(--action-hover); }
+.btn.primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--action-hover); }
 .btn.quiet { background: transparent; border-color: transparent; color: var(--ice); padding: 0 10px; }
 .btn.big { min-height: var(--tap); width: 100%; font-size: 1.0625rem; }
 .card { background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); }

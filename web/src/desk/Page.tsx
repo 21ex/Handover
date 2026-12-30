@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Health, Inspection } from "../../../shared/types.ts";
 import { actions, useInspection } from "../store.ts";
 import { Busy, Link } from "../ui.tsx";
@@ -40,11 +40,17 @@ export function useHealth(): Health | null {
   return health;
 }
 
-/** Runs a save, and turns trouble into a plain sentence instead of losing it. */
+/**
+ * Runs a save, and turns trouble into a plain sentence instead of losing it. A press while one is running does nothing and gives false.
+ * Put {...pending} on the button in place of disabled={busy}: it looks and reads as unavailable, but keeps the focus.
+ */
 export function useAct() {
+  const running = useRef(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const act = useCallback(async (work: () => Promise<unknown>) => {
+    if (running.current) return false;
+    running.current = true;
     setBusy(true);
     setProblem("");
     try {
@@ -54,10 +60,11 @@ export function useAct() {
       setProblem(plainError(e));
       return false;
     } finally {
+      running.current = false;
       setBusy(false);
     }
   }, []);
-  return { act, busy, problem };
+  return { act, busy, problem, pending: { "aria-disabled": busy || undefined } };
 }
 
 export function Problem({ children }: { children: string }) {

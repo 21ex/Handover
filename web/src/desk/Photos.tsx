@@ -29,7 +29,7 @@ export function Thumb({ photo, label, onOpen }: { photo: Photo; label: string; o
 
 /** A button that opens the camera or file picker, shrinks the photo and saves it. */
 export function AddPhoto({ inspectionId, item, when, children, className = "btn quiet" }: { inspectionId: string; item: Item; when: When; children: ReactNode; className?: string }) {
-  const { act, busy, problem } = useAct();
+  const { act, busy, problem, pending } = useAct();
   const input = useRef<HTMLInputElement>(null);
   const add = (files: FileList | null) => act(async () => {
     for (const file of Array.from(files ?? [])) {
@@ -38,7 +38,7 @@ export function AddPhoto({ inspectionId, item, when, children, className = "btn 
   });
   return (
     <>
-      <button type="button" className={className} disabled={busy} onClick={() => input.current?.click()} aria-label={`Add a ${WHEN[when].toLowerCase()} photo of ${item.name}`}>
+      <button type="button" className={className} {...pending} onClick={() => { if (!busy) input.current?.click(); }} aria-label={`Add a ${WHEN[when].toLowerCase()} photo of ${item.name}`}>
         {busy ? "Saving" : children}
       </button>
       <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { void add(e.target.files).then(() => { if (input.current) input.current.value = ""; }); }} />
@@ -59,7 +59,7 @@ export function PhotoViewer({ item, dates, start, onClose, onRemove }: {
   const [pick, setPick] = useState({ moveIn: start.when === "moveIn" ? start.index ?? 0 : 0, moveOut: start.when === "moveOut" ? start.index ?? 0 : 0 });
   const [view, setView] = useState<"side" | "slide">("side");
   const [asking, setAsking] = useState(false);
-  const { act, busy, problem } = useAct();
+  const { act, problem, pending } = useAct();
   useEffect(() => { dialog.current?.showModal(); }, []);
 
   const before = item.moveIn.photos[pick.moveIn] ?? item.moveIn.photos[0];
@@ -111,7 +111,7 @@ export function PhotoViewer({ item, dates, start, onClose, onRemove }: {
             {asking ? (
               <>
                 <span>Remove this {WHEN[start.when].toLowerCase()} photo for good?</span>
-                <button type="button" className="btn" disabled={busy} onClick={() => act(() => onRemove(start.when, shown)).then((ok) => ok && dialog.current?.close())}>Remove photo</button>
+                <button type="button" className="btn" {...pending} onClick={() => act(() => onRemove(start.when, shown)).then((ok) => ok && dialog.current?.close())}>Remove photo</button>
                 <button type="button" className="btn quiet" onClick={() => setAsking(false)}>Keep it</button>
               </>
             ) : <button type="button" className="btn quiet" onClick={() => setAsking(true)}>Remove this photo</button>}
