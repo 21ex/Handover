@@ -21,7 +21,12 @@
   .g-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .g-main:focus { outline: none; }
   .g-main[data-center] { justify-content: center; align-items: center; padding: var(--s-5) var(--side-words) calc(var(--s-7) + env(safe-area-inset-bottom)); text-align: center; }
-  .g-screen h1 { font: var(--t-item); letter-spacing: -.025em; overflow-wrap: anywhere; }
+  .g-screen h1 { font: var(--t-item); letter-spacing: -.025em; overflow-wrap: break-word; }
+  .g-screen h1:focus-visible { outline: none; }   /* it gets the focus after a change of page, but nothing happens there */
+  .g-head { padding: 18px var(--side-words) 0; }
+  .g-head > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-3); }
+  .g-head h1 { max-width: 100%; }
+  .g-head > :is(p, .g-note) { margin-top: 3px; color: var(--ink-2); font: var(--t-body); overflow-wrap: anywhere; }
   .g-screen h1[data-hero] { font: var(--t-hero); }
   .g-screen > .k-tell:not([data-show]) { top: 0; }
   .g-dim { color: var(--ink-2); }
@@ -57,7 +62,7 @@
     :is(.g-round, .g-go, .g-tile, .g-row, .g-photo):not([aria-disabled="true"]):hover { filter: brightness(1.1); }
   }
   :is(.g-go, .g-round)[aria-disabled="true"]:not([aria-busy]) { opacity: .5; cursor: default; }
-  .g-screen :focus-visible, .g-sheet :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .g-screen :focus-visible:not(h1), .g-sheet :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
   /* ---------------------------------------------------------------- the dock */
   .g-dock { position: sticky; z-index: 9; bottom: 0; margin-top: auto; padding: 28px var(--side) max(20px, calc(env(safe-area-inset-bottom) + 4px)); pointer-events: none; }
@@ -108,7 +113,7 @@
   @media screen and (max-width: 359px) { .g-tiles { gap: 6px; } .g-tile { font-size: .875rem; letter-spacing: -.03em; } }
 
   /* ---------------------------------------------------------------- the two photos */
-  .g-pair { --one: calc((var(--pair-h, clamp(260px, 52dvh, 560px)) - 5px) / 2); position: relative; display: grid; gap: 5px; margin-inline: var(--side-photo); }
+  .g-pair { --one: calc((var(--pair-h, clamp(200px, 100dvh - 404px, 540px)) - 5px) / 2); position: relative; display: grid; gap: 5px; margin-inline: var(--side-photo); }
   .g-photo { position: relative; display: block; width: 100%; height: var(--one); overflow: hidden; border-radius: var(--r-meet); background: var(--wash); }
   .g-photo img { width: 100%; height: 100%; object-fit: cover; }
   .g-photo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 .5px var(--photo-line); pointer-events: none; }
@@ -153,7 +158,8 @@
     .g-screen[data-side] { display: grid; grid-template-columns: var(--panel-w) minmax(0, 1fr); gap: var(--s-4); max-width: none; padding-inline: max(20px, (100vw - var(--page)) / 2); }
     .g-side { position: sticky; top: 20px; height: calc(100dvh - 40px); overflow: hidden auto; padding: var(--s-5); border-radius: var(--r-sheet); scrollbar-width: none; }
     .g-screen[data-side] > .g-column { width: 100%; max-width: none; margin: 0; }
-    .g-main { padding-top: 0; }
+    .g-dock > div:has(> .g-go) { max-width: 520px; margin-inline: auto; }
+    .g-dock::before { -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
     .g-pair[data-count="2"] { grid-template-columns: 1fr 1fr; }
     .g-pair[data-count="2"] > .g-photo { height: var(--pair-h, clamp(240px, 46dvh, 520px)); }
     .g-pair[data-count="2"] > .g-photo:first-child { border-radius: var(--r-photo) var(--r-meet) var(--r-meet) var(--r-photo); }

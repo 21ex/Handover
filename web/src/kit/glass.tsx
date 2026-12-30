@@ -126,6 +126,16 @@ export function AiTag({ label, children, onPress }: { label?: Label | null; chil
   return onPress ? <button type="button" className="g-ai" aria-haspopup="dialog" onClick={onPress}>{inside}</button> : <p className="g-ai">{inside}</p>;
 }
 
+/** The name of the open item, AI's word at its side (or under it when the name is long), and what was written as `children`. `onWhy` makes AI's word a button. */
+export function ItemHead({ name, suggested, ai, onWhy, children }: { name: string; suggested?: Label | null; ai?: ReactNode; onWhy?: () => void; children?: ReactNode }) {
+  return (
+    <div className="g-head">
+      <div><h1>{name}</h1>{(suggested || ai) && <AiTag label={suggested} onPress={onWhy}>{ai}</AiTag>}</div>
+      {children && <div className="g-note">{children}</div>}
+    </div>
+  );
+}
+
 /** The small round number at the end of a row: a filled one is rated, an empty ring is not. Rating 1 is red. */
 export const RatingDot = ({ rating }: { rating: Rating | null }) => (
   <span className="g-dot" data-rating={rating ?? "none"}><span aria-hidden>{rating}</span><span className="sr-only">{rating === null ? "Not rated" : `${rating} ${RATINGS.find((r) => r.value === rating)!.word}`}</span></span>

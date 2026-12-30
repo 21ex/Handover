@@ -32,15 +32,16 @@ const WIDE = 0.8976, STEP = 0.612, TALL = 792 / 904 / WIDE;
 /**
  * The apartment as a small building, in the order the rooms come. It fills the width it is given (see --building-w) and is as tall as it needs.
  * With `onOpen` every room is a button. `mini` is a picture only, for a card. `names` writes each room's name on it.
+ * `fit` is the height it may take, such as "calc(100dvh - 300px)": it gets narrower to stay within it.
  */
-export function Building({ rooms, current, onOpen, mini, names }: { rooms: readonly BuildingRoom[]; current?: string | null; onOpen?: (name: string) => void; mini?: boolean; names?: boolean }) {
+export function Building({ rooms, current, onOpen, mini, names, fit }: { rooms: readonly BuildingRoom[]; current?: string | null; onOpen?: (name: string) => void; mini?: boolean; names?: boolean; fit?: string }) {
   const rows = rowsOf(rooms);
   const across = rows.some((r) => r.length === 2) ? 2 : 1;
   const width = across - 1 + 1 / WIDE;                              // in rooms, with the air round the outer pictures
   const height = (rows.length - 1) * STEP + TALL;
   const of = (part: number, whole: number) => `${(part / whole) * 100}%`;
   return (
-    <div className={mini ? "a-building mini" : "a-building"} data-across={across} style={{ aspectRatio: `${width} / ${height}` }} aria-hidden={mini || undefined}>
+    <div className={mini ? "a-building mini" : "a-building"} data-across={across} style={{ aspectRatio: `${width} / ${height}`, maxWidth: fit && `max(200px, calc(${fit} * ${width / height}))` }} aria-hidden={mini || undefined}>
       {rows.flatMap((row, r) => row.map((room, c) => {
         const middle = width / 2 + (row.length === 2 ? c - 0.5 : 0);
         const now = !mini && room.name === current;

@@ -1,8 +1,12 @@
-/* The board for the screens that haven't moved to the frame yet: it is as long as what is on it, and the window scrolls. */
+/* Pages that still have one long column of their own. */
 @layer legacy {
-.desk-main { width: calc(100% - 2 * var(--gutter)); min-height: calc(100dvh - var(--head-h) - var(--gutter)); margin: 0 auto var(--gutter); padding: var(--s-6) max(var(--board-pad), (100vw - 1240px) / 2) 72px; background: var(--board); border: 1px solid var(--board-edge); border-radius: var(--r-panel); }
+.desk-main { width: 100%; max-width: var(--page); margin: 0 auto; padding: var(--s-2) var(--side) 72px; }
 .desk-main:focus { outline: none; }
-@media screen and (max-width: 720px) {
-  .desk-main { --head-h: 0px; width: 100%; padding: var(--s-5) var(--s-4) 72px; border-width: 1px 0 0; border-radius: var(--r-panel) var(--r-panel) 0 0; } /* the header scrolls away here, so nothing has to stay clear of it */
 }
+@layer parts {
+  .desk-screen > .g-column { max-width: none; }
+  .g-lost { display: grid; justify-items: center; gap: var(--s-3); width: 100%; max-width: 400px; }
+  .g-lost .a-room { width: min(100%, 340px); margin-bottom: -28px; }
+  .g-lost p { font: var(--t-body); text-wrap: balance; }
+  .g-lost .g-go { flex: none; margin-top: var(--s-4); }
 }

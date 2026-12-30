@@ -3,10 +3,10 @@ import type { Inspection, Item, Label, Rating } from "../../../shared/types.ts";
 import { Building, RoomArt, type BuildingRoom } from "../art/index.tsx";
 import { usePath } from "../router.ts";
 import { actions } from "../store.ts";
-import { AiTag, ChoiceTiles, Dock, Glass, GoldButton, MenuSheet, PhotoPair, RatingBar, RatingDot, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, useWide, WaitScreen } from "./index.tsx";
+import { AiTag, ChoiceTiles, Dock, Glass, GoldButton, ItemHead, MenuSheet, PhotoPair, RatingBar, RatingDot, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, useWide, WaitScreen } from "./index.tsx";
 
 /* Every part in one place, on real data. Only while developing: /parts, then /parts/<name>. */
-const NAMES = ["building", "room", "rate", "decide", "unsafe", "done", "home", "many", "one", "nophotos", "onephoto", "scroll", "wait", "states"];
+const NAMES = ["building", "room", "rate", "decide", "unsafe", "done", "home", "many", "one", "nophotos", "onephoto", "scroll", "wait", "states", "viewer"];
 const ROOMS = ["Entrance", "Living room", "Kitchen", "Bathroom", "Bedroom", "Laundry", "Balcony"];
 const some = (n: number, lit: (i: number) => boolean): BuildingRoom[] => Array.from({ length: n }, (_, i) => ({ name: n > 7 ? `${[...ROOMS, "Dining room", "Office", "Storage"][i % 10]} ${1 + Math.floor(i / 10)}` : ROOMS[i]!, lit: lit(i), done: lit(i) ? 3 : i % 2, total: 3 }));
 
@@ -31,12 +31,7 @@ function Part({ name, inspection }: { name: string; inspection: Inspection }) {
   const item = (n: number) => inspection.items.find((i) => i.number === n)!;
   const bare = (i: Item): Item => ({ ...i, moveIn: { ...i.moveIn, photos: [] }, moveOut: { ...i.moveOut, photos: [] } });
   const menu = open === "menu" && <MenuSheet inspection={inspection} current="review" onClose={() => setOpen("")} />;
-  const head = (title: string, words: string, ai?: Label) => (
-    <div style={{ padding: "18px 24px 0" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}><h1>{title}</h1>{ai && <AiTag label={ai} onPress={() => setOpen("why")} />}</div>
-      <p className="g-dim" style={{ font: "var(--t-body)", marginTop: 3 }}>{words}</p>
-    </div>
-  );
+  const head = (title: string, words: string, ai?: Label) => <ItemHead name={title} suggested={ai} onWhy={() => setOpen("why")}>{words}</ItemHead>;
   const why = open === "why" && <Sheet title="Why damage" onClose={() => setOpen("")} actions={<GoldButton onPress={() => setOpen("")} icon={null}>Choose damage</GoldButton>}><p>The note says a deep burn mark. A burn is one event, not years of use.</p></Sheet>;
   const tiles = <div style={{ flex: 1 }}><ChoiceTiles chosen={label} suggested="damage" onPick={setLabel} /></div>;
 
@@ -47,7 +42,7 @@ function Part({ name, inspection }: { name: string; inspection: Inspection }) {
       dock={<Dock><RoundButton big name="Talk" icon="mic" /><GoldButton onPress={() => setLit(lit + 1)}>{ROOMS[lit] ?? "See what changed"}</GoldButton></Dock>}
     >
       <div style={{ padding: "6px 24px 0" }}><p className="g-dim" style={{ font: "var(--t-body)" }}>Maple Court</p><h1 data-hero>Apartment 210</h1></div>
-      <div style={{ padding: "14px 13px 0" }}><Building rooms={some(name === "many" ? 12 : 7, (i) => i < lit)} current={name === "many" ? "Kitchen 1" : ROOMS[lit]} names={name === "many"} onOpen={() => setLit(0)} /></div>
+      <div style={{ padding: "14px 13px 0" }}><Building rooms={some(name === "many" ? 12 : 7, (i) => i < lit)} current={name === "many" ? "Kitchen 1" : ROOMS[lit]} names={name === "many"} fit={wide ? "calc(100dvh - 270px)" : undefined} onOpen={() => setLit(0)} /></div>
       {menu}
     </Screen>
   );
@@ -103,6 +98,7 @@ function Part({ name, inspection }: { name: string; inspection: Inspection }) {
       <div style={{ display: "grid", gap: 14, padding: "0 16px 24px" }}>{[7, 1, 2, 4, 5].map((n) => <Glass key={n} flat><Building mini rooms={some(n, (i) => i < 3)} /><h2 style={{ font: "var(--t-item)", marginTop: 16 }}>Apartment 21{n}</h2><p className="g-dim">Next: Kitchen</p></Glass>)}</div>
     </Screen>
   );
+  if (name === "viewer") return <Screen top={<TopBar left={back} />}><PhotoPair item={item(20)} dates={{ moveIn: "2024-09-01", moveOut: "2026-12-15" }} onRemove={async () => {}} /></Screen>;
   if (name === "scroll") return (
     <Screen top={<TopBar left={back} title="Photos scroll under" right={more} />} dock={<Dock><RoundButton big name="Talk" icon="mic" /><GoldButton>Next</GoldButton></Dock>}>
       {[2, 6, 20, 2, 6].map((n, i) => <div key={i} style={{ marginBottom: 20 }}><PhotoPair item={item(n)} /></div>)}

@@ -98,6 +98,3 @@ export function useMedia(query: string): boolean {
     return () => list.removeEventListener("change", fn);
   }, () => matchMedia(query).matches);
 }
-
-/** A phone shows the list or the item, never both, and folds the steps into one button. The same width as in parts.css. */
-export const usePhone = () => useMedia("screen and (max-width: 720px)");
