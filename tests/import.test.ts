@@ -150,6 +150,36 @@ describe("odd values are said out loud", () => {
   });
 });
 
+describe("a file with more than one apartment", () => {
+  const problem = async (sheets: Record<string, Cells>) => read(sheets).then(() => "", (e: Error) => `${e.name}: ${e.message}`);
+  const UNITS = ["Unit", ...HEAD];
+
+  it("is refused, saying how many apartments it holds and what to do", async () => {
+    const rows = [210, 210, 211, "Apt 211", "305", null].map((unit, n) => [unit, ...row(n + 1)]);
+    expect(await problem({ "Move-in": [UNITS, ...rows] })).toBe(
+      "Problem: This file has 3 apartments: 210, 211 and 305. Load one at a time: make a copy of the file, keep only one apartment’s rows in it, and load the copy.",
+    );
+    const many = Array.from({ length: 40 }, (_, n) => [`${n + 101}`, ...row(n + 1)]);
+    expect(await problem({ "Move-in": [["Apartment no.", ...HEAD], ...many] })).toContain("has 40 apartments: 101, 102, 103, 104, 105 and 35 more.");
+  });
+
+  it("is refused when the apartments are headings between the rows, or part of the room", async () => {
+    expect(await problem({ "Move-in": [["Apartment 210"], HEAD, row(1), ["Apartment 211"], row(2)] })).toContain("has 2 apartments: 210 and 211.");
+    expect(await problem({ "Move-in": [HEAD, row(1, { room: "Unit 4A Kitchen" }), row(2, { room: "Unit 4B Kitchen" })] })).toContain("has 2 apartments: 4A and 4B.");
+  });
+
+  it("is refused when the same unit number is in two buildings", async () => {
+    expect(await problem({ "Move-in": [["Building", ...UNITS], ["Oak", "1", ...row(1)], ["Elm", "1", ...row(2)]] })).toContain("has 2 apartments: 1 (Oak) and 1 (Elm).");
+  });
+
+  it("isn't mistaken for one apartment that repeats its number, or for a unit of measure", async () => {
+    const one = await read({ "Move-in": [["Building", ...UNITS], ["Oak", "210", ...row(1)], [null, "Unit 210", ...row(2)], [null, null, ...row(3)]] });
+    expect(one.items).toHaveLength(3);
+    expect((await read({ "Move-in": [UNITS, ["each", ...row(1)], ["sq ft", ...row(2)]] })).items).toHaveLength(2);
+    expect((await read({ "Move-in": [["Apartment 210"], HEAD, ["Apartment 210"], row(1), row(2, { room: "Suite bathroom" }), ["Unit 305 was not visited"]] })).items).toHaveLength(2);
+  });
+});
+
 describe("files that can't be used", () => {
   const refused = async (data: Buffer | Promise<Buffer>, message: string | RegExp) => {
     const problem = await readInspectionFile(await data, "x.xlsx").then(() => null, (e: Error) => e);

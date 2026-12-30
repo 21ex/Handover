@@ -33,10 +33,11 @@ export type Imported = Pick<Inspection, "unit" | "building" | "moveInDate" | "mo
 export async function readInspectionFile(data: Buffer, fileName: string): Promise<Imported> {
   const book = await openBook(data);
   const { table, notes } = findMoveIn(book);
-  const { items, rooms, notes: rowNotes } = readItems(table);
   const first = book.worksheets[0]!;
   const moveOut = moveOutLeft(book, table);
   const about = readCover(first, first === table.sheet ? table.headingRow : (readHeadings(first)?.headingRow ?? Infinity));
+  refuseSeveral(table, about.facts.unit);
+  const { items, rooms, notes: rowNotes } = readItems(table);
   return {
     ...about.facts,
     sourceFile: fileName.split(/[\\/]/).pop()!.trim().slice(0, 200),
@@ -206,6 +207,83 @@ function moveOutLeft(book: ExcelJS.Workbook, used: Table): string[] {
     ...(filled ? [MOVE_OUT_SHEET_LEFT] : []),
     ...(columns.length ? [`The file also has ${columns.length === 1 ? "a move-out column" : "move-out columns"}: ${list(columns)}. ${columns.length === 1 ? "It wasn’t" : "They weren’t"} loaded, because the move-out is entered during the walk.`] : []),
   ];
+}
+
+// ---- One apartment at a time ----
+
+const UNIT_COLUMN = /^(unit|apartment|apt|suite|flat) ?(?:(?:no|nr|num|number|id|name|#) ?)*$/;
+const BUILDING_COLUMN = /^(?:building|property|complex|address)(?: name| address)?$/;
+/** "Unit" can also head a column of cupboards or measures, so its cells have to look like an apartment: 210, 4B, C, Basement. */
+const LIKE_A_UNIT = /\d|^[a-z]$|\b(?:basement|main|upper|lower|front|rear|side|ground|top|garden|attic|penthouse|ph)\b/;
+const A_MEASURE = /^[\d ]*(?:sq ?(?:ft|m)|m2|ft2|lf|ft|in|cm|mm|m|ea|each|pcs?|pieces?|sets?|pairs?)$/;
+
+/** Several homes in one sheet would load as one, with every room holding all of them. */
+function refuseSeveral(table: Table, coverUnit: string) {
+  const found = apartmentsIn(table, coverUnit);
+  if (found.names.length < 2) return;
+  const shown = found.names.length > 6 ? `${found.names.slice(0, 5).join(", ")} and ${found.names.length - 5} more` : list(found.names);
+  throw new Problem(`This file has ${found.names.length} ${found.what}: ${shown}. Load one at a time: make a copy of the file, keep only one ${found.what.slice(0, -1)}’s rows in it, and load the copy.`);
+}
+
+function apartmentsIn(table: Table, coverUnit: string): { what: "apartments" | "buildings"; names: string[] } {
+  const { sheet, headingRow, columns, notUsed } = table;
+  const column = (pattern: RegExp) => notUsed.find((c) => pattern.test(words(c.heading)));
+  const unitColumn = column(UNIT_COLUMN);
+  const anyValue = unitColumn && !/^unit/.test(words(unitColumn.heading));
+  const buildingColumn = column(BUILDING_COLUMN);
+
+  const inColumn = new Names();
+  const buildings = new Names();
+  const inBoth = new Names();
+  const inHeadings = new Names();
+  const inRooms = new Names();
+  let unit = "";
+  let building = "";
+  let under = coverUnit;
+  for (const row of rowsAfter(sheet, headingRow)) {
+    const heading = unitHeading(sheet, row);
+    if (heading) under = heading;
+    if (heading || !(["name", "rating", "note"] as const).some((f) => columns[f] && valueAt(sheet, row, columns[f].col))) continue;
+
+    // Many files write the apartment on its first row only, so a blank cell belongs to the one above.
+    const given = unitColumn ? bareUnit(valueAt(sheet, row, unitColumn.col)) : "";
+    if (given && (anyValue || (LIKE_A_UNIT.test(words(given)) && !A_MEASURE.test(words(given))))) unit = given;
+    building = (buildingColumn && valueAt(sheet, row, buildingColumn.col)) || building;
+    const room = columns.room ? findUnits(valueAt(sheet, row, columns.room.col)).find((u) => u.at === 0) : undefined;
+    inColumn.add(unit);
+    buildings.add(building);
+    if (unit && building) inBoth.add(`${unit} (${building})`);
+    inHeadings.add(bareUnit(under));
+    if (room) inRooms.add(bareUnit(room.unit));
+  }
+  const units = [buildings.all.length > 1 ? inBoth : inColumn, inColumn, inHeadings, inRooms].find((n) => n.all.length > 1);
+  if (units) return { what: "apartments", names: units.all };
+  return { what: "buildings", names: buildings.all };
+}
+
+/** Different names in the order they first appear. Case, spaces and punctuation don't make a new one. */
+class Names {
+  private byKey = new Map<string, string>();
+  add(name: string) {
+    const key = words(name).replace(/ /g, "");
+    if (key && !this.byKey.has(key)) this.byKey.set(key, name);
+  }
+  get all() {
+    return [...this.byKey.values()];
+  }
+}
+
+const bareUnit = (text: string) => text.replace(/^\s*(?:apartment|apt|unit|suite|flat)\b[\s.:#]*(?:(?:no|number)\b[\s.:#]*)?/i, "").trim();
+
+/** "Apartment 211" on a row of its own, above the rows it belongs to. */
+function unitHeading(sheet: Sheet, row: number): string {
+  const texts: string[] = [];
+  sheet.getRow(row).eachCell((_, col) => {
+    const text = valueAt(sheet, row, col);
+    if (text) texts.push(text);
+  });
+  const unit = texts.length === 1 ? findUnits(texts[0]!).find((u) => u.at === 0) : undefined;
+  return unit && /^\s*(?:$|at\b|[,:;|()–—-])/.test(texts[0]!.slice(unit.length)) ? unit.unit : "";
 }
 
 // ---- Reading the rows ----
@@ -406,14 +484,14 @@ const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "
 const MONTH = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*";
 
 /** "Apartment 210 at Maple Court", "Unit: 4B", "Apt #12". The part after the word needs a digit or a single capital. */
-function findUnits(text: string): { unit: string; building: string }[] {
+function findUnits(text: string): { unit: string; building: string; at: number; length: number }[] {
   return [...text.matchAll(UNIT)]
     .filter((m) => (/\d/.test(m[2]!) && !/^\d{4}-\d/.test(m[2]!)) || /^[A-Z]$/.test(m[2]!))
     .map((m) => {
       const word = m[1]!.toLowerCase();
       const place = PLACE.exec(text.slice(m.index + m[0].length))?.[1] ?? "";
       const isDate = new RegExp(`^(?:${MONTH}\\s+\\d|\\d{4}-\\d)`, "i").test(place);
-      return { unit: `${UNIT_WORD[word] ?? capital(word)} ${m[2]!.toUpperCase()}`, building: isDate ? "" : place };
+      return { unit: `${UNIT_WORD[word] ?? capital(word)} ${m[2]!.toUpperCase()}`, building: isDate ? "" : place, at: m.index, length: m[0].length };
     });
 }
 
