@@ -10,7 +10,7 @@
 
 /* The photo viewer, from desk/Photos.tsx: both photos whole, over the full window. */
 @layer parts {
-  .g-viewer { --words: 86px; position: fixed; inset: 0; flex-direction: column; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: calc(10px + env(safe-area-inset-top)) env(safe-area-inset-right) calc(var(--s-4) + env(safe-area-inset-bottom)) env(safe-area-inset-left); border: 0; overflow: hidden auto; background: var(--night) var(--base); color: var(--ink); font: var(--t-read); letter-spacing: -.01em; -webkit-font-smoothing: antialiased; overscroll-behavior: contain; animation: g-fade var(--move) ease-out; }
+  .g-viewer { --words: 86px; position: fixed; inset: 0; flex-direction: column; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: calc(10px + env(safe-area-inset-top)) env(safe-area-inset-right) calc(var(--s-4) + env(safe-area-inset-bottom)) env(safe-area-inset-left); border: 0; overflow: hidden auto; background: var(--night); color: var(--ink); font: var(--t-read); letter-spacing: -.01em; -webkit-font-smoothing: antialiased; overscroll-behavior: contain; animation: g-fade var(--move) ease-out; }
   .g-viewer[open] { display: flex; }
   html:has(dialog.g-viewer[open]) { overflow: hidden; }
   .g-viewer > header { flex: none; display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--side) var(--s-3) var(--side-words); }

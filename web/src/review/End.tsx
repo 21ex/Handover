@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { changeOf, needsDecision } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
-import { countTones, marksOf } from "../../../shared/map.ts";
+import { legendOf, marksOf } from "../../../shared/map.ts";
 import type { BuildingRoom } from "../art/index.tsx";
 import { FloorMap } from "../floor/FloorMap.tsx";
 import { Key } from "../floor/Key.tsx";
@@ -42,7 +42,7 @@ export function End({ inspection }: { inspection: Inspection }) {
     <>
       <div className="g-stage rv-end"><FloorMap turns rooms={shown} marks={marks} drawn={inspection.floorPlan?.rooms} onRoom={(name) => go(`${walk}/${encodeURIComponent(name)}`)} onMark={(m) => go(needsDecision(m.item) ? reviewPath(inspection.id, m.item.id) : `${walk}/${encodeURIComponent(m.item.room)}?item=${m.item.id}`)} /></div>
       <Panel title={end.title} line={end.lines.length > 0 && end.lines.map((l) => <p key={l} dir="auto">{l}</p>)}>
-        <Key tones={countTones(marks)} />
+        <Key tones={legendOf(marks)} />
         <Dock>
         {end.go === "report"
           ? <GoButton to={`/i/${inspection.id}/report`}>Open the report</GoButton>

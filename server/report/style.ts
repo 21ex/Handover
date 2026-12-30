@@ -171,6 +171,7 @@ h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
 .shot > img, .shot > .none { display: block; width: 100%; aspect-ratio: var(--box); object-fit: contain; background: var(--ground); border: 0.5pt solid #b9bdc4; border-radius: 7pt; }
 .shot > .none { display: flex; align-items: center; justify-content: center; padding: 8pt; text-align: center; color: var(--ink-2); background: none; border: 0.75pt dashed var(--rule); }
 .shot figcaption { margin-top: 3pt; font-size: 8pt; line-height: 11pt; color: var(--ink-2); }
+.shot .ai { display: block; color: var(--ink); }
 .who { margin-top: 5pt; font-size: 9.5pt; line-height: 13.5pt; color: var(--ink-2); }
 .who p + p { margin-top: 2pt; }
 .who .own { font-size: 13.5pt; line-height: 18pt; font-weight: 650; letter-spacing: -0.01em; color: var(--ink); }

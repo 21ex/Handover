@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { Mark } from "../../../shared/map.ts";
 import type { Box } from "../../../shared/types.ts";
 import { roomKind } from "../art/kind.ts";
 import type { Drawing } from "./scene.ts";
-import { ABOVE, frontOf, lensOf, planOf, spotOf, spread, type Lens, type View } from "./plan.ts";
+import { ABOVE, frontOf, lensOf, planOf, scaleOf, spotOf, spread, type Lens, type View } from "./plan.ts";
 
 export type MapRoom = { name: string; lit: boolean; done?: number; total?: number };
 type Props = {
@@ -172,7 +172,7 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
       const h = held.current;
       held.current = null;
       if (!h || !moved.current) return;
-      const r = plan.rooms.find((x) => x.name === m.item.room)!, p = lens.current!.floor(h.at.x, h.at.y);
+      const r = plan.rooms.find((x) => x.name === m.item.room)!, l = lens.current!, p = l.floor(h.at.x, h.at.y + 0.3 * scaleOf(r) * Math.cos(l.tilt) * l.scale); // a placed mark floats a little over the floor
       onMove(m, { x: clamp((p.x - r.x) / r.w, 0.03, 0.97), y: clamp(1 - (p.y - r.y) / r.h, 0.03, 0.97) });
     },
     onPointerCancel: () => { held.current = null; moved.current = false; place(); },
@@ -214,8 +214,8 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
 }
 
 /** One mark: filled once a person has decided, a ring while it is only a suggestion. Unsafe has an exclamation mark, so it never rests on colour. */
-export const Dot = ({ mark, tone = mark?.tone, count }: { mark?: Mark; tone?: Mark["tone"]; count?: number }) => (
-  <span className="f-dot" data-tone={tone === "open" && mark?.suggested ? mark.suggested : tone} data-ring={tone === "open" || undefined} style={{ "--n": count } as CSSProperties} aria-hidden>{mark?.unsafe && <b>!</b>}</span>
+export const Dot = ({ mark, tone = mark?.tone, suggested = mark?.suggested }: { mark?: Mark; tone?: Mark["tone"]; suggested?: Mark["suggested"] }) => (
+  <span className="f-dot" data-tone={tone === "open" && suggested ? suggested : tone} data-ring={tone === "open" || undefined} aria-hidden>{mark?.unsafe && <b>!</b>}</span>
 );
 
 /** Fetches the 3D part once the page is quiet, so the walk has it with no signal. */

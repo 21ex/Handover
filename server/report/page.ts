@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { canFinish, fixList, isCurrent, isUnsafe, needsDecision, nextStepForGap } from "../../shared/compare.ts";
+import { originWords } from "../../shared/origin.ts";
 import { LABELS, labelName, type Inspection, type Item, type Label, type Photo, type Rating, type When } from "../../shared/types.ts";
 import { roomKind, rowsOf } from "../../web/src/art/kind.ts";
 import { roomMap } from "./map.ts";
@@ -329,7 +330,7 @@ function shot(c: Ctx, item: Item, when: When, p: Photo, n: number, named: boolea
   const late = localDay(p.addedAt) && added !== c.dates[when];
   return html`<figure class="shot">
 ${data ? html`<img src="${trusted(data)}" alt="${item.name}, ${item.room}. ${sideName[when]}${n ? ` photo ${n}` : ""}, ${c.dates[when]}">` : html`<div class="none">This ${sideName[when].toLowerCase()} photo couldn’t be opened</div>`}
-<figcaption>${[n > 0 ? `${sideName[when]} photo ${n}` : !late ? `${sideName[when]} photo, ${c.dates[when]}` : named && `${sideName[when]} photo`, late && `Added to the record ${added}`].filter(Boolean).join(". ")}</figcaption>
+<figcaption>${[n > 0 ? `${sideName[when]} photo ${n}` : !late ? `${sideName[when]} photo, ${c.dates[when]}` : named && `${sideName[when]} photo`, late && `Added to the record ${added}`].filter(Boolean).join(". ")}${p.origin?.found === "ai" && html`<b class="ai">${originWords(p.origin)}</b>`}</figcaption>
 </figure>`;
 }
 

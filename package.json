@@ -12,7 +12,8 @@
     "dev": "tsx scripts/dev.ts",
     "test": "vitest run",
     "check": "tsc --noEmit",
-    "eval": "tsx eval/run.ts"
+    "eval": "tsx eval/run.ts",
+    "save-report": "tsx scripts/save-report.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

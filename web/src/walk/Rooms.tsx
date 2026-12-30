@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { canFinish, needsDecision, plural } from "../../../shared/compare.ts";
-import { countTones, marksOf } from "../../../shared/map.ts";
+import { legendOf, marksOf } from "../../../shared/map.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { lightOfAll } from "../art/index.tsx";
 import { Key } from "../floor/Key.tsx";
@@ -28,7 +28,7 @@ export function Rooms({ inspection }: { inspection: Inspection }) {
       <Lights inspection={inspection} rooms={rooms} current={next?.name} />
       <Panel title={nameOf(inspection)}>
         <Checked inspection={inspection} />
-        {next ? <Bar {...checked(inspection)} /> : <Key tones={countTones(marksOf(inspection.items))} />}
+        {next ? <Bar {...checked(inspection)} /> : <Key tones={legendOf(marksOf(inspection.items))} />}
         {!next && asks > 0 && <div className="w-asks"><SheetRow to={paths.leave(id)} state={String(asks)}>Before you leave</SheetRow></div>}
       </Panel>
     </WalkScreen>

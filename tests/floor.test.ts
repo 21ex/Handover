@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { countTones, markOf, marksOf } from "../shared/map.ts";
+import { countTones, legendOf, markOf, marksOf } from "../shared/map.ts";
 import type { Item } from "../shared/types.ts";
 import { FIXTURES, frontOf, lensOf, overlap, placePart, planOf, railsOf, scaleOf, spotOf, spread, wallsOf } from "../web/src/floor/plan.ts";
 
@@ -34,6 +34,7 @@ describe("what gets a mark", () => {
   });
   test("the counts add up", () => {
     const marks = marksOf([item("a", "x", 5, 2, decided("damage")), item("b", "x", 5, 2, decided("damage")), item("c", "x", null, 3)]);
+    expect(legendOf([{ ...marks[0]!, tone: "open", suggested: "damage" }, { ...marks[0]!, tone: "open", suggested: null }, marks[0]!]).map((k) => [k.name, k.count])).toEqual([["Damage", 1], ["Damage?", 1], ["To decide", 1]]);
     expect(countTones(marks).map((t) => [t.tone, t.count])).toEqual([["damage", 2], ["gap", 1]]);
   });
 });

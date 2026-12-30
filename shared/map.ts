@@ -47,4 +47,12 @@ export function markOf(item: Item): Mark | null {
   return { item, tone, suggested, unsafe, says: `${item.name}, ${item.room}, ${word}${unsafe ? ", unsafe" : ""}` };
 }
 export const marksOf = (items: Item[]): Mark[] => items.flatMap((i) => markOf(i) ?? []);
+/** What a mark is called in the legend: "Damage", or "Damage?" while it is only AI's suggestion. */
+export const nameOfMark = (m: Pick<Mark, "tone" | "suggested">) => (m.tone === "open" && m.suggested ? `${labelName(m.suggested)}?` : toneName(m.tone));
+/** Every kind of mark there is, in the order of the legend, with how many. A suggestion is counted apart from a decision. */
+export function legendOf(marks: Mark[]): { tone: Tone; suggested: Label | null; name: string; count: number }[] {
+  const kinds = [...TONES.map((t) => ({ tone: t.tone, suggested: null as Label | null }))];
+  kinds.splice(3, 0, ...(["damage", "maintenance", "wear"] as const).map((l) => ({ tone: "open" as Tone, suggested: l as Label | null })));
+  return kinds.map((k) => ({ ...k, name: nameOfMark(k), count: marks.filter((m) => m.tone === k.tone && (m.tone === "open" ? m.suggested : null) === k.suggested).length })).filter((k) => k.count > 0);
+}
 export const countTones = (marks: Mark[]) => TONES.map((t) => ({ ...t, count: marks.filter((m) => m.tone === t.tone).length })).filter((t) => t.count > 0);

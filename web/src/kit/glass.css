@@ -176,7 +176,7 @@
   @media screen and (min-width: 900px) {
     .g-screen { --side: 24px; --side-words: 24px; --side-photo: 0px; --pad: 22px; }
     .g-panel { margin-inline: 0; }
-    .g-screen[data-side] { display: grid; grid-template-columns: var(--panel-w) minmax(0, 1fr); gap: var(--s-4); max-width: none; padding-inline: max(20px, (100vw - var(--page)) / 2); }
+    .g-screen[data-side] { display: grid; grid-template-columns: var(--panel-w) minmax(0, 1fr); gap: var(--s-4); max-width: none; padding-inline: max(20px, (100vw - var(--nav, 0px) - var(--page)) / 2); }
     .g-side { position: sticky; top: 20px; height: calc(100dvh - 40px); overflow: hidden auto; padding: var(--s-5); border-radius: var(--r-sheet); scrollbar-width: none; }
     .g-side.g-glass { box-shadow: var(--flat-edge), var(--pane-lift); }   /* it scrolls, so its rim can't be a drawing */
     .g-screen[data-side] > .g-column { width: 100%; max-width: none; margin: 0; }

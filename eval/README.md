@@ -42,5 +42,5 @@ The rules and `cases.json` were committed together at 16:34 on 29 December 2026,
 - **Labels on new marks aren't scored.** For items with the same rating, only new, already there or can't tell is checked.
 - **A few requests were repeated.** 48 items need 96 requests and the held-back run made 99. A request is sent again when an answer fails a check or comes back unreadable. "First read" means the answer after that, and the results don't record which ones were repeated.
 - **The test is small.** One or two items going the other way would change the result.
-- **Photos, spoken rooms and trades aren't measured here.** What the photo comparison said about the six sample pairs is in [photo-pairs.md](photo-pairs.md). Spoken rooms and trades were only tried by hand.
+- **Photos, spoken rooms and trades aren't measured here.** What the photo comparison said about six computer-made pairs is in [photo-pairs.md](photo-pairs.md). Spoken rooms and trades were only tried by hand.
 - **Wear against damage is a judgement.** Seven cases accept a second answer because a fair manager could defend either. Reading them again, these are open to argument too: N22 and N08 (a second mark, or the old one in other words), N09, L04 and L13. L28 accepts a second answer where similar cases L26 and L27 don't. The answers were left as first written, because the test had already been run.

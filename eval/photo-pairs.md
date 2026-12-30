@@ -2,6 +2,8 @@
 
 Copied from one run on 29 December 2026 with claude-opus-5-6. The pictures are computer-made and clean, the note was given too, and six pairs are too few for a score. Nothing here was edited.
 
+The pictures are in [`photo-pairs/`](photo-pairs/).
+
 | Item | What was put in the picture | What the AI said is different | Anything the note and photos disagree on |
 | --- | --- | --- | --- |
 | 2 Walls, Entrance | Four scuffs under the hooks | Four separate dark gray, streaky marks on the wall that were not there before | Nothing |

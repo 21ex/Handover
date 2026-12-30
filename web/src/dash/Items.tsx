@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { changeOf } from "../../../shared/compare.ts";
-import { markOf, toneName, TONES, type Tone } from "../../../shared/map.ts";
+import { markOf, nameOfMark, TONES, type Tone } from "../../../shared/map.ts";
 import { TRADES, type Inspection, type Item } from "../../../shared/types.ts";
 import { LostScreen, useHealth } from "../desk/Page.tsx";
 import { Dot } from "../floor/FloorMap.tsx";
@@ -79,7 +79,7 @@ function Line({ item, open, onOpen }: { item: Item; open: boolean; onOpen: () =>
       <td data-col="room">{item.room}</td>
       <td data-col="moveIn"><RatingDot rating={item.moveIn.rating} /></td>
       <td data-col="moveOut">{change === "to_do" ? <span className="d-dim" aria-label="Not checked yet">–</span> : <RatingDot rating={item.moveOut.rating} />}</td>
-      <td data-col="label">{mark && <span className="d-tag"><Dot mark={mark} />{toneName(mark.tone)}</span>}</td>
+      <td data-col="label">{mark && <span className="d-tag"><Dot mark={mark} />{nameOfMark(mark)}</span>}</td>
       <td data-col="change" data-worse={change === "worse" || undefined}>{changeName(change)}</td>
       <td data-col="trade">{TRADES.find((t) => t.value === item.trade)?.name}</td>
       <td data-col="photos">{photos.length > 0 && <span className="d-thumbs" role="img" aria-label={`${item.moveIn.photos.length + item.moveOut.photos.length} photos`}>{photos.map((p) => <img key={p.id} src={photoUrl(p)} alt="" loading="lazy" />)}</span>}</td>

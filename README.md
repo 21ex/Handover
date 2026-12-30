@@ -11,9 +11,19 @@ Apartments are checked at move-in and again at move-out. Comparing the two by ha
 1. **Load the move-in record.** Drop in the Excel file. Items appear by room, and anything with no move-in rating is pointed out. The move-out sheet in the file is never loaded: the move-out is entered on the phone. (`server/import.ts`)
 2. **Walk the apartment on a phone.** One tap when an item is the same, a rating and a note when it isn't, and a photo, with the move-in photo shown first to match the view. Changes are kept on the phone until they are sent. Before you leave, it lists what is missing and what deserves a closer look. (`web/src/walk/`)
 3. **See what changed.** Plain code compares the ratings. AI reads the notes and suggests normal wear, damage or maintenance, with the words it used. The person agrees, changes it, or adds a note. (`web/src/pages/Review.tsx`)
-4. **Finish the report.** A PDF and a web page with both dates, both ratings, both notes and the photos, showing the labels the person chose. If they changed a suggestion, the report says so. The last page is a list of what to fix before the next tenant, unsafe items first. (`server/report/`)
+4. **Finish the report.** A PDF and a web page with both dates, both ratings, both notes, the photos and a room map with the number of every marked item. It shows the labels the person chose. If they changed a suggestion, the report says so. The last page is a list of what to fix before the next tenant, unsafe items first. (`server/report/`)
 
-A finished example is in [`report/`](report/).
+`npm run save-report` puts the newest finished report in `report/` and checks every rating and note in it against the Excel file. (`scripts/save-report.ts`)
+
+## On a phone and on a computer
+
+The first screen is the apartment as a floor in 3D, with a mark on each thing that needs attention: red for damage, orange for maintenance, yellow for normal wear, grey for what can't be compared. A mark is a ring while it is only a suggestion, and filled once a person has decided. (`web/src/floor/`)
+
+- **The layout is an example**, worked out from the names of the rooms, and the screen says so. Add a picture of the real floor plan and put a box on each room, and the 3D floor follows it. AI can find the rooms on the picture, and nothing is saved until a person has checked them.
+- **A mark stands on the thing its item names.** Drag it to where the problem really is.
+- **On a computer there is a dashboard** beside the same pages: every apartment, what needs attention, all photos side by side, a table of every item to search, sort and export, and charts. Every chart can be read as a table. (`web/src/dash/`)
+- **A QR code** opens the apartment on a phone.
+- **Read aloud** reads the move-in note during the walk, and the summary on the report page, with the voice the device already has.
 
 ## Where AI is used, and why
 
@@ -24,6 +34,7 @@ A finished example is in [`report/`](report/).
 | Point at differences between two photos | It says where to look. It never labels or rates. |
 | Turn a spoken walk through a room into entries | The person checks every entry before anything is saved. |
 | Suggest who does each repair | Saves sorting the list by hand. |
+| Find the rooms on a floor plan | Every drawing looks different. A person checks the boxes. |
 
 Finding changes, counting, spotting missing ratings and building the report are plain code (`shared/compare.ts`). The model is Claude Opus 5.6. Every prompt is in [`prompts/`](prompts/), one file for each job.
 
@@ -52,8 +63,9 @@ How the test was made is in [`eval/README.md`](eval/README.md), the numbers are 
 ## Tricky cases it handles
 
 - **No rating on one of the dates.** Shown as "Can't be compared" with the reason and a next step. Nothing is guessed.
-- **A new mark with the same rating.** The sink in the sample is 4 on both dates. With no move-in photo to prove the chip is new, the tool doesn't choose a label. It suggests another look, and the person decides. (If the AI's advice is to ask whoever wrote the move-out note, the tool shows a fixed line instead, because that is the person reading it.)
+- **A new mark with the same rating.** The sink in the sample is 4 on both dates. With the move-in photo there, the tool suggests damage. Without it nothing proves the chip is new, so the tool doesn't choose a label. It suggests another look, and the person decides. (If the AI's advice is to ask whoever wrote the move-out note, the tool shows a fixed line instead, because that is the person reading it.)
 - **An item that got better.** Counted as a change, with no label.
+- **A photo made with AI.** Before a photo is made smaller, the tool reads the record inside the file. If that names AI, the photo says so, on screen and in the report. If there is no record it says only that, never that a photo is real, because a record is easy to remove. (`shared/origin.ts`)
 - **An unsafe item.** Flagged during the walk and listed first in the report and the repair list.
 
 ## What doesn't work yet
@@ -61,12 +73,12 @@ How the test was made is in [`eval/README.md`](eval/README.md), the numbers are 
 - **Over plain Wi-Fi, phone browsers block some features:** the live camera overlay, the microphone button, and opening the page with no signal. The phone's own camera and the microphone on its keyboard still work, and a page that is already open keeps saving.
 - **There is no sign-in.** Anyone on the same Wi-Fi can open the tool.
 - **AI can be wrong without warning.** That is why a person decides every label.
-- **Photo comparison, spoken rooms and trades haven't been measured.** They were tried on a few examples. On the six sample pairs the photo comparison found every change that had been put in ([`eval/photo-pairs.md`](eval/photo-pairs.md)), but those are clean, computer-made pictures.
+- **Photo comparison, spoken rooms, trades and floor plans haven't been measured.** They were tried on a few examples. On six computer-made pairs the photo comparison found every change that had been put in ([`eval/photo-pairs.md`](eval/photo-pairs.md)), but those are clean pictures.
 - It doesn't work out costs, decide who pays, give legal advice or connect to other property software.
 
 ## What is made up
 
-The apartment, the ratings, the notes and the test notes are made up. The pictures in [`sample/photos/`](sample/photos/) are computer-made in Blender, not photos of a real place. The scripts that made them are in `sample/photos/source/`.
+The apartment, the ratings, the notes and the test notes are made up. The photos in [`sample/photos/`](sample/photos/) are real, taken by the team for this project. They show what the notes are about. There is no real Apartment 210. The pictures in [`eval/photo-pairs/`](eval/photo-pairs/), used to try out the photo comparison, are computer-made in Blender. The scripts that made them are in its `source/` folder.
 
 ## Start it
 
@@ -78,9 +90,9 @@ cp .env.example .env
 npm start
 ```
 
-Open http://localhost:4310 and load `sample/maple-court-210.xlsx`. To use a phone, join the same Wi-Fi and open the address shown on the record page. A narrow browser window works too.
+Open http://localhost:4310 and load `sample/maple-court-210.xlsx`. To use a phone, join the same Wi-Fi and scan the code behind Open on a phone. A narrow browser window works too.
 
-The pictures are added by hand: move-in ones on the record page, move-out ones during the walk. The number in each file name in `sample/photos/` is the item number.
+The pictures are added by hand: move-in ones on the move-in page, move-out ones during the walk, or both by dropping them on the photos page of the dashboard. The number in each file name in `sample/photos/` is the item number.
 
 For AI suggestions, put an Anthropic API key in `.env`, or set `AI_PROVIDER=claude-code` if Claude Code is installed and signed in on the computer. Without either, everything else still works. With AI on, item details, notes, spoken text and photos are sent to Anthropic.
 
@@ -90,6 +102,6 @@ For AI suggestions, put an Anthropic API key in `.env`, or set `AI_PROVIDER=clau
 
 - **AI coding tools:** Claude Code with Claude Opus 5.6 wrote the code, the prompts, the tests and the test notes.
 - **AI in the tool:** Claude Opus 5.6, through the Anthropic SDK or Claude Code. The microphone button uses the browser's own speech service.
-- **Packages:** React, Vite, Hono, Zod, ExcelJS and tsx (MIT); idb (ISC); Anthropic SDK and Puppeteer (Apache-2.0). For testing: Vitest (MIT), TypeScript and fake-indexeddb (Apache-2.0).
+- **Packages:** React, Vite, Hono, Zod, ExcelJS, three.js, qrcode-generator and tsx (MIT); idb (ISC); Anthropic SDK and Puppeteer (Apache-2.0). For testing: Vitest (MIT), TypeScript and fake-indexeddb (Apache-2.0).
 - **Font:** Inter (OFL-1.1). Its licence is in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
-- **Pictures:** the rooms on screen and the sample photos were made with Blender (GPL, which covers the program and not the pictures it makes).
+- **Pictures:** the rooms on screen, in 2D and 3D, were made with Blender by the scripts in `web/src/art/source/` and `web/src/floor/source/` (GPL, which covers the program and not the pictures it makes).

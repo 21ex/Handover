@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { summarize } from "../../../shared/compare.ts";
-import { countTones, markOf, marksOf } from "../../../shared/map.ts";
+import { countTones, legendOf, markOf, marksOf } from "../../../shared/map.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { day } from "../desk/format.ts";
 import { Dot, FloorMap } from "../floor/FloorMap.tsx";
@@ -102,7 +102,7 @@ function FrontMap({ inspection }: { inspection: Inspection }) {
     <section className="d-card d-map" aria-label={`Room map of ${nameOf(inspection)}`}>
       <div className="d-map-top"><Link to={spotPath(inspection.id)} className="d-map-name">{nameOf(inspection)}<Glyph name="forward" /></Link><span className="d-dim">{placed ? "Your layout" : "Example layout"}</span></div>
       <div className="d-map-stage"><FloorMap turns names="always" rooms={rooms} marks={marks} drawn={placed ? inspection.floorPlan!.rooms : null} onRoom={() => go(spotPath(inspection.id))} onMark={(m) => go(spotPath(inspection.id, m.item.id))} /></div>
-      <Key tones={countTones(marks)} />
+      <Key tones={legendOf(marks)} />
     </section>
   );
 }

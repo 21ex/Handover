@@ -22,8 +22,8 @@ test("words inside the picture itself don't count, and broken files say nothing"
   expect(readOrigin(jpeg([0xe0, "JFIF\0"]))).toEqual({ found: "none", by: "" });
   for (const bytes of [[], [0xff, 0xd8], [0xff, 0xd8, 0xff, 0xe1, 0xff, 0xff, 1], letters("RIFF\xff\xff\xff\xffWEBPEXIF\xff\xff\xff\xff"), letters("hello")]) expect(readOrigin(new Uint8Array(bytes)).found).toBe("none");
 });
-test("the sample photos have no AI record, which is what the app says about them", () => {
-  expect(readOrigin(new Uint8Array(readFileSync(new URL("../sample/photos/item-04-move-in.jpg", import.meta.url)))).found).toBe("none");
+test("photos with nothing written in them have no AI record, which is what the app says about them", () => {
+  expect(readOrigin(new Uint8Array(readFileSync(new URL("../eval/photo-pairs/item-04-move-in.jpg", import.meta.url)))).found).toBe("none");
 });
 test("rooms read from a plan: only known ones, once, inside the picture", () => {
   const box = { left: 10, top: 10, right: 60, bottom: 50 };

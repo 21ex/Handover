@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { fixList, summarize } from "../../../shared/compare.ts";
-import { countTones, marksOf, toneName, type Tone } from "../../../shared/map.ts";
+import { legendOf, marksOf, nameOfMark } from "../../../shared/map.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { day } from "../desk/format.ts";
 import { LostScreen, Problem, useAct, useHealth } from "../desk/Page.tsx";
@@ -32,15 +32,15 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
   const ai = useHealth()?.ai ?? null;
   const desk = useDesk();
   const [seen, setSeen] = useState<Seen>("3d");
-  const [tone, setTone] = useState<Tone | "">("");
+  const [kind, setKind] = useState("");
   const [room, setRoom] = useState("");
   const [planning, setPlanning] = useState(false);
   const { act, problem } = useAct();
   const rooms = roomsOf(inspection);
   const all = useMemo(() => marksOf(items), [items]);
-  const tones = countTones(all);
-  const toneNow = tones.some((t) => t.tone === tone) ? tone : "";
-  const marks = useMemo(() => all.filter((m) => !toneNow || m.tone === toneNow), [all, toneNow]);
+  const kinds = legendOf(all);
+  const kindNow = kinds.some((k) => k.name === kind) ? kind : "";
+  const marks = useMemo(() => all.filter((m) => !kindNow || nameOfMark(m) === kindNow), [all, kindNow]);
   const item = items.find((i) => i.id === itemId);
   const plan = inspection.floorPlan;
   const placed = Boolean(plan && Object.keys(plan.rooms).length);
@@ -81,14 +81,14 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
             )}
           </div>
           <div className="d-filter" role="group" aria-label="Show only">
-            {tones.map((t) => <button key={t.tone} type="button" aria-pressed={toneNow === t.tone} onClick={() => setTone(toneNow === t.tone ? "" : t.tone)}><Dot tone={t.tone} />{t.name}<b>{t.count}</b></button>)}
+            {kinds.map((t) => <button key={t.name} type="button" aria-pressed={kindNow === t.name} onClick={() => setKind(kindNow === t.name ? "" : t.name)}><Dot tone={t.tone} suggested={t.suggested} />{t.name}<b>{t.count}</b></button>)}
             {room && <button type="button" aria-pressed="true" onClick={() => setRoom("")}>{room}<Glyph name="close" /></button>}
-            {!tones.length && <span className="d-dim">{s.entered ? "Nothing marked" : "Nothing checked yet"}</span>}
+            {!kinds.length && <span className="d-dim">{s.entered ? "Nothing marked" : "Nothing checked yet"}</span>}
           </div>
         </section>
         {item ? <Inspector key={item.id} inspection={inspection} item={item} ai={ai} onClose={() => open()} /> : (
           <section className="d-card d-marks" aria-label="Marked on the map">
-            <header><h2>{room || (toneNow ? toneName(toneNow) : "Marked")}</h2><b>{listed.length}</b></header>
+            <header><h2>{room || (kindNow || "Marked")}</h2><b>{listed.length}</b></header>
             {listed.length ? <ul>{listed.map((m) => (
               <li key={m.item.id}><button type="button" className="d-hit" onClick={() => open(m.item.id)}><Dot mark={m} /><span><b>{m.item.name}</b><small>{m.item.room}</small></span>{m.unsafe && <UnsafeTag />}<Glyph name="forward" /></button></li>
             ))}</ul> : <p className="d-empty">{s.entered < s.total ? "Problems show up here as the rooms are checked." : "Nothing here."}</p>}

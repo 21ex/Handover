@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { canFinish, fingerprint, fixList } from "../shared/compare.ts";
 import type { Inspection, Item, Label, Photo, Rating, Suggestion } from "../shared/types.ts";
 import { readInspectionFile } from "../server/import.ts";
+import { marksOf } from "../shared/map.ts";
 import { contentDisposition, fixListCsv, NoBrowserError, renderPdf, renderReport, reportFileName } from "../server/report.ts";
 import { browserPlaces } from "../server/report/pdf.ts";
 import { dateText } from "../server/report/words.ts";
@@ -380,6 +381,27 @@ describe("the fix list for Excel", () => {
     expect(problem(7)).toContain("No note was written");
     expect(rows.every((r) => r.length === 10)).toBe(true);
   });
+});
+
+describe("the room map", () => {
+  it("has the number of every marked item, links to it, and says the layout is an example", async () => {
+    const page = await renderReport(i, readPhoto);
+    const map = /<svg class="map"[\s\S]*?<\/svg>/.exec(page)![0];
+    const numbers = [...map.matchAll(/href="#item-(\d+)"/g)].map((m) => Number(m[1]));
+    expect(numbers).toEqual(marksOf(i.items).map((m) => m.item.number));
+    for (const n of numbers) expect(page).toContain(`id="item-${n}"`);
+    expect(words(page)).toContain("The layout is an example, not the real one.");
+  });
+  it("is left out when nothing is marked", async () => {
+    i.items = [get(i, 1)];
+    expect(await renderReport(i, readPhoto)).not.toContain('class="map"');
+  });
+});
+
+it("says so when a photo’s own file names AI, and never calls one real", async () => {
+  get(i, 4).moveOut.photos = [{ ...photo(1600, 1200), origin: { found: "ai", by: "ChatGPT" } }, { ...photo(1600, 1200), origin: { found: "none", by: "" } }];
+  const page = words(await renderReport(i, readPhoto));
+  expect(page.match(/This file says it was made with AI \(ChatGPT\)/g)).toHaveLength(1);
 });
 
 describe("file names", () => {

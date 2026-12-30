@@ -55,6 +55,7 @@ export function useModal() {
     if (!box.open) {
       opener.current = document.activeElement;
       box.showModal();
+      box.querySelector<HTMLElement>("[data-first]")?.focus(); // so Enter never lands on something like Remove
     }
     return () => {
       requestAnimationFrame(() => {
