@@ -11,18 +11,6 @@ export function Facts({ of }: { of: (string | false)[] }) {
   return <>{of.filter((f): f is string => Boolean(f)).map((f, n) => <Fragment key={n}>{n > 0 && "\u00a0· "}<span className={f.length < 40 ? "k-keep" : undefined}><Plain>{f}</Plain></span></Fragment>)}</>;
 }
 
-/** True once something has been so for this long. Quick saves and answers then never flash a message. */
-export function useAfter(ms: number, waiting: boolean, about = ""): boolean {
-  const [over, setOver] = useState("");
-  const key = `${about}|${ms}`;
-  useEffect(() => {
-    if (!waiting) return setOver("");
-    const t = setTimeout(() => setOver(key), Math.max(0, ms));
-    return () => clearTimeout(t);
-  }, [waiting, key]);
-  return waiting && over === key;
-}
-
 /** A text the size of the space it has, with a way to the rest when it doesn't fit. */
 export function useOverflows(): [(el: HTMLElement | null) => void, boolean] {
   const [el, setEl] = useState<HTMLElement | null>(null);

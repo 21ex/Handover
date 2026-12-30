@@ -4,7 +4,8 @@ import { Problem, useAct } from "../desk/Page.tsx";
 import { Icon } from "../kit/index.tsx";
 import { actions } from "../store.ts";
 import { Busy, Link } from "../ui.tsx";
-import { Plain, Small, useAfter } from "./parts.tsx";
+import { Plain, Small } from "./parts.tsx";
+import { useAfter } from "./useReview.ts";
 import { alsoLine, heldBack, lowerFirst, readsLine } from "./words.ts";
 
 /**
@@ -28,12 +29,6 @@ export function Panel({ title, id, onClose, children }: { title: string; id: str
       <div className="rv-panel-in">{children}</div>
     </div>
   );
-}
-
-/** Asks for a new suggestion. A person can always do this, also after deciding. */
-export function useAskAgain(inspectionId: string, itemId: string) {
-  const { act, busy, problem } = useAct();
-  return { ask: () => act(() => actions.suggest(inspectionId, itemId)), busy, problem };
 }
 
 export function HowChecked({ s, why, again }: { s: Suggestion; why?: boolean; again?: ReactNode }) {
