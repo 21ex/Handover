@@ -7,9 +7,9 @@ import { DeskPage, useHealth } from "../desk/Page.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
 import { Link } from "../ui.tsx";
 
-export default function Review({ id }: { id: string; room?: string }) {
+export default function Review({ id, room: itemId = "" }: { id: string; room?: string }) {
   const health = useHealth();
-  return <DeskPage id={id} current="review" title="What changed">{(inspection) => <Changes inspection={inspection} ai={health?.ai ?? null} />}</DeskPage>;
+  return <DeskPage id={id} current="review" title="What changed">{(inspection) => <Changes inspection={inspection} ai={health?.ai ?? null} opened={itemId} />}</DeskPage>;
 }
 
 interface Section { key: string; title: string; about?: string; items: Item[] }
@@ -33,7 +33,7 @@ function sectionsOf(inspection: Inspection): { sections: Section[]; unchanged: I
   return { sections: sections.filter((s) => s.items.length > 0), unchanged: take(() => true), toDo: inspection.items.filter((i) => changeOf(i) === "to_do") };
 }
 
-function Changes({ inspection, ai }: { inspection: Inspection; ai: Health["ai"] | null }) {
+function Changes({ inspection, ai, opened }: { inspection: Inspection; ai: Health["ai"] | null; opened: string }) {
   const s = summarize(inspection.items);
   const { sections, unchanged, toDo } = useMemo(() => sectionsOf(inspection), [inspection]);
   const order = sections.flatMap((x) => x.items);
@@ -45,6 +45,7 @@ function Changes({ inspection, ai }: { inspection: Inspection; ai: Health["ai"] 
   const walking = s.entered < s.total;
 
   const goTo = (id: string) => {
+    if (!order.some((i) => i.id === id)) return;
     setCurrentId(id);
     const card = document.getElementById(`item-${id}`);
     card?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -56,6 +57,9 @@ function Changes({ inspection, ai }: { inspection: Inspection; ai: Health["ai"] 
     const next = rest.find((i) => needsDecision(i) && !isDecided(i));
     if (next) goTo(next.id);
   };
+
+  // The address can name an item, as the links on the Report page do. An unknown one opens the page as usual.
+  useEffect(() => { if (opened) goTo(opened); }, [opened]);
 
   // Keep the current item in view in the side list, without moving the page.
   const rail = useRef<HTMLElement>(null);

@@ -6,12 +6,15 @@ const subscribe = (fn: () => void) => {
   return () => removeEventListener("popstate", fn);
 };
 
-export function go(path: string, opts: { replace?: boolean } = {}) {
+export function go(path: string, opts: { replace?: boolean; keepScroll?: boolean } = {}) {
   if (opts.replace) history.replaceState(null, "", path);
   else history.pushState(null, "", path);
   dispatchEvent(new PopStateEvent("popstate"));
-  scrollTo(0, 0);
+  if (!opts.keepScroll) scrollTo(0, 0);
 }
+
+/** One item on What changed. The address names it, so a reload or a shared link opens the same one. */
+export const reviewPath = (id: string, itemId = "") => `/i/${id}/review${itemId && `/${itemId}`}`;
 
 export function usePath(): string[] {
   const path = useSyncExternalStore(subscribe, () => location.pathname);

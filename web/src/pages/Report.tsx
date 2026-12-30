@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { reportFileName } from "../../../server/report/names.ts";
 import { beforeYouLeave, canFinish, changeOf, isDecided, needsDecision, plural, summarize } from "../../../shared/compare.ts";
 import type { Inspection, Item } from "../../../shared/types.ts";
 import { day, fromTo, plainError } from "../desk/format.ts";
 import { DeskPage, Problem, useAct } from "../desk/Page.tsx";
-import { go } from "../router.ts";
+import { reviewPath } from "../router.ts";
 import { actions } from "../store.ts";
 import { Busy, Link } from "../ui.tsx";
 
@@ -22,22 +22,6 @@ export default function Report({ id }: { id: string; room?: string }) {
 const roomPath = (i: Inspection, room: string) => `/i/${i.id}/walk/${encodeURIComponent(room)}`;
 const inRooms = (i: Inspection, items: Item[]) =>
   [...new Set([...i.rooms, ...items.map((x) => x.room)])].map((room) => ({ room, items: items.filter((x) => x.room === room) })).filter((g) => g.items.length > 0);
-
-/** Opens What changed with this item's card in view. The card appears a moment after the page does, so look for it. */
-function openCard(e: MouseEvent, i: Inspection, item: Item) {
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-  e.preventDefault();
-  go(`/i/${i.id}/review`);
-  let tries = 60;
-  const look = () => {
-    const card = document.getElementById(`item-${item.id}`);
-    if (card) {
-      card.scrollIntoView({ block: "start" });
-      card.focus({ preventScroll: true });
-    } else if (tries-- > 0) requestAnimationFrame(look);
-  };
-  requestAnimationFrame(look);
-}
 
 /** Exactly what is left, each with a link to where it gets done. */
 function NotReady({ inspection }: { inspection: Inspection }) {
@@ -77,7 +61,7 @@ function NotReady({ inspection }: { inspection: Inspection }) {
           <ul>
             {inRooms(inspection, toDecide).flatMap((g) => g.items).map((x) => (
               <li key={x.id}>
-                <Link to={`/i/${inspection.id}/review`} onClick={(e) => openCard(e, inspection, x)}>
+                <Link to={reviewPath(inspection.id, x.id)}>
                   <span><b>{x.name}</b><span className="muted">{[x.room, fromTo(x), x.moveOut.note.trim()].filter(Boolean).join(" · ")}</span></span>
                   <span className="rep-go">Decide</span>
                 </Link>
