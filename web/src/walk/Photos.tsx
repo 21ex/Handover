@@ -39,7 +39,7 @@ export function usePhotos(inspectionId: string, item: Item) {
       )}
     </>
   );
-  return { parts, guided, take, choose, shoot: guided ? () => setLining(true) : take, name: guided ? "Line up with move-in photo" : "Take photo" };
+  return { parts, guided, take, choose, shoot: guided ? () => setLining(true) : take };
 }
 
 /** Where the move-out photo will be: the move-in photo very faintly, to match, and the camera over it. */
@@ -47,8 +47,8 @@ export function CameraPlace({ item, photos }: { item: Item; photos: ReturnType<t
   return (
     <div className="w-place">
       <img src={photoUrl(item.moveIn.photos[0]!)} alt="" />
-      <button type="button" className="w-place-shoot" onClick={photos.shoot}><i><Glyph name="camera" /></i><span>{photos.name}</span></button>
-      <button type="button" className="w-place-choose" onClick={photos.choose}>Choose photo</button>
+      <button type="button" className="w-place-shoot" onClick={photos.shoot}><i><Glyph name="camera" /></i><span>Take photo</span></button>
+      <button type="button" className="w-place-choose" onClick={photos.choose}>Choose from phone</button>
     </div>
   );
 }

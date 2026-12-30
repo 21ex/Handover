@@ -1,11 +1,11 @@
 /* The walk: the building, a room, an item, the camera. The layout, the buttons and the type come from kit/glass.css. */
 @layer screens {
   /* ---------------------------------------------------------------- whether it is saved, under the title in the top bar */
-  .w-status { position: sticky; z-index: 11; top: calc(43px + env(safe-area-inset-top)); height: 0; margin: -25px 0 25px; pointer-events: none; font: var(--t-tag); font-weight: 500; text-align: center; transition: opacity var(--slide); }
-  .w-status > span { display: inline-flex; align-items: center; justify-content: center; gap: 5px; max-width: calc(100% - 140px); color: var(--ink-2); line-height: 1.0625rem; }
-  .w-status .g-i { width: 16px; height: 16px; }
-  .w-status[data-quiet] { opacity: 0; }
-  .g-top:not(:has(.g-top-title)) + .w-status { translate: 0 -18px; }
+  /* A line of its own under the buttons. Its place is always kept, so nothing moves when the words change. */
+  .w-status { position: sticky; z-index: 9; top: calc(74px + env(safe-area-inset-top)); min-height: 23px; margin: -4px var(--side) 8px; pointer-events: none; font: var(--t-small-press); text-align: center; }
+  .w-status > span { display: inline-flex; align-items: flex-start; justify-content: center; gap: 6px; color: var(--ink-2); }
+  .w-status[data-alert] > span { color: var(--ink); }
+  .w-status .g-i { width: 20px; height: 20px; margin-top: 1px; }
 
   .w-pill { display: flex; align-items: center; justify-content: center; gap: var(--s-2); width: fit-content; min-height: 48px; padding: 0 var(--s-4) 0 18px; border-radius: var(--r-control); color: var(--ink); font: var(--t-tile); text-decoration: none; }
   .w-pill .g-i { width: 20px; height: 20px; }
@@ -35,7 +35,7 @@
   /* A long room scrolls inside the glass, and melts at its edge. */
   .g-panel > .w-items { max-height: max(172px, 100dvh - 440px); margin-bottom: calc(0px - var(--s-3)); padding-bottom: 14px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-mask: linear-gradient(#000 calc(100% - 26px), transparent); mask: linear-gradient(#000 calc(100% - 26px), transparent); }
   .w-items li + li { border-top: 1px solid var(--glass-line); }
-  .w-row { display: flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: 7px 0; color: var(--ink); font: var(--t-body); text-decoration: none; }
+  .w-row { display: flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: 7px 0; color: var(--ink); font: var(--t-row); text-decoration: none; }
   .w-row > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .w-row small { display: block; font: var(--t-small); color: var(--ink-2); }
   a.w-row:active { opacity: .6; }
@@ -59,8 +59,11 @@
   .g-panel h1 .w-slide { display: block; }
   .g-panel > .g-rates { margin-top: var(--s-5); }
   .g-panel > .w-field { margin-top: var(--s-3); }
-  .w-before { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .w-chosen { color: var(--ink-2); }
+  .w-cant { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: var(--s-2); padding: 6px 16px; border-radius: 24px; background: var(--glass-press); box-shadow: var(--flat-edge); font: var(--t-press); text-align: center; overflow-wrap: anywhere; }
+  .w-cant .g-i { width: 20px; height: 20px; }
+  .w-cant[aria-pressed="true"] { background: var(--pick); color: var(--on-pick); }
+  .w-cant:disabled { opacity: .7; }
+  .w-item .g-dock .g-go { padding-inline: 10px; }
   .w-alarm { color: var(--unsafe); font-weight: 600; }
   .g-panel .g-ai { margin-block: -7px; }
   .w-slide { animation: w-in var(--move) var(--ease); }

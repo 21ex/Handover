@@ -120,8 +120,8 @@ function Line({ inspection, shown, onShow, onDelete }: { inspection: Inspection;
       <td>{tones.length > 0 ? <Split parts={tones.map((t) => ({ key: t.tone, n: t.count }))} says={tones.map((t) => `${t.count} ${t.name.toLowerCase()}`).join(", ")} /> : <span className="d-dim">None yet</span>}</td>
       <td>{day(inspection.moveOutDate)}</td>
       <td className="d-row-do">
-        {!shown && <button type="button" className="d-icon" aria-label={`Show ${nameOf(inspection)} on the map`} title="Show on the map" onClick={onShow}><Glyph name="map" /></button>}
-        <button type="button" className="d-icon" aria-label={`Delete ${nameOf(inspection)}`} title="Delete" onClick={onDelete}><Glyph name="trash" /></button>
+        {!shown && <button type="button" className="d-icon" aria-label={`Show ${nameOf(inspection)} on the map`} title="Show on the map" onClick={onShow}><Glyph name="map" />Map</button>}
+        <button type="button" className="d-icon" aria-label={`Delete ${nameOf(inspection)}`} title="Delete" onClick={onDelete}><Glyph name="trash" />Delete</button>
       </td>
     </tr>
   );

@@ -45,7 +45,7 @@ export default function Home(_: { id: string; room?: string }) {
   useEffect(() => { void load(); }, []);
 
   const first = all?.length === 0;
-  const more = <RoundButton name="More" icon="info" onPress={() => setOpen({ what: "menu" })} />;
+  const more = <RoundButton name="Menu" icon="info" onPress={() => setOpen({ what: "menu" })} />;
   const pick = <GoButton icon={null} busy={Boolean(file.loading)} onPress={file.choose}>{file.loading ? `Reading ${file.loading}` : "Load an Excel file"}</GoButton>;
   const trouble = <Trouble>{file.problem || listProblem}</Trouble>;
 
@@ -167,7 +167,7 @@ function Card({ inspection, onMore }: { inspection: Inspection; onMore: () => vo
           <span className="g-go main" aria-hidden><span>Open</span><Glyph name="forward" /></span>
         </span>
       </Link>
-      <button type="button" className="g-round home-more" aria-label={`More about ${nameOf(inspection)}`} aria-haspopup="dialog" onClick={onMore}><Glyph name="more" /></button>
+      <button type="button" className="g-round home-more" aria-label={`More about ${nameOf(inspection)}`} aria-haspopup="dialog" onClick={onMore}><Glyph name="more" /><span>Menu</span></button>
     </li>
   );
 }

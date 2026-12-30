@@ -94,7 +94,7 @@ function MenuButton({ inspection }: { inspection: Inspection }) {
   const close = () => setOpen(false);
   return (
     <>
-      <RoundButton name="More" icon="more" onPress={() => setOpen(true)} />
+      <RoundButton name="Menu" icon="more" onPress={() => setOpen(true)} />
       {open && (
         <MenuSheet inspection={inspection} onClose={close}>
           <SheetRow icon="list" to={paths.leave(id)} state={asks ? String(asks) : undefined}>Before you leave</SheetRow>

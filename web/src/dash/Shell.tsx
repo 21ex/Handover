@@ -76,7 +76,7 @@ export function DashPage({ title, name, line, actions, inspection, className, ch
     <div className={`g-screen d-screen${className ? ` ${className}` : ""}`}>
       <div className="g-bg" aria-hidden />
       <a className="g-skip" href="#main">Skip to the main part</a>
-      {!desk && <TopBar left={<RoundButton name={inspection ? "Back to the apartment" : "All apartments"} icon="back" to={inspection ? `/i/${inspection.id}/walk` : "/"} />} right={inspection && <RoundButton name="More" icon="more" onPress={() => setMenu(true)} />} />}
+      {!desk && <TopBar left={<RoundButton name={inspection ? "Back to the apartment" : "All apartments"} icon="back" to={inspection ? `/i/${inspection.id}/walk` : "/"} />} right={inspection && <RoundButton name="Menu" icon="more" onPress={() => setMenu(true)} />} />}
       <main id="main" className="d-main" tabIndex={-1}>
         <header className="d-head"><div><h1 tabIndex={-1}>{title}</h1>{line && <p>{line}</p>}</div>{actions && <div className="d-actions">{actions}</div>}</header>
         {children}

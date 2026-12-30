@@ -64,7 +64,7 @@ function Changes({ inspection, itemId, stale }: { inspection: Inspection; itemId
   const top = (
     <TopBar
       left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${id}/walk`} />}
-      right={<RoundButton name="More" icon="more" onPress={() => setSheet("menu")} />}
+      right={<RoundButton name="Menu" icon="more" onPress={() => setSheet("menu")} />}
       title={item?.room}
       progress={summarize(items).toDecide > 0 && item ? { done: progress.done, total: progress.total, name: wide ? progress.text : `${progress.text}. All changes`, onOpen: wide ? undefined : () => setSheet("list") } : undefined}
     />

@@ -27,13 +27,13 @@ export function Inspector({ inspection, item, ai, onClose }: { inspection: Inspe
     setSaving(label);
     void act(() => actions.decide(id, item.id, label, item.decision?.note ?? "")).then(() => setSaving(null));
   };
-  const add = (when: When) => <AddPhoto inspectionId={id} item={item} when={when} className="d-add"><Glyph name="camera" /></AddPhoto>;
+  const add = (when: When) => <AddPhoto inspectionId={id} item={item} when={when} className="d-add"><Glyph name="camera" /><span>Add photo</span></AddPhoto>;
 
   return (
     <article className="d-card d-item" aria-label={item.name}>
       <header>
         <div><h2>{item.name}</h2><p>{item.room} · item {item.number}{item.ageAtMoveIn && ` · ${ageText(item.ageAtMoveIn)}`}</p></div>
-        {onClose && <button type="button" className="d-icon" aria-label={`Close ${item.name}`} title="Close" onClick={onClose}><Glyph name="close" /></button>}
+        {onClose && <button type="button" className="d-icon" aria-label={`Close ${item.name}`} title="Close" onClick={onClose}><Glyph name="close" />Close</button>}
       </header>
       <div className="d-item-pics">
         <PhotoPair

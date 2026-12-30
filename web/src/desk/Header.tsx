@@ -12,7 +12,7 @@ export function Header({ inspection, current }: { inspection: Inspection | null;
     <>
       <TopBar
         left={!home && <RoundButton name={inspection ? "Back to the apartment" : "All apartments"} icon="back" to={inspection ? `/i/${inspection.id}/walk` : "/"} />}
-        right={inspection && <RoundButton name="More" icon="more" onPress={() => setOpen(true)} />}
+        right={inspection && <RoundButton name="Menu" icon="more" onPress={() => setOpen(true)} />}
       />
       {open && inspection && <MenuSheet inspection={inspection} current={current === "walk" ? undefined : current} onClose={() => setOpen(false)} />}
     </>

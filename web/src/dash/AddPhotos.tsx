@@ -118,7 +118,7 @@ export function AddPhotos({ inspection }: { inspection: Inspection }) {
                   {SIDES.map((s) => <button key={s.when} type="button" aria-pressed={l.when === s.when} disabled={l.busy} onClick={() => change(l.key, { when: s.when })}>{s.name}</button>)}
                 </div>
                 <button type="button" className="d-btn" disabled={!l.itemId || !l.when || l.busy} onClick={() => void place(l)}>{l.busy ? "Saving" : "Add"}</button>
-                <button type="button" className="d-icon" aria-label={`Leave out ${l.file.name}`} title="Leave out" disabled={l.busy} onClick={() => drop(l)}><Glyph name="close" /></button>
+                <button type="button" className="d-icon" aria-label={`Leave out ${l.file.name}`} title="Leave out" disabled={l.busy} onClick={() => drop(l)}><Glyph name="close" />Leave out</button>
                 <Problem>{l.problem}</Problem>
               </li>
             ))}

@@ -44,7 +44,7 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
   return (
     <Screen
       className="rec" title={`Move-in · ${nameOf(inspection)}`}
-      top={<TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} title={nameOf(inspection)} right={<RoundButton name="More" icon="more" onPress={() => setOpen({ what: "menu" })} />} />}
+      top={<TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} title={nameOf(inspection)} right={<RoundButton name="Menu" icon="more" onPress={() => setOpen({ what: "menu" })} />} />}
       dock={<Dock>{go}</Dock>} light={lightOfAll(rooms)}
       sideName="Rooms"
       side={
@@ -64,7 +64,7 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
           <header>
             <span className="rec-art"><RoomArt name={r.name} lit /></span>
             <h2>{r.name}</h2>
-            <button type="button" className="g-round rec-add" aria-label={`Add an item to ${r.name}`} aria-haspopup="dialog" onClick={() => setOpen({ what: "add", room: r.name })}><Glyph name="plus" /></button>
+            <button type="button" className="g-round rec-add" aria-label={`Add an item to ${r.name}`} aria-haspopup="dialog" onClick={() => setOpen({ what: "add", room: r.name })}><Glyph name="plus" /><span>Add item</span></button>
           </header>
           <ul>{inspection.items.filter((i) => i.room === r.name).sort((a, b) => a.number - b.number).map((i) => <Row key={i.id} item={i} fresh={i.id === added} onOpen={() => setOpen({ what: "item", id: i.id })} />)}</ul>
         </section>

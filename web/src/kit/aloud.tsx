@@ -31,5 +31,5 @@ export function ReadAloud({ id, text, name = "Read aloud" }: { id: string; text:
   const on = useSyncExternalStore((fn) => { listeners.add(fn); return () => listeners.delete(fn); }, () => speaking === id);
   useEffect(() => () => { if (speaking === id) stopReading(); }, [id]);
   if (!can || !text.trim()) return null;
-  return <RoundButton name={on ? "Stop reading" : name} icon={on ? "stop" : "sound"} pressed={on} onPress={() => (on ? stopReading() : read(id, text))} />;
+  return <RoundButton name={on ? "Stop reading" : name} word={on ? "Stop" : "Listen"} icon={on ? "stop" : "sound"} pressed={on} onPress={() => (on ? stopReading() : read(id, text))} />;
 }

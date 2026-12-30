@@ -14,7 +14,7 @@ export function ChartCard({ title, aside, legend, table, empty, children }: { ti
     <section className="d-card d-chart" aria-labelledby={id}>
       <header>
         <h2 id={id}>{title}</h2>{aside}
-        {!empty && <button type="button" className="d-icon" aria-pressed={asTable} aria-label={`${title} as a table`} title="As a table" onClick={() => setAsTable(!asTable)}><Glyph name="list" /></button>}
+        {!empty && <button type="button" className="d-icon" aria-pressed={asTable} aria-label={`${title} as a table`} title="As a table" onClick={() => setAsTable(!asTable)}><Glyph name="list" />Table</button>}
       </header>
       {empty ? <p className="d-empty">{empty}</p> : asTable ? (
         <div className="d-scroll"><table className="d-mini"><thead><tr>{table.head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>

@@ -105,15 +105,19 @@ export function Glass({ as: Tag = "div", flat, className, children, ...rest }: {
   return <Tag className={names("g-glass g-card", flat && "flat", className)} {...rest}>{children}</Tag>;
 }
 
-/** One icon. `on` puts a dot on it: something is set behind it. `name` is what it says to a screen reader. 48 px, or 60 with `big` for the dock. */
-export function RoundButton({ name, icon, onPress, to, big, on, pressed, busy, disabled, ref }: {
-  name: string; icon: GlyphName; onPress?: () => void; to?: string; big?: boolean; on?: boolean; pressed?: boolean; busy?: boolean; disabled?: boolean; ref?: Ref<HTMLButtonElement>;
+/** The word under an icon, so nobody has to know what a picture means. */
+const WORDS: Partial<Record<GlyphName, string>> = { back: "Back", more: "Menu", camera: "Photo", picture: "Photo", print: "Print", filter: "Filter", close: "Close", plus: "Add", info: "Menu", mic: "Talk", pencil: "Note", undo: "Undo", again: "Again", share: "Share", sound: "Listen", stop: "Stop", trash: "Delete" };
+
+/** One icon with its word under it. `on` puts a dot on it: something is set behind it. `name` is what it says to a screen reader, and `word` what everyone sees. */
+export function RoundButton({ name, icon, word = WORDS[icon], onPress, to, big, on, pressed, busy, disabled, ref }: {
+  name: string; icon: GlyphName; word?: string; onPress?: () => void; to?: string; big?: boolean; on?: boolean; pressed?: boolean; busy?: boolean; disabled?: boolean; ref?: Ref<HTMLButtonElement>;
 }) {
-  const says = { className: names("g-round g-glass", big && "big"), "aria-label": name, title: name, "data-on": on || undefined, "data-back": icon === "back" || undefined };
-  if (to) return <Link to={to} {...says}><Glyph name={icon} /></Link>;
+  const says = { className: names("g-round g-glass", big && "big"), "aria-label": !word || name.toLowerCase().includes(word.toLowerCase()) ? name : `${word}. ${name}`, title: name, "data-on": on || undefined, "data-back": icon === "back" || undefined };
+  const inside = <>{busy ? <i className="g-spin" /> : <Glyph name={icon} />}{word && <span>{word}</span>}</>;
+  if (to) return <Link to={to} {...says}>{inside}</Link>;
   return (
     <button ref={ref} type="button" {...says} aria-pressed={pressed} aria-busy={busy || undefined} aria-disabled={busy || disabled || undefined} onClick={() => { if (!busy && !disabled) onPress?.(); }}>
-      {busy ? <i className="g-spin" /> : <Glyph name={icon} />}
+      {inside}
     </button>
   );
 }
@@ -154,7 +158,7 @@ export const RatingDot = ({ rating }: { rating: Rating | null }) => (
 );
 
 /**
- * 5 to 1 in one track. The chosen one is filled, with its word. `before` is the move-in rating, marked with a small line under it.
+ * 5 to 1 in one track, each with its word. The chosen one is filled. `before` is the move-in rating, marked with a small line under it.
  * `suggested` is AI's, in an outline, until a person picks.
  */
 export function RatingBar({ value, onPick, before = null, suggested = null, name = "Rating", disabled }: {
@@ -170,7 +174,7 @@ export function RatingBar({ value, onPick, before = null, suggested = null, name
             key={r.value} type="button" aria-label={`${r.value} ${r.word}`} aria-pressed={value === r.value} data-ai={ai || undefined} data-before={before === r.value || undefined}
             aria-describedby={names(before === r.value && `${id}b`, ai && `${id}a`) || undefined} aria-disabled={disabled || undefined} onClick={() => { if (!disabled) onPick(r.value); }}
           >
-            <b>{r.value}</b>{(value === r.value || ai) && <small>{r.word}</small>}
+            <b>{r.value}</b><small>{r.word}</small>
           </button>
         );
       })}

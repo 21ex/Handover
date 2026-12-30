@@ -1,21 +1,21 @@
 @layer legacy {
 .muted { color: var(--text-2); }
-.small { font-size: 0.875rem; }
+.small { font-size: 1rem; }
 .card { background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); }
-.tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 6px; background: var(--surface-3); color: var(--text); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 6px; background: var(--surface-3); color: var(--text); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
 .tag.unsafe { background: var(--unsafe-bg); color: var(--unsafe); }
 .tag.outline { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); }
 .seg { display: flex; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 8px; }
-.seg a { display: flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border-radius: 6px; color: var(--text-2); font-size: 0.875rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.seg a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 6px; color: var(--text-2); font-size: 1rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .seg a:hover { color: var(--text); background: var(--surface-3); }
 .seg a[aria-current="page"] { box-shadow: inset 0 0 0 var(--strong-w) var(--chosen); color: var(--text); }
 @media (max-width: 1080px) {
   .seg a { padding: 0 11px; }
 }
 @media (max-width: 860px) {
-  .seg a { flex: 1 1 auto; min-height: 44px; padding: 0 6px; font-size: 0.8125rem; }
+  .seg a { flex: 1 1 auto; min-height: 48px; padding: 0 6px; font-size: 1rem; }
 }
-.seg button { display: flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.seg button { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); font-size: 1rem; font-weight: 600; white-space: nowrap; }
 .seg button:hover { color: var(--text); background: var(--surface-3); }
 .seg button[aria-pressed="true"] { box-shadow: inset 0 0 0 var(--strong-w) var(--chosen); color: var(--text); }
 .lead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 32px; margin-bottom: 28px; }
@@ -31,9 +31,9 @@
 .problem { margin-top: 10px; font: var(--t-small-press); color: var(--text); }
 .panel { padding: 20px; background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); }
 .print-only { display: none; }
-kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); font: 600 0.75rem/1.55 var(--font); text-align: center; }
+kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); font: 600 0.875rem/1.55 var(--font); text-align: center; }
 .sec-head { margin-bottom: 14px; }
-.sec-head p { font-size: 0.9375rem; }
+.sec-head p { font-size: 1rem; }
 .panel h2 { margin-bottom: 14px; }
 .panel > .btn + .small { margin-top: 14px; }
 .btn kbd { box-shadow: none; background: var(--key); }

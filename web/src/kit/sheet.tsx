@@ -56,7 +56,7 @@ export function Sheet({ title, onClose, actions, children }: { title: string; on
       onKeyDown={(e) => e.stopPropagation()} // a key pressed here never decides the item behind it
     >
       <div className="g-sheet-in">
-        <header {...grab}><h2 id={id}>{title}</h2><button type="button" className="g-round g-plain" aria-label="Close" onClick={close}><Glyph name="close" /></button></header>
+        <header {...grab}><h2 id={id}>{title}</h2><button type="button" className="g-round g-plain" aria-label="Close" onClick={close}><Glyph name="close" /><span>Close</span></button></header>
         <div className="g-sheet-body">{typeof children === "function" ? children(close) : children}</div>
         {actions && <footer>{actions}</footer>}
       </div>

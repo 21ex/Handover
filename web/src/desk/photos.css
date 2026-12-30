@@ -2,7 +2,7 @@
 .thumb { flex: none; width: 60px; height: 45px; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--surface-3); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
 .thumb[aria-pressed="true"] { outline: 2px solid var(--ice); outline-offset: 2px; }
-.thumb.none { display: grid; place-items: center; background: var(--surface-2); color: var(--text-3); font-size: 0.75rem; line-height: 1.2; text-align: center; }
+.thumb.none { display: grid; place-items: center; background: var(--surface-2); color: var(--text-3); font-size: 0.875rem; line-height: 1.2; text-align: center; }
 @media (max-width: 640px) {
   .thumb { width: 64px; height: 48px; }
 }
@@ -13,8 +13,8 @@
   .g-viewer { --words: 86px; position: fixed; inset: 0; flex-direction: column; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: calc(10px + env(safe-area-inset-top)) env(safe-area-inset-right) calc(var(--s-4) + env(safe-area-inset-bottom)) env(safe-area-inset-left); border: 0; overflow: hidden auto; background: var(--night); color: var(--ink); font: var(--t-read); letter-spacing: -.01em; -webkit-font-smoothing: antialiased; overscroll-behavior: contain; animation: g-fade var(--move) ease-out; }
   .g-viewer[open] { display: flex; }
   html:has(dialog.g-viewer[open]) { overflow: hidden; }
-  .g-viewer > header { flex: none; display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--side) var(--s-3) var(--side-words); }
-  .g-viewer h2 { flex: 1; min-width: 0; font: var(--t-name); letter-spacing: -.02em; overflow-wrap: break-word; }
+  .g-viewer > header { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--s-2); padding: 0 var(--side) var(--s-3) var(--side-words); }
+  .g-viewer h2 { flex: 1; min-width: min(100%, 200px); font: var(--t-name); letter-spacing: -.02em; overflow-wrap: break-word; }
   .g-both { flex: 1; display: flex; flex-direction: column; justify-content: safe center; gap: var(--s-4); padding: 0 var(--side-photo); }
   .g-both figure { min-width: 0; }
   .g-whole { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
@@ -26,7 +26,7 @@
   .g-both figcaption > p + p { margin-top: 2px; color: var(--ink-2); font: var(--t-read); overflow-wrap: anywhere; }
   .g-both small { font: var(--t-small); color: var(--ink-2); }
   .g-strip { display: flex; gap: var(--s-2); padding: var(--s-2) var(--s-2) 0; overflow: auto hidden; scrollbar-width: none; }
-  .g-strip button { flex: none; width: 56px; height: 48px; padding: 3px; border-radius: 14px; }
+  .g-strip button { flex: none; width: 60px; height: 48px; padding: 3px; border-radius: 14px; }
   .g-strip button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--pick-line); }
   .g-strip img { width: 100%; height: 100%; border-radius: 11px; object-fit: cover; }
   .g-ask { display: grid; gap: var(--s-3); padding: 0 var(--side) var(--s-4); }

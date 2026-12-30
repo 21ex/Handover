@@ -3,7 +3,7 @@ import { changeOf, worthALook } from "../../../shared/compare.ts";
 import type { Inspection, Item, Rating } from "../../../shared/types.ts";
 import { lightOf } from "../art/index.tsx";
 import { ageText } from "../desk/format.ts";
-import { AiTag, Dock, GoButton, Panel, PhotoPair, RatingBar, RatingDot, ReadAloud, RoundButton, Sheet, SheetRow, tell } from "../kit/index.tsx";
+import { AiTag, Dock, Glyph, GoButton, Panel, PhotoPair, RatingBar, ReadAloud, RoundButton, Sheet, SheetRow, tell } from "../kit/index.tsx";
 import { enter, photoUrl } from "../store.ts";
 import { ratingWord } from "../ui.tsx";
 import { Finished, RoomPicture, TextBox, useSettled, WalkScreen } from "./parts.tsx";
@@ -12,7 +12,7 @@ import { ApartmentPanel } from "./Rooms.tsx";
 import { isDone, isLit, moveOn, paths, roomsOf, stepAfter, wantsPhoto } from "./where.ts";
 
 const QUICK_REASONS = ["Blocked or covered", "Locked", "Couldn’t reach it"];
-const TITLES = { why: "Couldn’t check", before: "At move-in", look: "Worth a closer look", note: "Add a note" };
+const TITLES = { why: "Couldn’t check", look: "Worth a closer look" };
 type Open = "" | "more" | keyof typeof TITLES;
 
 /** One item: its photos, five ratings, a note and the way on. The buttons stay where they are, whatever is above them. */
@@ -58,7 +58,7 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
     <WalkScreen
       id={id} className="w-item" title={item.room} side={<ApartmentPanel inspection={inspection} current={room.name} />}
       back={fromLeave ? { name: "Back to the list", to: paths.leave(id) } : { name: "Back to the room", to: paths.room(id, item.room) }}
-      right={<><ReadAloud id={`before ${item.id}`} text={spoken(item)} name="Read the move-in note aloud" />{!locked && <RoundButton name="More" icon="more" onPress={() => setOpen("more")} />}</>}
+      right={<><ReadAloud id={`before ${item.id}`} text={spoken(item)} name="Read the move-in note aloud" />{!locked && <RoundButton name="Menu" icon="more" onPress={() => setOpen("more")} />}</>}
       light={shots[1] ? photoUrl(shots[1]) : lightOf(room.name, isLit(room))}
       dock={
         <Dock>
@@ -66,9 +66,9 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
             <GoButton quiet onPress={() => void next()}>Skip photo</GoButton>
             <GoButton first="camera" icon={null} onPress={photos.shoot}>Take photo</GoButton>
           </> : <>
-            <RoundButton big name={photos.name} icon="camera" onPress={photos.shoot} />
+            <GoButton quiet first="camera" icon={null} onPress={photos.shoot}>Take photo</GoButton>
             {offerSame
-              ? <GoButton onPress={same} icon={was === 1 ? null : "forward"}>Same as move-in</GoButton>
+              ? <GoButton onPress={same} icon={null}>Same as move-in</GoButton>
               : <GoButton onPress={() => void next()} icon={step.label === "Done" ? "check" : "forward"}>{step.label}</GoButton>}
           </>}
         </Dock>
@@ -85,17 +85,14 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
 
       <Panel
         live title={<span key={screenKey} className="w-slide">{item.name}</span>} aside={<div role="status">{look && <AiTag onPress={() => setOpen("look")}>AI suggests a look</AiTag>}</div>}
-        line={out.rating === 1 ? <p role="alert" className="w-alarm">Unsafe. Get this fixed today.</p>
-          : out.status === "not_checked" ? <button type="button" className="w-chosen" aria-pressed="true" disabled={locked} onClick={() => setOpen("why")}><b>Couldn’t check</b> {out.notCheckedReason}</button>
-          : <button type="button" className="w-before" aria-haspopup="dialog" onClick={() => setOpen("before")}>{was === null ? "Not rated at move-in" : item.moveIn.note || "At move-in"}</button>}
+        line={<><p dir="auto">{was === null ? "Not rated at move-in." : <>At move-in: <b>{was} {ratingWord(was)}.</b></>} {item.moveIn.note}</p>{out.rating === 1 && <p role="alert" className="w-alarm">Unsafe. Get this fixed today.</p>}</>}
       >
         <RatingBar value={out.rating} before={was} onPick={rate} disabled={locked} name={`Move-out rating for ${item.name}`} />
-        {(out.rating !== null || out.note) && (
-          <TextBox
-            key={screenKey} id="note" bare label={worse ? "What changed?" : "Add a note"} placeholder={worse ? "What changed?" : "Add a note"}
-            value={out.note} disabled={locked} onChange={(note) => enter.moveOut(id, item.id, { note })}
-          />
-        )}
+        <button type="button" className="w-cant" aria-haspopup="dialog" aria-pressed={out.status === "not_checked"} disabled={locked} onClick={() => setOpen("why")}><Glyph name="close" /><span>{out.status === "not_checked" ? `Couldn’t check: ${out.notCheckedReason}` : "Couldn’t check"}</span></button>
+        <TextBox
+          key={screenKey} id="note" bare label={worse ? "What changed?" : "Add a note"} placeholder={worse ? "What changed?" : "Add a note"}
+          value={out.note} disabled={locked} onChange={(note) => enter.moveOut(id, item.id, { note })}
+        />
       </Panel>
       {photos.parts}
 
@@ -103,16 +100,12 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
       {open && (
         <Sheet title={open === "more" ? item.name : TITLES[open]} onClose={close}>
           {(shut) => open === "why" ? <WhyNot inspectionId={id} item={item} onDone={shut} />
-            : open === "note" ? <div className="w-why"><TextBox id="early-note" bare rows={3} autoFocus label="Add a note" value={out.note} onChange={(note) => enter.moveOut(id, item.id, { note })} /><GoButton icon={null} onPress={shut}>Done</GoButton></div>
-            : open === "before" ? <Before item={item} />
             : open === "look" ? <div className="w-then"><p>{look || "This was settled in the meantime."}</p><AiTag>From AI, not checked by a person</AiTag></div>
             : (
               <div className="g-rows">
-                <SheetRow icon="close" state={out.status === "not_checked" ? "Chosen" : undefined} onPress={() => setOpen("why")}>Couldn’t check</SheetRow>
-                <SheetRow icon="picture" onPress={() => { photos.choose(); shut(); }}>Choose photo</SheetRow>
+                {item.ageAtMoveIn && <p className="g-dim">{ageText(item.ageAtMoveIn)}</p>}
+                <SheetRow icon="picture" onPress={() => { photos.choose(); shut(); }}>Choose from phone</SheetRow>
                 {photos.guided && <SheetRow icon="camera" onPress={() => { photos.take(); shut(); }}>Just take one</SheetRow>}
-                {out.rating === null && !out.note && <SheetRow icon="pencil" onPress={() => setOpen("note")}>Add a note</SheetRow>}
-                <SheetRow icon="record" onPress={() => setOpen("before")}>At move-in</SheetRow>
                 {earlier && <SheetRow icon="back" to={paths.item(id, earlier)}>{earlier.name}</SheetRow>}
                 {later && <SheetRow icon="forward" to={paths.item(id, later)}>{later.name}</SheetRow>}
                 <SheetRow icon="mic" to={paths.room(id, room.name, "talk")}>Talk through the room</SheetRow>
@@ -128,18 +121,6 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
 export function spoken(item: Item): string {
   const { rating, note } = item.moveIn;
   return [`${item.name}.`, rating === null ? "Not rated at move-in." : `At move-in: ${ratingWord(rating)}.`, note.trim()].filter(Boolean).join(" ");
-}
-
-/** How it was at move-in, in full. The line on the screen has only what fits. */
-function Before({ item }: { item: Item }) {
-  const { rating, note } = item.moveIn;
-  return (
-    <div className="w-then">
-      <p><RatingDot rating={rating} /><b>{rating === null ? "Not rated, so it can’t be compared" : ratingWord(rating)}</b></p>
-      {note && <p>{note}</p>}
-      {item.ageAtMoveIn && <p className="g-dim">{ageText(item.ageAtMoveIn)}</p>}
-    </div>
-  );
 }
 
 /** Why an item couldn't be checked. It needs a reason, so the report can explain the gap. */

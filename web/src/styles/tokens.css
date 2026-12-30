@@ -7,21 +7,23 @@
   --font: "Figtree Variable", -apple-system, system-ui, "Segoe UI", sans-serif;
   --font-big: "Newsreader Variable", Georgia, "Times New Roman", serif;
 
-  /* Type. Nothing under 14 but the word under a rating. */
+  /* Type. What is read is 16 or more, names and main buttons 18, and nothing is under 14. */
   --t-title: 600 1.75rem/2.125rem var(--font-big);      /* 28/34 the one title of a screen */
   --t-hero: 600 clamp(2.25rem, 10vw, 2.75rem)/1.08 var(--font-big);   /* only before the first file */
   --t-item: var(--t-title);
   --t-body: 400 1rem/1.4375rem var(--font);         /* 16/23 the line under it, rows */
   --t-body-name: 600 1rem/1.4375rem var(--font);
-  --t-go: 600 1rem/1.25rem var(--font);             /* the main button */
-  --t-tag: 600 .8125rem/1.125rem var(--font);       /* 13/18 on a photo, a small state */
-  --t-tile: 600 .9375rem/1.25rem var(--font);       /* 15/20 the three labels */
+  --t-row: 500 1.125rem/1.5rem var(--font);         /* 18/24 the name of an item in a list */
+  --t-row-name: 600 1.125rem/1.5rem var(--font);
+  --t-go: 600 1.125rem/1.375rem var(--font);             /* the main button */
+  --t-tag: 600 .875rem/1.1875rem var(--font);       /* 14/19 on a photo, a small state */
+  --t-tile: 600 1rem/1.25rem var(--font);           /* 16/20 the three labels */
   --t-rate: 600 1.25rem/1.5rem var(--font);
-  --t-rating-word: 600 .75rem/.875rem var(--font);  /* the word under a rating, nothing else */
+  --t-rating-word: 600 .875rem/1rem var(--font);    /* the word under a rating or an icon */
 
-  --t-small: 400 0.9375rem/1.3125rem var(--font);   /* 15/21 captions, dates, table rows */
-  --t-small-press: 500 0.9375rem/1.3125rem var(--font);
-  --t-small-name: 600 0.9375rem/1.3125rem var(--font);
+  --t-small: 400 1rem/1.4375rem var(--font);        /* 16/23 captions, dates, table rows */
+  --t-small-press: 500 1rem/1.4375rem var(--font);
+  --t-small-name: 600 1rem/1.4375rem var(--font);
   --t-read: 400 1rem/1.4375rem var(--font);
   --t-press: 500 1rem/1.4375rem var(--font);
   --t-read-name: 600 1rem/1.4375rem var(--font);
@@ -50,7 +52,7 @@
   --page: 1240px;       /* the widest a screen gets */
   --panel-w: 380px;     /* the panel on the left from 900 px */
   --column: 560px;      /* the main part when nothing is beside it */
-  --control: 48px; --control-s: 40px;
+  --control: 48px; --control-s: 44px;
   --head-h: 56px; --list-w: 408px; --row-h: 32px; --board-pad: 28px; --gutter: 12px; --decide-h: 80px; --go-w: 256px;
   --hair: 1px; --strong-w: 2px; --edge-w: 1px; --join: 9px;
 
@@ -87,7 +89,7 @@
   --glass-line: #ffffff1f;    /* between two rows */
   --glass-ring: #a3bdd2;      /* an empty ring: still to do */
   --sheet: linear-gradient(165deg, #ffffff1f, #ffffff08 42%, #ffffff0d) #10253ad9;
-  --tag: #0b182594; --on-tag: #ffffff;
+  --tag: #0b1825bd; --on-tag: #ffffff;
 
   /* The way on is white. Ice is chosen by a person. AI's is only an outline, with its name on the edge. */
   --go-fill: #eef4f9; --on-go: #0b1825;

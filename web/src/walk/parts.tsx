@@ -22,9 +22,6 @@ export function WalkScreen({ id, back, title, right, side, dock, light, classNam
   );
 }
 
-/** How long "Saved and sent" stays in view. Everything else stays until it is no longer true. */
-const SHOWN_FOR = 2500;
-
 function SaveStatus({ id }: { id: string }) {
   const s = useSaveState();
   const refused = s.refused.some((c) => c.inspectionId === id);
@@ -36,23 +33,15 @@ function SaveStatus({ id }: { id: string }) {
     return () => clearTimeout(t);
   }, [s.saving]);
 
-  const fine = s.signal && !s.waiting && !slow;
-  const [quiet, setQuiet] = useState(fine);
-  useEffect(() => {
-    if (!fine) return setQuiet(false);
-    const t = setTimeout(() => setQuiet(true), SHOWN_FOR);
-    return () => clearTimeout(t);
-  }, [fine]);
-
   // Without the app kept on the phone (plain http pages can't), a reload needs signal.
   const kept = Boolean(navigator.serviceWorker?.controller);
   const words = slow ? "Saving"
     : !s.durable && s.waiting ? "Not sent yet. Keep this page open"
-    : !s.signal ? (s.waiting ? `No signal. ${s.waiting} saved on this phone${kept ? "" : ". Keep this page open"}` : kept ? "No signal. Keep going" : "No signal. Keep this page open")
+    : !s.signal ? `No signal. Your work is saved on this phone.${kept ? "" : " Keep this page open."}`
     : s.waiting ? `Saved on this phone, ${s.waiting} to send`
     : refused ? "Everything else is saved and sent"
     : "Saved and sent";
-  return <p className="w-status" role="status" data-quiet={(fine && quiet) || undefined}><span>{!s.signal && !slow && <Glyph name="offline" />}{words}</span></p>;
+  return <p className="w-status" role="status" data-alert={!s.signal || !s.durable || refused || undefined}><span>{!s.signal && !slow && <Glyph name="offline" />}{words}</span></p>;
 }
 
 function Refused({ id }: { id: string }) {

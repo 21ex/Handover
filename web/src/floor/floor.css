@@ -19,7 +19,8 @@
   .f-room[data-shy]:focus-visible { opacity: 1; }
   .f-map[data-state="flat"] .f-room { opacity: 1; }
 
-  .f-mark { position: absolute; left: -20px; top: -20px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; will-change: transform; opacity: 0; transition: opacity var(--move) ease-out; }
+  .f-mark { position: absolute; left: -22px; top: -22px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; will-change: transform; opacity: 0; transition: opacity var(--move) ease-out; }
+  @media (pointer: coarse) { .f-map:not(.mini) .f-mark { left: -24px; top: -24px; width: 48px; height: 48px; } }
   .f-map:not([data-state="wait"]) .f-mark { opacity: 1; }
   .f-map .f-mark[data-off] { opacity: 0; pointer-events: none; }
   .f-mark:hover, .f-mark:focus-visible, .f-mark[aria-pressed="true"] { z-index: 3; }
@@ -32,7 +33,7 @@
   .f-dot::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
   .f-dot[data-ring] { background: color-mix(in srgb, var(--c) 18%, var(--tone-halo)); }
   .f-dot[data-ring]::before { box-sizing: border-box; border: 3px solid var(--c); background: var(--base); }
-  .f-dot > b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--on-tone); font: 800 .75rem/1 var(--font); }
+  .f-dot > b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--on-tone); font: 800 .875rem/1 var(--font); }
   .f-dot[data-ring] > b { color: var(--ink); }
   .f-dot:has(> b)::before { width: 18px; height: 18px; }
   .f-dot[data-tone="damage"] { --c: var(--tone-damage); } .f-dot[data-tone="maintenance"] { --c: var(--tone-maintenance); } .f-dot[data-tone="wear"] { --c: var(--tone-wear); } .f-dot[data-tone="gap"] { --c: var(--tone-gap); }

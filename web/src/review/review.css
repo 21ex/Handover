@@ -49,9 +49,8 @@
   .rv-ai .g-ai { min-height: 48px; margin-block: -7px; }
   .rv-ai[data-busy] .g-ai { animation: rv-read 1.6s ease-in-out infinite alternate; }
   @keyframes rv-read { from { opacity: .5; } to { opacity: 1; } }
-  .rv-note { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .rv-note { display: -webkit-box; min-height: 48px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .g-line .rv-note { margin: 0; padding: 0; }
-  .rv-note::after { content: ""; position: absolute; inset: 58px 0 auto; height: 48px; }
   .rv-ai button { min-width: 48px; justify-content: flex-end; }
   .rv-was { margin-top: 4px; color: var(--ink-2); font: var(--t-small); }
   .rv-cleared { margin-top: 6px; font: var(--t-small); }
@@ -82,7 +81,7 @@
   .rv-list h3[data-unsafe] { color: var(--unsafe); }
   .rv-row { position: relative; display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 50px; padding: 7px 0; color: var(--ink); text-align: left; }
   .rv-row > span { flex: 1; min-width: 0; }
-  .rv-row b { display: block; font: var(--t-body); overflow-wrap: anywhere; }
+  .rv-row b { display: block; font: var(--t-row); overflow-wrap: anywhere; }
   .rv-row small { display: block; color: var(--ink-2); font: var(--t-small); overflow-wrap: anywhere; }
   .rv-row + .rv-row { border-top: 1px solid var(--glass-line); }
   .rv-row[aria-current]::before { content: ""; position: absolute; z-index: -1; inset: 0 -12px; border-radius: 16px; background: var(--glass-press); }

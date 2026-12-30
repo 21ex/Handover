@@ -64,8 +64,12 @@
   .g-glass { background: var(--glass); box-shadow: var(--glass-edge); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); }
   .g-glass.flat, .g-group { background: var(--flat); box-shadow: var(--flat-edge); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .g-card { min-width: 0; padding: var(--s-5) 22px; border-radius: var(--r-card); }
-  .g-round { position: relative; display: grid; place-items: center; flex: none; width: var(--round); height: var(--round); border-radius: var(--r-control); color: var(--ink); text-align: center; transition: scale var(--quick) var(--ease); }
+  .g-round { position: relative; display: grid; place-items: center; flex: none; width: var(--round); height: var(--round); border-radius: var(--r-control); color: var(--ink); text-align: center; text-decoration: none; transition: scale var(--quick) var(--ease); }
   .g-round.big { width: var(--go); height: var(--go); }
+  /* An icon with its word under it. */
+  .g-round:has(> span) { align-content: center; justify-items: center; gap: 1px; width: auto; min-width: 58px; height: 54px; padding: 0 7px; border-radius: 19px; }
+  .g-round.big:has(> span) { min-width: 66px; height: 60px; }
+  .g-round > span { font: var(--t-rating-word); letter-spacing: -.01em; white-space: nowrap; }
   .g-round[aria-pressed="true"] { background: var(--pick); color: var(--on-pick); }
   :is(.g-panel, .g-sheet, .g-side) :is(.g-round, .g-go).g-glass, .g-plain { background: var(--glass-press); box-shadow: var(--flat-edge); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .g-round[data-on]::after { content: ""; position: absolute; right: 9px; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--pick); }
@@ -101,13 +105,13 @@
   .g-tick .g-i { width: 17px; height: 17px; stroke-width: 2.75; }
 
   /* ---------------------------------------------------------------- the five ratings */
-  .g-rates { display: flex; height: 64px; padding: 4px; border-radius: var(--r-control); background: var(--glass-press); box-shadow: var(--flat-edge); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .g-rates button { position: relative; flex: 1; min-width: 48px; border-radius: var(--r-full); font: var(--t-rate); text-align: center; }
+  .g-rates { display: flex; min-height: 68px; padding: 4px; border-radius: 24px; background: var(--glass-press); box-shadow: var(--flat-edge); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .g-rates button { position: relative; flex: 1 1 auto; min-width: 48px; padding: 2px 3px 6px; border-radius: 20px; font: var(--t-rate); text-align: center; }
   .g-rates :is(b, small) { display: block; font: inherit; }
   .g-rates small { font: var(--t-rating-word); letter-spacing: 0; }
   .g-rates button[aria-pressed="true"] { background: var(--pick); box-shadow: var(--pick-edge); color: var(--on-pick); animation: g-press 220ms var(--ease); }
   .g-rates button[data-ai] { box-shadow: inset 0 0 0 2px var(--pick-line); color: var(--on-ai); }
-  .g-rates button[data-before]::after { content: ""; position: absolute; left: 50%; bottom: 9px; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: currentColor; opacity: .75; }
+  .g-rates button[data-before]::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 22px; height: 3px; margin-left: -7px; border-radius: 2px; background: currentColor; opacity: .75; }
   .g-rates button:not([aria-disabled="true"], [aria-pressed="true"]):active { background-color: var(--glass-press); }
   .g-rates button[aria-disabled="true"] { cursor: default; }
   .g-rates:has([aria-disabled="true"]) button:not([aria-pressed="true"]) { opacity: .6; }
@@ -121,13 +125,14 @@
   .g-tile > .g-spin { position: absolute; width: 22px; height: 22px; right: 10px; top: 10px; }
   .g-tile > .g-spin { padding: 0; }
   /* AI's name sits on the edge of the one it suggests, so nothing else has to say it. */
-  .g-says { position: absolute; left: 50%; top: 0; translate: -50% -50%; padding: 0 9px; border-radius: var(--r-full); background: var(--pick-line); color: var(--on-pick); font: 600 .75rem/1.25rem var(--font); font-style: normal; white-space: nowrap; }
+  .g-says { position: absolute; left: 50%; top: 0; translate: -50% -50%; padding: 0 9px; border-radius: var(--r-full); background: var(--pick-line); color: var(--on-pick); font: 600 .875rem/1.25rem var(--font); font-style: normal; white-space: nowrap; }
   .g-tile[data-ai] { background: var(--ai); box-shadow: var(--ai-edge); color: var(--on-ai); }
   .g-tile[aria-pressed="true"] { background: var(--pick); box-shadow: var(--pick-edge); color: var(--on-pick); animation: g-press 220ms var(--ease); }
   .g-tile[data-said]:not([aria-pressed="true"]) { background: var(--ai); box-shadow: var(--ai-edge); }
   .g-tile[aria-disabled="true"] { cursor: default; }
   .g-tiles:not(:has([aria-busy])) .g-tile[aria-disabled="true"]:not([aria-pressed="true"]) { opacity: .5; }
-  @media screen and (max-width: 379px) { .g-tiles { gap: 6px; } .g-tile { font-size: .875rem; letter-spacing: -.02em; } }
+  @media screen and (max-width: 379px) { .g-tiles { gap: 6px; } .g-tile { letter-spacing: -.035em; } }
+  @media screen and (max-width: 349px) { .g-tiles { grid-template-columns: minmax(0, 1fr); } .g-tile { height: 52px; } }
 
   /* ---------------------------------------------------------------- the two photos */
   .g-pair { --one: calc((var(--pair-h, clamp(200px, 100dvh - 404px, 540px)) - 5px) / 2); position: relative; display: grid; gap: 5px; margin-inline: var(--side-photo); }

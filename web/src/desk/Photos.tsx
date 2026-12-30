@@ -104,12 +104,12 @@ export function PhotoViewer({ item, dates, start, onClose, onRemove, onEarlier, 
     <dialog ref={dialog} className="g-viewer" aria-labelledby={title} onClose={onClose} onKeyDown={(e) => { e.stopPropagation(); /* a key pressed here never decides the item behind it */ (e.key === "ArrowLeft" ? onEarlier : e.key === "ArrowRight" ? onLater : undefined)?.(); }}>
       <header>
         <h2 id={title}>{item.name}</h2>
-        {removable && !asking && <button type="button" className="g-round g-plain" aria-label="Remove this photo" title="Remove this photo" onClick={() => setAsking(true)}><Glyph name="trash" /></button>}
+        {removable && !asking && <button type="button" className="g-round g-plain" aria-label="Remove this photo" title="Remove this photo" onClick={() => setAsking(true)}><Glyph name="trash" /><span>Remove</span></button>}
         {(onEarlier || onLater) && <>
-          <button type="button" className="g-round g-plain" aria-label="Item before" title="Item before" aria-disabled={!onEarlier || undefined} onClick={onEarlier}><Glyph name="back" /></button>
-          <button type="button" className="g-round g-plain" aria-label="Item after" title="Item after" aria-disabled={!onLater || undefined} onClick={onLater}><Glyph name="forward" /></button>
+          <button type="button" className="g-round g-plain" aria-label="Item before" title="Item before" aria-disabled={!onEarlier || undefined} onClick={onEarlier}><Glyph name="back" /><span>Before</span></button>
+          <button type="button" className="g-round g-plain" aria-label="Item after" title="Item after" aria-disabled={!onLater || undefined} onClick={onLater}><Glyph name="forward" /><span>Next</span></button>
         </>}
-        <button type="button" className="g-round g-plain" aria-label="Close" title="Close" data-first onClick={close}><Glyph name="close" /></button>
+        <button type="button" className="g-round g-plain" aria-label="Close" title="Close" data-first onClick={close}><Glyph name="close" /><span>Close</span></button>
       </header>
       {removable && asking && (
         <div className="g-ask" role="group" aria-label="Remove this photo">
