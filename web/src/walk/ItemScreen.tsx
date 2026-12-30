@@ -56,7 +56,8 @@ function ItemForm({ inspection, item, fromLeave, onNext }: { inspection: Inspect
   };
   // An unsafe item stays on screen, so the warning is seen.
   const same = () => {
-    rate(was!);
+    setExplaining(false);
+    enter.moveOut(id, item.id, { rating: was, via: "tap" }, { blind: true });
     if (was !== 1) void onNext();
   };
 

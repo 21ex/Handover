@@ -208,6 +208,11 @@ function remember(id: string, blob: Blob) {
 
 /* Making changes */
 
+/** `ifEnteredAt` is the server's time of the answer this person was looking at. If there is a newer one, the server keeps that and says so. */
+type Guarded = MoveOutEdit & { ifEnteredAt?: string | null };
+/** Answers from this phone that may have reached the server with no reply, so they aren't taken for someone else's. */
+type Sent = Change & { mine?: MoveOutEdit[] };
+
 type Entry =
   | { kind: "moveOut"; itemId: string; edit: MoveOutEdit }
   | { kind: "addItem"; itemId: string; entry: NewItem }
@@ -219,7 +224,8 @@ export const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((
 
 function add(inspectionId: string, entry: Entry, more: Omit<Write, "edit"> = {}): string {
   const change = { key: newId(), inspectionId, at: new Date().toISOString(), attempted: false, tries: 0, problem: "", ...entry } as Change;
-  const joins = editToJoin(current, change);
+  const joins = editToJoin(current, change) as Sent | undefined;
+  if (joins?.kind === "moveOut") (change as Sent).mine = [...(joins.mine ?? []), ...(joins.attempted && joins.edit.status ? [joins.edit] : [])];
   if (joins) waiting.forEach((w) => w.key === joins.key && (w.key = change.key));
   void write({ ...more, edit: (q) => append(q, change) });
   // Typing pauses for a moment before it is sent, so half a word doesn't travel.
@@ -228,7 +234,17 @@ function add(inspectionId: string, entry: Entry, more: Omit<Write, "edit"> = {})
 }
 
 export const enter = {
-  moveOut: (id: string, itemId: string, edit: MoveOutEdit) => add(id, { kind: "moveOut", itemId, edit: complete(edit) }),
+  /**
+   * `blind` is for "same as move-in" and Undo, which are entered without a look at the newest rating, so they never replace one.
+   * A rating given on purpose does. It names an empty guard, or joining a waiting "same as move-in" would bring that one along.
+   */
+  moveOut: (id: string, itemId: string, edit: MoveOutEdit, { blind = false } = {}) => {
+    const full: Guarded = complete(edit);
+    // From the server's copy. The one on screen has this phone's own times in it.
+    if (blind) full.ifEnteredAt = copies.get(id)?.items.find((i) => i.id === currentId(itemId))?.moveOut.enteredAt ?? null;
+    else if (full.status) full.ifEnteredAt = undefined;
+    return add(id, { kind: "moveOut", itemId, edit: full });
+  },
   item: (id: string, entry: NewItem) => {
     const itemId = `local-${newId()}`;
     return { itemId, key: add(id, { kind: "addItem", itemId, entry }) };
@@ -353,6 +369,18 @@ async function drain(line: Line) {
   }
 }
 
+const sameAnswer = (edit: MoveOutEdit, out: Inspection["items"][number]["moveOut"]) =>
+  edit.status === out.status && (edit.rating ?? null) === out.rating && (edit.notCheckedReason ?? "") === out.notCheckedReason;
+
+/** If the newest answer on the server is this phone's own, sent earlier with no reply, then nobody else came in between. */
+async function guarded(c: Change & { kind: "moveOut" }): Promise<Guarded> {
+  const edit: Guarded = c.edit;
+  const { mine = [] } = c as Sent;
+  if (edit.ifEnteredAt === undefined || !mine.length) return edit;
+  const now = (await request<Inspection>("GET", `/inspections/${c.inspectionId}`)).items.find((i) => i.id === c.itemId)?.moveOut;
+  return now && mine.some((m) => sameAnswer(m, now)) ? { ...edit, ifEnteredAt: now.enteredAt } : edit;
+}
+
 async function deliver(c: Change) {
   const base = `/inspections/${c.inspectionId}/items`;
   const before = copies.get(c.inspectionId) ?? null;
@@ -366,7 +394,7 @@ async function deliver(c: Change) {
   };
 
   if (c.kind === "moveOut") {
-    await done(await request<Inspection>("PATCH", `${base}/${c.itemId}/move-out`, c.edit, { changeId: c.key }));
+    await done(await request<Inspection>("PATCH", `${base}/${c.itemId}/move-out`, await guarded(c), { changeId: c.key }));
   } else if (c.kind === "addItem") {
     const after = await request<Inspection>("POST", base, c.entry, { changeId: c.key });
     const id = idOfAdded(c.entry, before, after, taken);
