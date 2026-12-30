@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/** A small router. Paths: /  /i/:id  /i/:id/walk  /i/:id/walk/:room  /i/:id/review  /i/:id/fix  /i/:id/report  /accuracy */
+/** A small router. Paths: /  /i/:id  /i/:id/walk  /i/:id/walk/:room  /i/:id/review  /i/:id/review/:item  /i/:id/fix  /i/:id/report  /accuracy */
 const subscribe = (fn: () => void) => {
   addEventListener("popstate", fn);
   return () => removeEventListener("popstate", fn);
