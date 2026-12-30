@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { Photo } from "../../../shared/types.ts";
+import { GoldButton, RoundButton } from "../kit/index.tsx";
 import { photoUrl } from "../store.ts";
 import { drawOutline } from "./outline.ts";
-import { Sheet } from "./parts.tsx";
+import { FullScreen } from "./parts.tsx";
 
 /** Browsers only give the live camera to secure pages. Everywhere else the phone's own camera is used. */
 export const cameraReady = () => window.isSecureContext && Boolean(navigator.mediaDevices?.getUserMedia);
@@ -75,24 +76,27 @@ export function LineUp({ before, name, onKeep, onClose, onPhoneCamera }: { befor
     void stream.current?.getVideoTracks()[0]?.applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] }).then(() => setLight(on), () => setLight(null));
   };
 
+  const tools = "Line up with move-in photo";
   if (state === "blocked") return (
-    <Sheet label="Line up with move-in photo" className="w-line w-blocked" onClose={onClose}>
-      <h2>The live camera isn’t available</h2>
-      <p>It may be turned off for this page, or in use by another app. Use your phone’s camera and match this move-in photo by eye.</p>
+    <FullScreen label={tools} className="w-blocked" onClose={onClose}>
+      <h2>Match this photo</h2>
+      <p>The live camera is off here or in use. Your phone’s own camera works.</p>
       <img src={photoUrl(before)} alt={`${name} at move-in`} />
-      <div className="w-sheet-bar">
-        <button type="button" className="btn" onClick={onClose}>Cancel</button>
-        <button type="button" className="btn primary" onClick={onPhoneCamera}>Use the phone’s camera</button>
+      <div className="w-line-do">
+        <RoundButton big name="Cancel" icon="close" onPress={onClose} />
+        <GoldButton first="camera" icon={null} onPress={onPhoneCamera}>Open the camera</GoldButton>
       </div>
-    </Sheet>
+    </FullScreen>
   );
 
   const taken = state === "taken";
   return (
-    <Sheet label="Line up with move-in photo" className="w-line" onClose={onClose}>
-      <p className="w-line-tip" role="status">
-        {state === "starting" ? "Starting the camera" : taken ? "Slide to check the match" : wide && !turned ? "The move-in photo is wide. Turn your phone sideways." : "Move until the edges meet"}
-      </p>
+    <FullScreen label={tools} className="w-line" onClose={onClose}>
+      <header className="w-line-top">
+        <RoundButton name="Cancel" icon="close" onPress={onClose} />
+        <p role="status">{state === "starting" ? "Starting the camera" : taken ? "Do they match?" : wide && !turned ? "Turn your phone sideways" : "Line up the edges"}</p>
+        {light !== null && !taken ? <RoundButton name="Light" icon="damage" pressed={light} onPress={switchLight} /> : <span />}
+      </header>
       <div className="w-stage-room">
         <div className="w-stage" style={{ aspectRatio: String(shape), ["--shape" as string]: shape }}>
           <video ref={video} playsInline muted hidden={taken} />
@@ -102,32 +106,22 @@ export function LineUp({ before, name, onKeep, onClose, onPhoneCamera }: { befor
         </div>
       </div>
       <div className="w-line-tools">
-        <label className="w-slide">
-          <span>{taken ? "Now" : "Camera"}</span>
+        <label className="w-slide-bar">
+          <span>Now</span>
           <input type="range" min={0} max={100} value={strength} onChange={(e) => setStrength(Number(e.target.value))} aria-label="How strongly the move-in photo shows" />
           <span>Move-in</span>
         </label>
-        {!taken && (
-          <div className="w-tabs" role="group" aria-label="What to show over the camera">
-            <button type="button" aria-pressed={guide === "photo"} onClick={() => setGuide("photo")}>Faint photo</button>
-            <button type="button" aria-pressed={guide === "outline"} onClick={() => setGuide("outline")}>Outline</button>
-            {light !== null && <button type="button" aria-pressed={light} onClick={switchLight}>Light</button>}
-          </div>
-        )}
-        <div className="w-sheet-bar">
-          {taken ? (
-            <>
-              <button type="button" className="btn" onClick={() => { setStrength(45); setState("live"); }}>Take again</button>
-              <button type="button" className="btn primary" onClick={keep}>Keep this photo</button>
-            </>
-          ) : (
-            <>
-              <button type="button" className="btn" onClick={onClose}>Cancel</button>
-              <button type="button" className="btn primary" disabled={state !== "live"} onClick={shoot}>Take photo</button>
-            </>
-          )}
+        <div className="w-line-do">
+          {taken ? <>
+            <RoundButton big name="Take again" icon="again" onPress={() => { setStrength(45); setState("live"); }} />
+            <GoldButton icon="check" onPress={keep}>Keep this photo</GoldButton>
+          </> : <>
+            <button type="button" className="w-guide" aria-pressed={guide === "outline"} onClick={() => setGuide(guide === "outline" ? "photo" : "outline")}>Outline</button>
+            <button type="button" className="w-shutter" aria-label="Take photo" disabled={state !== "live"} onClick={shoot} />
+            <span />
+          </>}
         </div>
       </div>
-    </Sheet>
+    </FullScreen>
   );
 }
