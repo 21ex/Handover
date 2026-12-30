@@ -37,6 +37,7 @@
   .g-panel > header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); min-height: 34px; }
   .g-panel h1 { min-width: 0; }
   .g-panel h1:focus { outline: none; }
+  @media screen and (max-height: 620px) { .g-panel h1 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; } }
   .g-line { margin-top: 4px; color: var(--ink-2); font: var(--t-body); overflow-wrap: anywhere; }
   .g-line b { color: var(--ink); font-weight: 600; }
   .g-line button { width: 100%; margin: -12px 0; padding: 12px 0; }

@@ -91,5 +91,5 @@ For AI suggestions, put an Anthropic API key in `.env`, or set `AI_PROVIDER=clau
 - **AI coding tools:** Claude Code with Claude Opus 5.6 wrote the code, the prompts, the tests and the test notes.
 - **AI in the tool:** Claude Opus 5.6, through the Anthropic SDK or Claude Code. The microphone button uses the browser's own speech service.
 - **Packages:** React, Vite, Hono, Zod, ExcelJS and tsx (MIT); idb (ISC); Anthropic SDK and Puppeteer (Apache-2.0). For testing: Vitest (MIT), TypeScript and fake-indexeddb (Apache-2.0).
-- **Font:** Inter (OFL-1.1).
-- **Pictures:** made with Blender (GPL, which covers the program and not the pictures it makes).
+- **Font:** Inter (OFL-1.1). Its licence is in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
+- **Pictures:** the rooms on screen and the sample photos were made with Blender (GPL, which covers the program and not the pictures it makes).
