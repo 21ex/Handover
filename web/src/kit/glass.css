@@ -5,7 +5,7 @@
   .g-spin { display: block; flex: none; width: 22px; height: 22px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: k-turn 900ms linear infinite; }
 
   /* ---------------------------------------------------------------- the screen */
-  .g-screen { --base: var(--night-base); --end: var(--night-end); position: relative; isolation: isolate; min-height: 100dvh; background-color: var(--base); color: var(--ink); font: var(--t-read); letter-spacing: -.01em; -webkit-font-smoothing: antialiased; }
+  .g-screen { --base: var(--night-base); --end: var(--night-end); position: relative; isolation: isolate; min-height: 100dvh; overflow-x: clip; background-color: var(--base); color: var(--ink); font: var(--t-read); letter-spacing: -.01em; -webkit-font-smoothing: antialiased; }
   .g-screen[data-tone="unsafe"] { --base: var(--alarm-base); --end: var(--alarm-end); }
   .g-screen[data-tone="glow"] { --base: var(--glow-base); --end: var(--glow-end); }
   .g-bg, .g-bg::before, .g-bg::after { position: fixed; inset: 0; height: 100lvh; background: var(--night); }
