@@ -61,7 +61,9 @@
   }
 }
 
-/* Ctrl+P on this page prints the report itself, not the buttons around it. */
+/* The report prints from its own document. Printing this screen from the browser's menu gives one sentence that says how. */
+@layer screens { .rep-on-paper { display: none; } }
 @media print {
-  .rep .g-side, .rep .g-column > :not(main), .rep .rep-words { display: none; }
+  .rep, .rep-reader { display: none; }
+  .rep-on-paper { display: block; }
 }

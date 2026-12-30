@@ -45,6 +45,7 @@ function Shell({ inspection, stale, title, line, dock, menu, children, beside, u
       >
         {wide ? beside : <><Cover inspection={inspection} under={under} onOpen={onOpen} /><div className="rep-words">{words}</div></>}
       </Screen>
+      <p className="rep-on-paper">{inspection.finishedAt ? "To print the report, press Print on this page." : "To print the report, finish it, then press Print."}</p>
       {more && <MenuSheet inspection={inspection} current="report" onClose={() => setMore(false)}>{menu?.(() => setMore(false))}</MenuSheet>}
     </>
   );
@@ -115,20 +116,23 @@ function NotReady({ inspection, stale }: Says) {
 function Ready({ inspection, stale }: Says) {
   const { act, busy, problem } = useAct();
   const [thin, setThin] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<"read" | "print" | null>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const wide = useWide();
+  usePrintKey(() => (wide ? printFrame(frame) : setOpen("print")), !open);
   const s = summarize(inspection.items);
   const asks = beforeYouLeave(inspection.items);
   const about = [`${s.total} ${plural(s.total, "item")}`, s.unsafe > 0 && `${s.unsafe} unsafe`, s.cannotCompare > 0 && `${s.cannotCompare} can’t be compared`].filter(Boolean).join(", ");
   return (
     <>
       <Shell
-        inspection={inspection} stale={stale} title="Ready to finish" line={about} under={asks.length ? 82 : 0} onOpen={() => setOpen(true)} beside={<Preview inspection={inspection} />}
+        inspection={inspection} stale={stale} title="Ready to finish" line={about} under={asks.length ? 82 : 0} onOpen={() => setOpen("read")} beside={<Preview inspection={inspection} frame={frame} />}
         dock={<Dock><GoldButton icon="check" busy={busy} onPress={() => act(() => actions.finish(inspection.id, true))}>Finish the report</GoldButton></Dock>}
       >
         <Problem>{problem}</Problem>
         {asks.length > 0 && <nav className="rep-left g-glass flat" aria-label="Before you finish"><SheetRow icon="camera" state={`${asks.length}`} onPress={() => setThin(true)}>Worth adding</SheetRow></nav>}
       </Shell>
-      {open && <Reader inspection={inspection} onClose={() => setOpen(false)} />}
+      {open && <Reader inspection={inspection} print={open === "print"} onClose={() => setOpen(null)} />}
       {thin && (
         <Sheet title="Worth adding" onClose={() => setThin(false)}>
           {[...new Set(asks.map((a) => a.ask))].map((ask) => (
@@ -206,6 +210,7 @@ function Finished({ inspection, stale }: Says) {
     }
   };
   const print = () => (wide && frame.current?.contentDocument?.querySelector("main") ? printFrame(frame) : setOpen("print"));
+  usePrintKey(print, !open);
   const reopenIt = () => reopen.act(() => actions.finish(inspection.id, false));
 
   const extra = (close: () => void) => (
@@ -260,6 +265,22 @@ const printFrame = (frame: RefObject<HTMLIFrameElement | null>) => {
   frame.current?.contentWindow?.print();
 };
 
+/** Ctrl+P and Cmd+P print the report, not the screen around it. Inside the report the browser already does the right thing. */
+function usePrintKey(print: () => void, on = true) {
+  const latest = useRef(print);
+  useEffect(() => { latest.current = print; });
+  useEffect(() => {
+    if (!on) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "p" || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      latest.current();
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [on]);
+}
+
 /** The real report on its white paper. `onReady` runs once it can be read. */
 function Preview({ inspection, frame, onReady }: { inspection: Inspection; frame?: RefObject<HTMLIFrameElement | null>; onReady?: () => void }) {
   const own = useRef<HTMLIFrameElement>(null);
@@ -293,6 +314,7 @@ function Reader({ inspection, print, onClose }: { inspection: Inspection; print?
   const dialog = useModal();
   const frame = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
+  usePrintKey(() => ready && printFrame(frame));
   useBackCloses(useCallback(() => dialog.current?.close(), [dialog]));
   const printed = useRef(false);
   useEffect(() => {
