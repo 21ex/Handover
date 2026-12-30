@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { canEditMoveIn } from "../../../shared/byhand.ts";
 import { needsDecision, plural } from "../../../shared/compare.ts";
 import { legendOf, marksOf } from "../../../shared/map.ts";
 import type { Inspection } from "../../../shared/types.ts";
@@ -31,6 +32,7 @@ export function Rooms({ inspection }: { inspection: Inspection }) {
       <Lights inspection={inspection} rooms={rooms} current={next?.name} />
       <Panel title={nameOf(inspection)} line={inspection.finishedAt ? "The report is finished." : next ? "Go room by room. Rate each item in it." : "Every room is done."}>
         {next && !inspection.finishedAt && reopens === false && <p className="w-keep"><Glyph name="info" /><span>Keep this page open until you’re back on Wi-Fi.</span></p>}
+        {canEditMoveIn(inspection) && <p className="w-keep"><Glyph name="lock" /><span>Your first rating here locks the move-in record.</span></p>}
         {!next && <Key tones={legendOf(marksOf(inspection.items))} />}
         {!next && asks > 0 && <div className="w-asks"><SheetRow to={paths.leave(id)} state={String(asks)}>Before you leave</SheetRow></div>}
       </Panel>

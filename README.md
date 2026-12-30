@@ -10,10 +10,14 @@ Apartments are checked at move-in and again at move-out. Comparing the two by ha
 
 The job is four steps, with the same names on every screen. The next one is always marked, and each says how much is left.
 
-1. **Move-in record.** Load the Excel file, or press **Try the sample apartment**. Items appear by room, and anything with no move-in rating is pointed out. The move-out sheet in the file is never loaded: the move-out is entered during the walk. (`server/import.ts`)
+1. **Move-in record.** Press **Add an apartment** and load the Excel file, fill it in on the screen, or download a blank Excel file to fill in. Or press **Try the sample apartment**. Items appear by room, and anything with no move-in rating is pointed out. The move-out sheet in the file is never loaded: the move-out is entered during the walk. (`server/import.ts`)
 2. **Walk the apartment.** On a phone, press **Same as move-in** when an item hasn't changed. When it has, pick a rating, add a note and take a photo, with the move-in photo shown first to match the view. When an item got worse and has no move-out photo yet, **Take photo** is the main button, and it can be skipped. Photos already on the phone can be used too. An item that can't be reached gets **Couldn't check** and a reason. Changes are kept on the phone until they are sent. **Before you leave** lists what is missing and what deserves a closer look. (`web/src/walk/`)
 3. **Decide what changed.** Plain code compares the ratings. AI reads the notes and suggests normal wear, damage or maintenance, with its reason and the words it used. A person picks the label for every item, one at a time. (`web/src/pages/Review.tsx`)
 4. **Report.** A PDF and a web page with both dates, both ratings, both notes, the photos and a room map with the number of every marked item. It shows the labels the person chose. If they changed a suggestion, the report says so. The last page is a list of what to fix before the next tenant, unsafe items first. When it is finished, **Download PDF**, **Print** and **Fix list** are on the same screen. (`server/report/`)
+
+**Without an Excel file**, three short steps ask for the apartment, its rooms and what to check in each, with common rooms and items ready. Everything starts as "Not rated". Then each item is rated on the same kind of screen as the walk. These move-in ratings can be changed until the first move-out rating is saved. A record loaded from Excel stays as it was in the file. The report says "Move-in record entered by hand" when that is the case. (`shared/byhand.ts`, `web/src/pages/AddApartment.tsx`, `web/src/pages/MoveIn.tsx`)
+
+**Edit details** changes the apartment, the building and the two dates until the report is finished.
 
 The **fix list** shows the room and the problem for each job. A person chooses the trade, then prints the list or downloads it for Excel.
 

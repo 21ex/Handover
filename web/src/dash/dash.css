@@ -12,7 +12,7 @@
   @media screen and (min-width: 1024px) {
     .d-app { --nav: 260px; display: grid; grid-template-columns: var(--nav) minmax(0, 1fr); background: var(--base); }
     /* A page's own back button only repeats the menu. In the walk it goes from an item to its room, so there it stays. */
-    .d-app:not([data-view="walk"]) .g-top [data-back] { display: none; }
+    .d-app:not([data-view="walk"], [data-view="new"], [data-view="movein"]) .g-top [data-back] { display: none; }
     .d-app .home-over { left: calc(var(--nav) + 16px); }
   }
   @media screen and (min-width: 1024px) and (max-width: 1279px) { .d-app { --panel-w: 280px; } .d-app .g-screen { --page: 100vw; } }

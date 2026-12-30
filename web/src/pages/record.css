@@ -66,9 +66,9 @@
   .add-own { display: grid; gap: var(--s-3); padding: var(--s-4) 0; }
   .add-items { padding-block: var(--s-4); }
   .add-items h2 { font: var(--t-name); overflow-wrap: anywhere; }
-  .add-items ul { display: grid; gap: var(--s-2); margin: var(--s-3) 0; }
-  .add-items li { display: flex; align-items: center; gap: var(--s-2); }
-  .add-items li > input { flex: 1; min-width: 0; min-height: 52px; padding: 8px 16px; border: 1px solid var(--line-control); border-radius: var(--r-field); background: var(--field); color: var(--ink); font: var(--t-body); }
+  .add-items ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); margin: var(--s-3) 0; }
+  .add-items li { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--s-2); }
+  .add-items li > input { flex: 1 1 9rem; min-width: 0; min-height: 52px; padding: 8px 16px; border: 1px solid var(--line-control); border-radius: var(--r-field); background: var(--field); color: var(--ink); font: var(--t-body); }
   .add-remove { flex: none; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 8px; color: var(--ink-2); font: var(--t-small-press); }
   .add-remove .g-i { width: 20px; height: 20px; }
   .add > .g-column .k-problem { margin: var(--s-3) var(--side-words) 0; }
