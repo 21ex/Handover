@@ -42,6 +42,13 @@ const itemOf = (inspection: Inspection, itemId: string): Item => {
   return item;
 };
 
+/** A finished report is a record. Only reopening it, or adding an item, makes it editable again. */
+const locked = () => new Problem("This report is finished. Reopen it to change something.", 409);
+function mustBeOpen(inspection: Inspection): Inspection {
+  if (inspection.finishedAt) throw locked();
+  return inspection;
+}
+
 /** What a photo check rests on: which photos there are, and the notes they are compared with. */
 const photoFacts = (item: Item) =>
   JSON.stringify([item.moveIn.photos.map((p) => p.id), item.moveOut.photos.map((p) => p.id), item.moveIn.note.trim(), item.moveOut.note.trim()]);
@@ -119,7 +126,7 @@ export class Assistant {
 
   /** The first time an inspection is opened after a start, ask again for anything the last run never got to. */
   inspectionOpened(inspection: Inspection) {
-    if (this.opened.has(inspection.id)) return;
+    if (inspection.finishedAt || this.opened.has(inspection.id)) return;
     this.opened.add(inspection.id);
     const ready = this.parts.ai.health().ready;
     const failedBefore = (answer: { status: string } | null) => ready && answer?.status === "failed";
@@ -132,10 +139,16 @@ export class Assistant {
     if (fixList(inspection.items).some((i) => !i.trade)) this.later(`trades/${inspection.id}`, () => this.suggestTrades(inspection.id), 0);
   }
 
+  /** Answers that arrived while the report was finished were dropped, so look again for anything missing. */
+  reopened(inspection: Inspection) {
+    this.opened.delete(inspection.id);
+    this.inspectionOpened(inspection);
+  }
+
   /** `byHand` is a person asking again. Otherwise an item someone has already decided is left alone. */
   suggest(id: string, itemId: string, byHand = false): Promise<Outcome> {
     const wanted = () => {
-      const item = this.parts.store.find(id)?.items.find((i) => i.id === itemId);
+      const item = this.itemIfOpen(id, itemId);
       if (!item || !questionFor(item)) return undefined;
       return byHand || (!item.decision && (!isCurrent(item) || item.suggestion?.status === "failed")) ? item : undefined;
     };
@@ -168,7 +181,7 @@ export class Assistant {
 
   checkPhotos(id: string, itemId: string, byHand = false): Promise<Outcome> {
     const wanted = () => {
-      const item = this.parts.store.find(id)?.items.find((i) => i.id === itemId);
+      const item = this.itemIfOpen(id, itemId);
       if (!item || !hasBothPhotos(item)) return undefined;
       return byHand || !photoCheckIsCurrent(item) || item.photoCheck?.status === "failed" ? item : undefined;
     };
@@ -198,13 +211,17 @@ export class Assistant {
 
   private suggestTrades(id: string): Promise<Outcome> {
     const tried = new Set<string>();
-    const lacking = () => fixList(this.parts.store.find(id)?.items ?? []).filter((i) => !i.trade && !tried.has(i.id));
+    const lacking = () => {
+      const inspection = this.parts.store.find(id);
+      return !inspection || inspection.finishedAt ? [] : fixList(inspection.items).filter((i) => !i.trade && !tried.has(i.id));
+    };
     // One request at a time for each inspection. Repairs added meanwhile go into the next round.
     return this.start(`trades/${id}`, "all", async () => {
       for (let asked = lacking(); asked.length > 0 && this.parts.ai.health().ready; asked = lacking()) {
         for (const item of asked) tried.add(item.id);
         const answer = await inTime(this.parts.ai.suggestTrades(structuredClone(asked)));
         await this.parts.store.update(id, (inspection) => {
+          if (inspection.finishedAt) return;
           for (const item of fixList(inspection.items)) {
             const trade = answer[item.id];
             // Someone may have chosen while the AI was thinking. Their choice stays.
@@ -229,8 +246,15 @@ export class Assistant {
     }
   }
 
+  private itemIfOpen(id: string, itemId: string): Item | undefined {
+    const inspection = this.parts.store.find(id);
+    return inspection?.finishedAt ? undefined : inspection?.items.find((i) => i.id === itemId);
+  }
+
+  /** Drops the answer if the report was finished while the AI was thinking. */
   private save(id: string, itemId: string, edit: (item: Item) => void) {
     return this.parts.store.update(id, (inspection) => {
+      if (inspection.finishedAt) return;
       const item = inspection.items.find((i) => i.id === itemId);
       if (item) edit(item);
     });
@@ -407,7 +431,13 @@ export function createApp(parts: Parts) {
       (inspection, stamp) => {
         const item = itemOf(inspection, itemId);
         const facts = factsOf(item);
+        const before = JSON.stringify(item);
         edit(item, stamp);
+        if (inspection.finishedAt) {
+          // Checked here and not earlier, so finishing at the same moment can't slip past. Changing nothing is fine.
+          if (JSON.stringify(item) !== before) throw locked();
+          return;
+        }
         dropWhatIsOutOfDate(item, facts);
       },
       changeIdOf(c),
@@ -484,11 +514,13 @@ export function createApp(parts: Parts) {
 
   app.post("/api/inspections/:id/items", textLimit, async (c) => {
     const entry = await bodyOf(c, NewItemBody);
+    const wasFinished = store.get(c.req.param("id")).finishedAt;
     const saved = await store.update(
       c.req.param("id"),
       (inspection) => {
         const known = inspection.rooms.find((r) => r.toLowerCase() === entry.room.toLowerCase());
         if (!known) inspection.rooms.push(entry.room);
+        inspection.finishedAt = null; // the new item hasn't been looked at yet
         inspection.items.push({
           id: newId(),
           number: Math.max(0, ...inspection.items.map((i) => i.number)) + 1,
@@ -507,6 +539,7 @@ export function createApp(parts: Parts) {
       },
       changeIdOf(c),
     );
+    if (wasFinished && !saved.finishedAt) assistant.reopened(saved);
     return c.json(saved);
   });
 
@@ -516,6 +549,7 @@ export function createApp(parts: Parts) {
     if (when !== "moveIn" && when !== "moveOut") throw new Problem("A photo is either from move-in or from move-out.");
     itemOf(store.get(id!), itemId!); // before saving a file for an item that isn't there
     if (store.hasApplied(id!, changeIdOf(c))) return c.json(store.get(id!));
+    mustBeOpen(store.get(id!)); // before saving a file that would only be thrown away
 
     const file = form.get("photo");
     if (!(file instanceof File)) throw new Problem("No photo arrived. Take it again.");
@@ -551,22 +585,26 @@ export function createApp(parts: Parts) {
 
   app.post("/api/inspections/:id/items/:itemId/suggest", async (c) => {
     const { id, itemId } = c.req.param();
-    if (!questionFor(itemOf(store.get(id), itemId))) throw new Problem("There is nothing to suggest for this item.", 409);
+    const item = itemOf(store.get(id), itemId);
+    mustBeOpen(store.get(id));
+    if (!questionFor(item)) throw new Problem("There is nothing to suggest for this item.", 409);
     const failed = await assistant.suggest(id, itemId, true);
     if (failed) throw new Problem(`${failed} The earlier suggestion is still here.`, 503);
-    return c.json(store.get(id));
+    return c.json(mustBeOpen(store.get(id)));
   });
 
   app.post("/api/inspections/:id/items/:itemId/check-photos", async (c) => {
     const { id, itemId } = c.req.param();
-    if (!hasBothPhotos(itemOf(store.get(id), itemId))) throw new Problem("Add a photo from both dates first, then they can be compared.", 409);
+    const item = itemOf(store.get(id), itemId);
+    mustBeOpen(store.get(id));
+    if (!hasBothPhotos(item)) throw new Problem("Add a photo from both dates first, then they can be compared.", 409);
     const failed = await assistant.checkPhotos(id, itemId, true);
     if (failed) throw new Problem(`${failed} The earlier answer is still here.`, 503);
-    return c.json(store.get(id));
+    return c.json(mustBeOpen(store.get(id)));
   });
 
   app.post("/api/inspections/:id/draft-room", textLimit, async (c) => {
-    const inspection = store.get(c.req.param("id"));
+    const inspection = mustBeOpen(store.get(c.req.param("id"))); // the entries couldn't be saved
     const { room, transcript } = await bodyOf(c, DraftBody);
     const here = inspection.items.filter((i) => i.room.toLowerCase() === room.toLowerCase());
     if (here.length === 0) throw new Problem(`There is no room called “${room}” in this inspection.`, 404);
@@ -597,6 +635,7 @@ export function createApp(parts: Parts) {
 
   app.put("/api/inspections/:id/finished", textLimit, async (c) => {
     const { finished } = await bodyOf(c, FinishedBody);
+    const wasFinished = store.get(c.req.param("id")).finishedAt;
     const saved = await store.update(
       c.req.param("id"),
       (inspection, stamp) => {
@@ -605,6 +644,7 @@ export function createApp(parts: Parts) {
       },
       changeIdOf(c),
     );
+    if (wasFinished && !saved.finishedAt) assistant.reopened(saved);
     return c.json(saved);
   });
 

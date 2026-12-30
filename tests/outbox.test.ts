@@ -270,6 +270,28 @@ describe("on the phone", () => {
     expect(app.state().refused).toHaveLength(0);
   });
 
+  it("keeps what was waiting when the report was finished meanwhile, says why, and sends it once reopened", async () => {
+    server.mode = "down";
+    let app = await open();
+    await app.load();
+    app.enter.moveOut("one", "a", { rating: 1, note: "Loose" });
+    app.enter.photo("one", "a", "moveOut", photo(), { width: 40, height: 30 });
+    await app.saved();
+    const why = "This report is finished. Reopen it to change something.";
+    server.refuse = () => ({ status: 409, error: why });
+    server.mode = "ok";
+    await pass(60_000);
+    expect(app.state()).toMatchObject({ waiting: 0, refused: [{ kind: "moveOut", problem: why }, { kind: "addPhoto", problem: why }] });
+
+    app = await open(); // still there after a reload
+    expect(app.state().refused).toHaveLength(2);
+    server.refuse = () => null;
+    for (const c of app.state().refused) app.tryAgain(c.key);
+    await pass(60_000);
+    expect(server.item("a").moveOut).toMatchObject({ rating: 1, note: "Loose", photos: [{ width: 40 }] });
+    expect(app.state()).toMatchObject({ waiting: 0, refused: [] });
+  });
+
   it("treats a proxy error page as no signal, not as a refusal", async () => {
     server.mode = "proxy error";
     const app = await open();

@@ -492,7 +492,7 @@ describe("notes for a whole room", () => {
 });
 
 describe("finishing", () => {
-  it("waits for every item and decision, and reopens if something changes", async () => {
+  it("waits for every item and decision", async () => {
     const made = await importSample();
     const finished = `/api/inspections/${made.id}/finished`;
     await refused(409, "The report isn’t ready yet: 26 items not walked yet.", "PUT", finished, { finished: true });
@@ -511,9 +511,100 @@ describe("finishing", () => {
     const csv = await running.app.request(`/api/inspections/${made.id}/fix-list.csv`);
     expect(csv.headers.get("content-disposition")).toContain("attachment");
     expect(await csv.text()).toContain("Hole");
+  });
+});
 
-    i = await ok("PATCH", at(made, 2, "move-out"), { note: "Two holes" });
+describe("a finished report", () => {
+  const LOCKED = "This report is finished. Reopen it to change something.";
+  const finish = (i: Inspection, finished = true) => ok("PUT", `/api/inspections/${i.id}/finished`, { finished });
+  /** Walked, one repair decided with a photo from each date, and finished. */
+  async function finishedSample() {
+    const made = await importSample();
+    for (const item of made.items) await ok("PATCH", `/api/inspections/${made.id}/items/${item.id}/move-out`, { rating: item.moveIn.rating ?? 3 });
+    await ok("PATCH", at(made, 2, "move-out"), { rating: 2, note: "Hole" });
+    for (const when of ["moveIn", "moveOut"]) await ok("POST", at(made, 2, `photos/${when}`), photoForm());
+    await ok("PUT", at(made, 2, "decision"), { label: "damage", note: "Fresh" });
+    await settled(made);
+    await finish(made);
+    return settled(made);
+  }
+
+  it("refuses every change with one sentence, and stays exactly as it was", async () => {
+    const done = await finishedSample();
+    const photo = numbered(done, 2).moveOut.photos[0]!;
+    const files = await readdir(path.join(dataDir, "photos"));
+    vi.clearAllMocks();
+    const attempts: [string, string, unknown?][] = [
+      ["PATCH", at(done, 22, "move-out"), { rating: 1 }],
+      ["PATCH", at(done, 2, "move-out"), { note: "Two holes" }],
+      ["PATCH", at(done, 1, "move-out"), { status: "not_checked", notCheckedReason: "Locked" }],
+      ["POST", at(done, 2, "photos/moveOut"), photoForm()],
+      ["POST", at(done, 2, "photos/moveIn"), photoForm()],
+      ["DELETE", at(done, 2, `photos/${photo.id}`)],
+      ["PUT", at(done, 2, "decision"), { label: "wear" }],
+      ["DELETE", at(done, 2, "decision")],
+      ["PUT", at(done, 2, "trade"), { trade: "painter" }],
+      ["POST", at(done, 2, "suggest")],
+      ["POST", at(done, 2, "check-photos")],
+      ["POST", `/api/inspections/${done.id}/draft-room`, { room: "Balcony", transcript: "Railing is loose" }],
+    ];
+    for (const [method, url, body] of attempts) {
+      const res = await send(method, url, body);
+      expect([method, url, res.status, res.body.error]).toEqual([method, url, 409, LOCKED]);
+    }
+    expect(await settled(done)).toEqual(done);
+    expect(await readdir(path.join(dataDir, "photos"))).toEqual(files);
+    for (const ask of [ai.suggest, ai.checkPhotos, ai.draftRoom, ai.suggestTrades]) expect(ask).not.toHaveBeenCalled();
+  });
+
+  it("takes a waiting phone's change once it is reopened, and doesn't refuse one it already has", async () => {
+    const done = await finishedSample();
+    const late = { "x-change-id": "late-1" };
+    await refused(409, LOCKED, "PATCH", at(done, 2, "move-out"), { note: "Two holes" }, late);
+    expect((await finish(done, false)).finishedAt).toBeNull();
+    const i = await ok("PATCH", at(done, 2, "move-out"), { note: "Two holes" }, late);
+    expect(numbered(i, 2).moveOut.note).toBe("Two holes");
+    await ok("PUT", at(done, 2, "decision"), { label: "damage" });
+    await finish(done);
+    const again = await ok("PATCH", at(done, 2, "move-out"), { note: "Two holes" }, late); // the first answer never reached the phone
+    expect(again.finishedAt).not.toBeNull();
+  });
+
+  it("has nothing against a change that changes nothing", async () => {
+    const done = await finishedSample();
+    expect(await ok("PATCH", at(done, 2, "move-out"), { rating: 2, note: "Hole" })).toEqual(done);
+    await refused(404, "already removed", "DELETE", at(done, 2, "photos/nope")); // the phone takes this as done
+  });
+
+  it("reopens when an item is added, and the new item can be filled in", async () => {
+    const done = await finishedSample();
+    let i = await ok("POST", `/api/inspections/${done.id}/items`, { room: "Balcony", name: "Light" });
+    expect(i.items).toHaveLength(27);
     expect(i.finishedAt).toBeNull();
+    i = await ok("PATCH", at(i, 27, "move-out"), { rating: 3 });
+    expect((await finish(i)).finishedAt).not.toBeNull();
+  });
+
+  it("isn't changed by an AI answer that arrives late, and asks again once reopened", async () => {
+    let answer = () => {};
+    const slowly = new Promise<void>((go) => (answer = go));
+    await start({
+      suggest: async (item) => (await slowly, suggestion(item)),
+      checkPhotos: async () => (await slowly, photoCheck()),
+      suggestTrades: async (items) => (await slowly, plumberFor(items)),
+    });
+    const made = await importSample();
+    for (const item of made.items) await ok("PATCH", `/api/inspections/${made.id}/items/${item.id}/move-out`, { rating: item.moveIn.rating ?? 3 });
+    await ok("PATCH", at(made, 2, "move-out"), { rating: 2, note: "Hole" });
+    for (const when of ["moveIn", "moveOut"]) await ok("POST", at(made, 2, `photos/${when}`), photoForm());
+    await vi.waitFor(() => { for (const ask of [ai.suggest, ai.checkPhotos, ai.suggestTrades]) expect(ask).toHaveBeenCalled(); });
+    await ok("PUT", at(made, 2, "decision"), { label: "damage" });
+    const done = await finish(made);
+    answer();
+    expect(await settled(made)).toEqual(done);
+
+    await finish(made, false);
+    expect(numbered(await settled(made), 2)).toMatchObject({ trade: "plumber", photoCheck: { status: "ok" }, decision: { label: "damage" } });
   });
 });
 
