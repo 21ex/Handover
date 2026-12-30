@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { changeOf } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { Building, type BuildingRoom } from "../art/index.tsx";
-import { rowsOf } from "../art/kind.ts";
 import { Dock, GoldButton, RoundButton, tell } from "../kit/index.tsx";
 import { go } from "../router.ts";
 import { endOf } from "./words.ts";
@@ -16,9 +15,6 @@ export function roomsOf(inspection: Inspection): BuildingRoom[] {
     return { name, done, total: items.length, lit: done === items.length };
   }).filter((r) => r.total > 0);
 }
-
-/** Width over height of the drawing, close enough to size it by the height there is. */
-const shapeOf = (rooms: BuildingRoom[]) => { const rows = rowsOf(rooms); return (rows.some((r) => r.length > 1) ? 2.11 : 1.11) / ((rows.length - 1) * 0.612 + 0.976); };
 
 const STEP = 110;
 /** The lights come on one room after another, from the top. */
@@ -51,14 +47,15 @@ export function End({ inspection }: { inspection: Inspection }) {
   const end = endOf(inspection);
   const rooms = useMemo(() => roomsOf(inspection), [inspection]);
   const shown = useLights(rooms);
+  const many = rooms.length > 9; // then it scrolls instead of getting smaller
   const walk = `/i/${inspection.id}/walk`;
   return (
-    <div className="rv-end" data-many={rooms.length > 9 || undefined}>
+    <div className="rv-end" data-many={many || undefined}>
       <div className="rv-end-words">
         <h1 id="rv-name" tabIndex={-1} data-hero>{end.title}</h1>
         {end.lines.map((l) => <p key={l} dir="auto">{l}</p>)}
       </div>
-      <div className="rv-end-place" style={{ "--shape": shapeOf(rooms) } as CSSProperties}><Building rooms={shown} onOpen={(name) => go(`${walk}/${encodeURIComponent(name)}`)} /></div>
+      <div className="rv-end-place"><Building rooms={shown} fit={many ? undefined : "98cqh"} onOpen={(name) => go(`${walk}/${encodeURIComponent(name)}`)} /></div>
       <Dock>
         {end.go === "report"
           ? <><RoundButton big name="Share the report" icon="share" onPress={() => void share(inspection)} /><GoldButton icon={null} to={`/i/${inspection.id}/report`}>Open the report</GoldButton></>
