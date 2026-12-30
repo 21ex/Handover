@@ -101,8 +101,7 @@ export function AddPhotos({ inspection }: { inspection: Inspection }) {
       <section className="d-drop" data-over={over || undefined} aria-label="Add photos">
         <button type="button" className="d-btn main" onClick={() => input.current?.click()}><Glyph name="plus" />Add photos</button>
         <p>{over ? <b>Let go to add them</b>
-          : desk ? <>Or drop them here, as many as you like. Names like <b>item-16-move-in.jpg</b> go straight to their item. We’ll ask about the rest.</>
-          : "Choose as many as you like. We’ll ask which item each one shows."}</p>
+          : <>{desk ? "Or drop them here, as many as you like." : "Choose as many as you like."} Names like <b>item-16-move-in.jpg</b> go straight to their item. We’ll ask about the rest.</>}</p>
         <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { take([...(e.target.files ?? [])]); e.target.value = ""; }} />
         <div className="d-drop-said" role="status">{saving ? <><p>Saving. {saving.done} of {saving.total} saved</p><Bar done={saving.done} total={saving.total} /></> : said && <p>{said}</p>}</div>
         {failed.length > 0 && <div className="d-drop-failed" role="alert"><p><b>{failed.length} {failed.length === 1 ? "wasn’t" : "weren’t"} saved:</b></p><ul>{failed.map((f, n) => <li key={n}><b>{f.name}</b> {f.why}</li>)}</ul></div>}

@@ -25,7 +25,9 @@ export default function Photos({ id }: { id: string; room?: string }) {
 function Gallery({ inspection }: { inspection: Inspection }) {
   const [text, setText] = useState("");
   const [room, setRoom] = useState("");
-  const [only, setOnly] = useState<PhotoFilter>(() => (inspection.items.some((i) => i.moveIn.photos.length + i.moveOut.photos.length) ? "both" : "all"));
+  // Until a person picks, the photos that were just added are the ones on show.
+  const [picked, setOnly] = useState<PhotoFilter | null>(null);
+  const only = picked ?? (["both", "missing"] as const).find((f) => photoItems(inspection.items, f).length) ?? "all";
   const [open, setOpen] = useState<{ id: string; when: When } | null>(null);
   const done = Boolean(inspection.finishedAt);
   const rooms = roomsOf(inspection).map((r) => r.name);

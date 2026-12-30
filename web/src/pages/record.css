@@ -4,6 +4,7 @@
   .rec-line .g-i { width: 20px; height: 20px; margin-top: 2px; }
   .g-main > .rec-line { padding: 0 var(--side-words) 12px; }
 
+  .rec-many { margin: 0 var(--inset); padding: 4px var(--pad); border-radius: var(--r-card); }   /* the photos of every item, in one go */
   .rec-room { scroll-margin-top: 76px; }
   .rec-room > header { display: flex; align-items: center; gap: var(--s-3); padding-top: 6px; }
   .rec-art { flex: none; width: 54px; margin: 0 0 0 -4px; }
