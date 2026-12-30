@@ -212,7 +212,7 @@ function Why({ inspection, item, say, chosen, cleared, reason, slow, finished, d
     if (change === "to_do") return <div className="rv-why"><p>Nobody has looked at this item yet.</p><Small>It shows up in the list as soon as it’s entered on the walk.</Small></div>;
     if (change === "better") return <div className="rv-why"><p>It got better. That’s a change, but it needs no label.</p>{item.moveOut.note.trim() && <Small>There is a move-out note, so read that too.</Small>}</div>;
     const old = item.suggestion?.mark === "already_there" && item.suggestion.reason;
-    return <div className="rv-why"><p>Same rating as at <span className="k-keep">move-in</span>, so it needs no label.</p>{old && <p data-ai>AI compared the notes: <Plain>{old}</Plain></p>}</div>;
+    return <div className="rv-why"><p>Same rating as at <span className="k-keep">move-in</span>, so it needs no label.</p>{old && <p data-ai>AI compared the notes: <Plain ai>{old}</Plain></p>}</div>;
   }
 
   if (say.state === "agree" || say.state === "unsure") {
@@ -221,17 +221,17 @@ function Why({ inspection, item, say, chosen, cleared, reason, slow, finished, d
     if (two) return (
       <div className="rv-why">
         {gone}
-        <div className="rv-two">{two.map((a, n) => <div key={n}><h2>{n ? "The other" : "One read"} said {a.said}</h2><p><Plain>{a.why || "It gave no reason."}</Plain></p></div>)}</div>
+        <div className="rv-two">{two.map((a, n) => <div key={n}><h2>{n ? "The other" : "One read"} said {a.said}</h2><p><Plain ai>{a.why || "It gave no reason."}</Plain></p></div>)}</div>
       </div>
     );
     const also = alsoLine(s);
     return (
       <div className="rv-why">
         {gone}
-        <p data-ai><Plain>{s.reason}</Plain></p>
+        <p data-ai><Plain ai>{s.reason}</Plain></p>
         <p className="rv-sure">
           {also && <><b>{also}</b> </>}{evidence}
-          {s.checkNext && <><span className="rv-sure-text"> To be sure: <Plain>{lowerFirst(s.checkNext)}</Plain></span>{sure && <button type="button" className="k-fold rv-sure-fold" onClick={sure}>To be sure<Icon name="down" /></button>}</>}
+          {s.checkNext && <><span className="rv-sure-text"> To be sure: <Plain ai>{lowerFirst(s.checkNext)}</Plain></span>{sure && <button type="button" className="k-fold rv-sure-fold" onClick={sure}>To be sure<Icon name="down" /></button>}</>}
         </p>
       </div>
     );
@@ -242,7 +242,7 @@ function Why({ inspection, item, say, chosen, cleared, reason, slow, finished, d
       {say.state === "waiting" && !slow ? <><p><Busy>Reading both notes</Busy></p><Small>You can choose now without waiting. Nothing will move when the answer comes.</Small></>
         : say.state === "waiting" ? <><p>No suggestion yet. This is taking longer than it should.</p><Small>{notes}</Small></>
         : say.state === "off" ? <><p>No suggestion, because AI is off.</p><Small>{notes}</Small></>
-        : say.state === "failed" ? <><p>No suggestion this time. <Plain>{say.why}</Plain></p><Small>{notes}{canBeNothing(item) && !finished && <> <button type="button" className="k-link" aria-disabled={ask.busy || undefined} onClick={() => { if (!ask.busy) ask.run(); }}>{ask.busy ? "Asking" : "Ask again"}</button></>}</Small></>
+        : say.state === "failed" ? <><p>No suggestion this time. <Plain ai>{say.why}</Plain></p><Small>{notes}{canBeNothing(item) && !finished && <> <button type="button" className="k-link" aria-disabled={ask.busy || undefined} onClick={() => { if (!ask.busy) ask.run(); }}>{ask.busy ? "Asking" : "Ask again"}</button></>}</Small></>
         : <p className="k-2">AI made no suggestion for this item.</p>}
       <Small>{evidence}</Small>
       {inspection.finishedAt && !chosen && <Small>No label was chosen.</Small>}

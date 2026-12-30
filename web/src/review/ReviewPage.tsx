@@ -306,7 +306,7 @@ function Changes({ inspection, itemId, stale, phone }: { inspection: Inspection;
     const p = progressOf(items);
     return (
       <>
-        <header className="k-bar"><button type="button" className="k-back" onClick={toList}><Icon name="back" />All changes</button><p className="k-2">{p.text}</p></header>
+        <Header inspection={inspection} current="review" bar={<><button type="button" className="k-back" onClick={toList}><Icon name="back" />All changes</button><p className="k-2">{p.text}</p></>} />
         <main id="main" className="k-board rv-mi" tabIndex={-1} onPointerDown={touched}>{old}{view}</main>
         {viewer}<Messages />
       </>

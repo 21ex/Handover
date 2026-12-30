@@ -1,8 +1,9 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 
-/** Keeps "move-in", "move-out" and "10 cm" on one line. */
-export function Plain({ children }: { children: string }) {
-  return <>{children.split(/(move-(?:in|out)|\d+(?:[.,]\d+)? ?(?:cm|mm|m|in|ft|%)(?![\p{L}\d]))/giu).map((part, n) => (n % 2 ? <span className="k-keep" key={n}>{part}</span> : <Fragment key={n}>{part}</Fragment>))}</>;
+/** Keeps "move-in", "move-out" and "10 cm" on one line. AI's own sentences also get the apostrophes the rest of the page has. */
+export function Plain({ ai, children }: { ai?: boolean; children: string }) {
+  const text = ai ? children.replace(/(\p{L})'(\p{L})/gu, "$1’$2") : children;
+  return <>{text.split(/(move-(?:in|out)|\d+(?:[.,]\d+)? ?(?:cm|mm|m|in|ft|%)(?![\p{L}\d]))/giu).map((part, n) => (n % 2 ? <span className="k-keep" key={n}>{part}</span> : <Fragment key={n}>{part}</Fragment>))}</>;
 }
 
 /** Facts in one line, separated by a middot. A line only breaks between two facts, unless one is long. */
