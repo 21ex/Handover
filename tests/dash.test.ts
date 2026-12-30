@@ -69,6 +69,7 @@ describe("the items table", () => {
     const one = thing(9, 5, 5, { moveIn: { rating: 5, note: "", photos: [pic] } });
     expect(numbers(photoItems([...items, one], "missing"))).toEqual([9]);
     expect(photoItems([...items, one], "both")).toEqual([]);
+    expect(numbers(photoItems([...items, one], "none"))).toEqual(numbers(items));
   });
 });
 
@@ -79,8 +80,11 @@ describe("sorting photos by their names", () => {
   it("reads the item and the side", () => {
     expect(sort("item-16-move-in.jpg", "item-02-move-out.jpg", "ITEM-16-Move-Out.PNG").placed.map((p) => [p.itemId, p.when])).toEqual([["i16", "moveIn"], ["i2", "moveOut"], ["i16", "moveOut"]]);
   });
+  it("takes more than one photo of the same side, by the number after it", () => {
+    expect(sort("item-16-move-out.jpg", "item-16-move-out-2.jpg", "item-02-move-in-10.jpg").placed.map((p) => [p.itemId, p.when])).toEqual([["i16", "moveOut"], ["i16", "moveOut"], ["i2", "moveIn"]]);
+  });
   it("never guesses: anything else waits for a person", () => {
-    const names = ["IMG_0016.jpg", "item-16.jpg", "item-16-move-in (1).jpg", "item-16-move-in-2.jpg", "my-item-16-move-in.jpg", "item-16-move-in.jpg.jpg", "item-16-movein.jpg", "item--move-in.jpg"];
+    const names = ["IMG_0016.jpg", "item-16.jpg", "item-16-move-in (1).jpg", "item-16-move-in-2-3.jpg", "item-16-move-in-copy.jpg", "my-item-16-move-in.jpg", "item-16-move-in.jpg.jpg", "item-16-movein.jpg", "item--move-in.jpg"];
     expect(sort(...names)).toMatchObject({ placed: [], other: [] });
     expect(sort(...names).loose.map((f) => f.name)).toEqual(names);
   });

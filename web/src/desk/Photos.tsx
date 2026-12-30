@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { originWords } from "../../../shared/origin.ts";
 import type { Item, Photo, When } from "../../../shared/types.ts";
 import { Glyph, GoButton, UnsafeTag, useBackCloses, useModal } from "../kit/index.tsx";
-import { actions, photoUrl as src, shrinkPhoto } from "../store.ts";
+import { addPhotos, photoUrl as src } from "../store.ts";
 import { day, ratingText } from "./format.ts";
 import { Problem, useAct } from "./Page.tsx";
 
@@ -34,11 +34,7 @@ export function Thumb({ photo, label, onOpen }: { photo: Photo; label: string; o
 export function AddPhoto({ inspectionId, item, when, children, className = "btn quiet" }: { inspectionId: string; item: Item; when: When; children: ReactNode; className?: string }) {
   const { act, busy, problem, pending } = useAct();
   const input = useRef<HTMLInputElement>(null);
-  const add = (files: FileList | null) => act(async () => {
-    for (const file of Array.from(files ?? [])) {
-      await actions.addPhoto(inspectionId, item.id, when, await shrinkPhoto(file));
-    }
-  });
+  const add = (files: FileList | null) => act(() => addPhotos(inspectionId, item.id, when, files ?? []));
   return (
     <>
       <button type="button" className={className} {...pending} onClick={() => { if (!busy) input.current?.click(); }} aria-label={`Add a ${WHEN[when].toLowerCase()} photo of ${item.name}`}>

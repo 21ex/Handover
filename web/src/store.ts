@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Box, Health, Inspection, Item, Label, PhotoOrigin, RoomDraft, Trade, When } from "../../shared/types.ts";
 import * as local from "./walk/local.ts";
+import { shrinkPhoto } from "./walk/shrink.ts";
 import { hasSignal, NoSignal, onSignal, request as call } from "./walk/request.ts";
 
 /**
@@ -14,6 +15,14 @@ export type MoveOutEdit = Partial<Pick<Item["moveOut"], "rating" | "note" | "sta
 export type NewItem = { room: string; name: string; ageAtMoveIn: string; rating: number | null; note: string };
 
 export { shrinkPhoto } from "./walk/shrink.ts";
+/** Several photos for one place. One that fails never stops the rest, and the error names each one and why. */
+export async function addPhotos(id: string, itemId: string, when: When, files: Iterable<File>) {
+  const all = [...files], failed: string[] = [];
+  for (const file of all) {
+    try { await actions.addPhoto(id, itemId, when, await shrinkPhoto(file)); } catch (e) { failed.push(`${file.name}: ${(e as Error).message}`); }
+  }
+  if (failed.length) throw new Error(all.length > 1 ? `${all.length - failed.length} of ${all.length} saved. Not saved: ${failed.join(" ")}` : failed[0]);
+}
 /** Where to load a photo from. Also works for one that is still waiting to be sent. */
 export const photoUrl = local.photoUrl;
 

@@ -6,7 +6,31 @@ const subscribe = (fn: () => void) => {
   return () => removeEventListener("popstate", fn);
 };
 
+/** What would be lost by leaving this page, as a question. Empty when nothing would. */
+let losing = "";
+let here = typeof location === "undefined" ? "" : location.pathname;
+const mayLeave = () => !losing || confirm(losing);
+if (typeof window !== "undefined") {
+  // The browser's own Back button. Heard before any screen changes, so staying leaves everything as it was.
+  addEventListener("popstate", (e) => {
+    if (!e.isTrusted || location.pathname === here) return;
+    if (mayLeave()) { losing = ""; here = location.pathname; return; }
+    e.stopImmediatePropagation();
+    history.pushState(null, "", here);
+  }, { capture: true });
+  addEventListener("beforeunload", (e) => { if (losing) e.preventDefault(); });
+}
+/** Asks before this page is left or closed, for as long as something on it isn't saved. */
+export function askBeforeLeaving(question: string) {
+  losing = question;
+  here = location.pathname;
+  return () => { losing = ""; };
+}
+
 export function go(path: string, opts: { replace?: boolean; keepScroll?: boolean } = {}) {
+  const to = new URL(path, location.href).pathname;
+  if (to !== location.pathname && !mayLeave()) return;
+  here = to;
   if (opts.replace) history.replaceState(null, "", path);
   else history.pushState(null, "", path);
   dispatchEvent(new PopStateEvent("popstate"));

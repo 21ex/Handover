@@ -14,10 +14,10 @@ export function Shell({ id, view, children }: { id: string; view: string; childr
   const health = useHealth();
   const inspection = useLoaded(id);
   const [phone, setPhone] = useState(false);
-  if (!desk) return children;
+  // The page keeps its place in the tree either way, so turning a tablet never throws away what is on it.
   return (
-    <div className="d-app" data-view={view}>
-      <nav className="d-nav" aria-label="Handover">
+    <div className={desk ? "d-app" : "d-none"} data-view={view}>
+      {desk && <nav className="d-nav" aria-label="Handover">
         <Link to="/" className="d-brand" aria-label="Handover, all apartments"><Mark /><b>Handover</b></Link>
         <Row to="/" icon="home" on={view === "home"}>Apartments</Row>
         <Row to="/insights" icon="score" on={view === "insights"}>Insights</Row>
@@ -26,9 +26,9 @@ export function Shell({ id, view, children }: { id: string; view: string; childr
           <button type="button" className="d-row" title="Open on a phone" aria-haspopup="dialog" onClick={() => setPhone(true)}><Glyph name="phone" /><span>Open on a phone</span></button>
           <AiRow health={health} on={view === "accuracy"} />
         </div>
-      </nav>
+      </nav>}
       <div className="d-page">{children}</div>
-      {phone && (
+      {desk && phone && (
         <Sheet title="Open on a phone" onClose={() => setPhone(false)}>
           <PhoneAddress address={phoneAddress(health) && `${phoneAddress(health)}${inspection ? `/i/${inspection.id}/walk` : ""}`} />
         </Sheet>

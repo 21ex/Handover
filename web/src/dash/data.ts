@@ -140,18 +140,18 @@ export function sortItems(items: Item[], rooms: string[], { by, down }: Sort): I
 
 /* ---- photos ---- */
 
-export type PhotoFilter = "all" | "both" | "missing" | "changed";
+export type PhotoFilter = "all" | "both" | "missing" | "none" | "changed";
 export const PHOTO_FILTERS: { value: PhotoFilter; name: string }[] = [
-  { value: "all", name: "All" }, { value: "both", name: "Both photos" }, { value: "missing", name: "One missing" }, { value: "changed", name: "Got worse" },
+  { value: "all", name: "All" }, { value: "both", name: "Both photos" }, { value: "missing", name: "One missing" }, { value: "none", name: "No photos" }, { value: "changed", name: "Got worse" },
 ];
 export function photoItems(items: Item[], f: PhotoFilter): Item[] {
   return items.filter((i) => {
     const a = i.moveIn.photos.length > 0, b = i.moveOut.photos.length > 0;
-    return f === "all" ? true : f === "both" ? a && b : f === "missing" ? a !== b : changeOf(i) === "worse";
+    return f === "all" ? true : f === "both" ? a && b : f === "missing" ? a !== b : f === "none" ? !a && !b : changeOf(i) === "worse";
   });
 }
-/** Only names like "item-16-move-in.jpg". Anything else around it, such as "copy" or a second number, could mean something, so it doesn't count. */
-const PHOTO_NAME = /^item-(\d{1,6})-move-(in|out)\.[a-z0-9]+$/i;
+/** Only names like "item-16-move-in.jpg", or "item-16-move-in-2.jpg" for the next photo of the same side. Anything else around it, such as "copy", could mean something, so it doesn't count. */
+const PHOTO_NAME = /^item-(\d{1,6})-move-(in|out)(?:-\d{1,3})?\.[a-z0-9]+$/i;
 /** Some computers don't say what kind of file a photo from an iPhone is. */
 const isPicture = (f: File) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name);
 

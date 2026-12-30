@@ -1,14 +1,14 @@
 import { useMemo, useState, type DragEvent } from "react";
-import { changeOf } from "../../../shared/compare.ts";
+import { changeOf, plural } from "../../../shared/compare.ts";
 import { markOf } from "../../../shared/map.ts";
 import type { Inspection, Item, When } from "../../../shared/types.ts";
 import { fromTo } from "../desk/format.ts";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
 import { AddPhoto, PhotoViewer } from "../desk/Photos.tsx";
 import { Dot } from "../floor/FloorMap.tsx";
-import { Glyph, useDesk, WaitScreen } from "../kit/index.tsx";
+import { Glyph, WaitScreen } from "../kit/index.tsx";
 import { roomsOf } from "../pages/Home.tsx";
-import { actions, photoUrl, shrinkPhoto, useInspection } from "../store.ts";
+import { actions, addPhotos, photoUrl, useInspection } from "../store.ts";
 import { AddPhotos } from "./AddPhotos.tsx";
 import { countPhotos, filterItems, NO_FILTER, PHOTO_FILTERS, photoItems, type PhotoFilter } from "./data.ts";
 import { DashPage } from "./Shell.tsx";
@@ -27,10 +27,10 @@ function Gallery({ inspection }: { inspection: Inspection }) {
   const [only, setOnly] = useState<PhotoFilter>(() => (inspection.items.some((i) => i.moveIn.photos.length + i.moveOut.photos.length) ? "both" : "all"));
   const [open, setOpen] = useState<{ id: string; when: When } | null>(null);
   const done = Boolean(inspection.finishedAt);
-  const desk = useDesk();
   const rooms = roomsOf(inspection).map((r) => r.name);
   const found = useMemo(() => filterItems(inspection.items, { ...NO_FILTER, text, room }), [inspection, text, room]);
   const shown = photoItems(found, only).sort((a, b) => rooms.indexOf(a.room) - rooms.indexOf(b.room) || a.number - b.number);
+  const bare = photoItems(found, "none").length;
   const looked = shown.filter((i) => i.moveIn.photos.length + i.moveOut.photos.length > 0);
   const item = open && inspection.items.find((i) => i.id === open.id);
   const at = looked.findIndex((i) => i.id === open?.id);
@@ -38,7 +38,7 @@ function Gallery({ inspection }: { inspection: Inspection }) {
 
   return (
     <DashPage title="Photos" name={`Photos · ${inspection.unit}`} inspection={inspection} line={`${countPhotos(inspection.items)} photos of ${inspection.items.length} items`}>
-      {desk && !done && <AddPhotos inspection={inspection} />}
+      {!done && <AddPhotos inspection={inspection} />}
       <div className="d-tools">
         <SearchBox value={text} onChange={setText} name="Search photos" />
         <Pick name="Room" value={room} onChange={setRoom} all="All rooms" options={rooms.map((r) => ({ value: r, name: r }))} />
@@ -46,6 +46,13 @@ function Gallery({ inspection }: { inspection: Inspection }) {
           {PHOTO_FILTERS.map((f) => <button key={f.value} type="button" aria-pressed={only === f.value} onClick={() => setOnly(f.value)}>{f.name}<small>{photoItems(found, f.value).length}</small></button>)}
         </div>
       </div>
+      {only !== "all" && shown.length < found.length && (
+        <div className="d-hidden" role="note">
+          <p>{shown.length} of {found.length} {plural(found.length, "item")} shown.{bare > 0 && only !== "none" && ` ${bare} ${bare === 1 ? "has" : "have"} no photos and ${bare === 1 ? "is" : "are"} hidden.`}</p>
+          {bare > 0 && only !== "none" && <button type="button" className="d-btn" onClick={() => setOnly("none")}>Show items with no photos</button>}
+          <button type="button" className="d-btn" onClick={() => setOnly("all")}>Show all items</button>
+        </div>
+      )}
       {shown.length === 0 && <p className="d-empty big">No items like that.</p>}
       {rooms.map((r) => {
         const items = shown.filter((i) => i.room === r);
@@ -80,8 +87,8 @@ function Pair({ inspectionId, item, done, onOpen }: { inspectionId: string; item
       setOver(null);
       const files = [...e.dataTransfer.files].filter((f) => f.type.startsWith("image/"));
       void act(async () => {
-        if (!files.length) throw new Error("That isn’t a picture.");
-        for (const f of files) await actions.addPhoto(inspectionId, item.id, when, await shrinkPhoto(f));
+        if (!files.length) throw new Error("That isn’t a picture. Choose a photo, such as a JPG or PNG.");
+        await addPhotos(inspectionId, item.id, when, files);
       });
     },
   };
@@ -93,7 +100,7 @@ function Pair({ inspectionId, item, done, onOpen }: { inspectionId: string; item
           return (
             <div key={when} className="d-shot" data-over={over === when || undefined} aria-busy={busy || undefined} {...drop(when)}>
               {first ? <button type="button" aria-label={`Open the ${name.toLowerCase()} photo of ${item.name}`} onClick={() => onOpen(when)}><img src={photoUrl(first)} alt="" loading="lazy" width={first.width} height={first.height} /></button>
-                : done ? null : <AddPhoto inspectionId={inspectionId} item={item} when={when} className="d-add"><Glyph name="camera" /></AddPhoto>}
+                : done ? null : <AddPhoto inspectionId={inspectionId} item={item} when={when} className="d-add"><Glyph name="camera" /><span>Add photo</span></AddPhoto>}
               <span className="g-tag">{name}{photos.length > 1 && ` · ${photos.length}`}</span>
             </div>
           );
