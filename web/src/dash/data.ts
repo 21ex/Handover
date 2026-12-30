@@ -1,6 +1,6 @@
 import { changeOf, fixList, isUnsafe, needsDecision, summarize, type Change } from "../../../shared/compare.ts";
 import { markOf, TONES, type Tone } from "../../../shared/map.ts";
-import { LABELS, RATINGS, TRADES, type Inspection, type Item } from "../../../shared/types.ts";
+import { LABELS, RATINGS, TRADES, type Inspection, type Item, type When } from "../../../shared/types.ts";
 
 /* The sums behind the dashboard. Plain code, no screen: every number a person sees here can be checked in the items table. */
 
@@ -149,5 +149,23 @@ export function photoItems(items: Item[], f: PhotoFilter): Item[] {
     const a = i.moveIn.photos.length > 0, b = i.moveOut.photos.length > 0;
     return f === "all" ? true : f === "both" ? a && b : f === "missing" ? a !== b : changeOf(i) === "worse";
   });
+}
+/** Only names like "item-16-move-in.jpg". Anything else around it, such as "copy" or a second number, could mean something, so it doesn't count. */
+const PHOTO_NAME = /^item-(\d{1,6})-move-(in|out)\.[a-z0-9]+$/i;
+/** Some computers don't say what kind of file a photo from an iPhone is. */
+const isPicture = (f: File) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name);
+
+export interface Placed { file: File; itemId: string; when: When }
+/** Which item and side each file is for, by its name alone. When the name doesn't say, or no single item has that number, a person has to. */
+export function sortPhotos(files: File[], items: Item[]): { placed: Placed[]; loose: File[]; other: File[] } {
+  const placed: Placed[] = [], loose: File[] = [], other: File[] = [];
+  for (const file of files) {
+    if (!isPicture(file)) { other.push(file); continue; }
+    const [, number, side] = PHOTO_NAME.exec(file.name) ?? [];
+    const found = number ? items.filter((i) => i.number === Number(number)) : [];
+    if (found.length === 1) placed.push({ file, itemId: found[0]!.id, when: side!.toLowerCase() === "in" ? "moveIn" : "moveOut" });
+    else loose.push(file);
+  }
+  return { placed, loose, other };
 }
 export const countPhotos = (items: Item[]) => items.reduce((n, i) => n + i.moveIn.photos.length + i.moveOut.photos.length, 0);

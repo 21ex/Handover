@@ -17,7 +17,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
-    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/newsreader": "^6.0.2",
     "@hono/node-server": "^2.2.0",
     "@vitejs/plugin-react": "^6.4.0",
     "exceljs": "^4.4.0",

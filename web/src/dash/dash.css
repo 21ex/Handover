@@ -88,7 +88,7 @@
   .d-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
   .d-tile { position: relative; display: block; height: 100%; padding: 16px 20px; color: var(--ink); text-decoration: none; }
   .d-tile > span { color: var(--ink-2); font: var(--t-small); }
-  .d-tile > b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin-top: 2px; font: 700 1.875rem/2.25rem var(--font); letter-spacing: -.03em; }
+  .d-tile > b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin-top: 2px; font: 600 1.875rem/2.25rem var(--font-big); letter-spacing: -.02em; }
   .d-tile > b .g-i { align-self: center; color: var(--unsafe-solid); }
   .d-tile small { color: var(--ink-2); font: var(--t-small); letter-spacing: 0; }
   .d-tile .d-unsafe { color: var(--unsafe); }
@@ -221,6 +221,15 @@
   @media screen and (min-width: 1600px) { .d-split-view[data-open] [data-col="change"] { display: table-cell; } }
 
   /* ---------------------------------------------------------------- photos */
+  .d-drop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; padding: 16px 20px; border: 2px dashed var(--line-control); border-radius: 22px; }
+  .d-drop[data-over] { border-color: var(--pick); border-style: solid; background: var(--glass-press); }
+  .d-drop > p { flex: 1; min-width: 240px; color: var(--ink-2); font: var(--t-small); overflow-wrap: anywhere; } .d-drop > p b { color: var(--ink); }
+  .d-drop > .d-drop-said { flex-basis: 100%; color: var(--ink); } .d-drop-said:empty { display: none; }
+  .d-tray { margin-bottom: 16px; } .d-tray > header p { margin-top: 2px; color: var(--ink-2); font: var(--t-small); }
+  .d-tray li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 0; border-top: 1px solid var(--glass-line); }
+  .d-tray li > img { flex: none; width: 72px; height: 56px; border-radius: 10px; object-fit: cover; background: var(--well); }
+  .d-tray-name { flex: 1 1 160px; min-width: 0; font: var(--t-small-name); overflow-wrap: anywhere; } .d-tray .k-problem { flex-basis: 100%; }
+  .d-tray .d-icon { margin: 0; }
   .d-room { margin-top: 24px; } .d-room h2 { margin-bottom: 10px; } .d-room h2 small { margin-left: 8px; color: var(--ink-2); font: var(--t-small); }
   .d-room > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
   .d-pair { padding: 8px 8px 12px; }

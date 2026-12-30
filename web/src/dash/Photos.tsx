@@ -6,9 +6,10 @@ import { fromTo } from "../desk/format.ts";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
 import { AddPhoto, PhotoViewer } from "../desk/Photos.tsx";
 import { Dot } from "../floor/FloorMap.tsx";
-import { Glyph, WaitScreen } from "../kit/index.tsx";
+import { Glyph, useDesk, WaitScreen } from "../kit/index.tsx";
 import { roomsOf } from "../pages/Home.tsx";
 import { actions, photoUrl, shrinkPhoto, useInspection } from "../store.ts";
+import { AddPhotos } from "./AddPhotos.tsx";
 import { countPhotos, filterItems, NO_FILTER, PHOTO_FILTERS, photoItems, type PhotoFilter } from "./data.ts";
 import { DashPage } from "./Shell.tsx";
 import { Pick, SearchBox } from "./tools.tsx";
@@ -26,6 +27,7 @@ function Gallery({ inspection }: { inspection: Inspection }) {
   const [only, setOnly] = useState<PhotoFilter>(() => (inspection.items.some((i) => i.moveIn.photos.length + i.moveOut.photos.length) ? "both" : "all"));
   const [open, setOpen] = useState<{ id: string; when: When } | null>(null);
   const done = Boolean(inspection.finishedAt);
+  const desk = useDesk();
   const rooms = roomsOf(inspection).map((r) => r.name);
   const found = useMemo(() => filterItems(inspection.items, { ...NO_FILTER, text, room }), [inspection, text, room]);
   const shown = photoItems(found, only).sort((a, b) => rooms.indexOf(a.room) - rooms.indexOf(b.room) || a.number - b.number);
@@ -36,6 +38,7 @@ function Gallery({ inspection }: { inspection: Inspection }) {
 
   return (
     <DashPage title="Photos" name={`Photos · ${inspection.unit}`} inspection={inspection} line={`${countPhotos(inspection.items)} photos of ${inspection.items.length} items`}>
+      {desk && !done && <AddPhotos inspection={inspection} />}
       <div className="d-tools">
         <SearchBox value={text} onChange={setText} name="Search photos" />
         <Pick name="Room" value={room} onChange={setRoom} all="All rooms" options={rooms.map((r) => ({ value: r, name: r }))} />

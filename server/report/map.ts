@@ -5,7 +5,8 @@ import { html, toText, trusted, type Markup } from "./markup.ts";
 
 /* The room map on paper: the floor from above, and on it the number of each item that needs attention. The same places as on the screen. */
 
-const FILL: Record<Tone, string> = { damage: "#ee3f46", maintenance: "#f98a1c", wear: "#ffd83d", gap: "#c3ccd4", open: "#ffffff", fix: "#bfe3ff" };
+/** The labels in the report use these too, so a colour means the same thing on every page. */
+export const FILL: Record<Tone, string> = { damage: "#ee3f46", maintenance: "#f98a1c", wear: "#ffd83d", gap: "#c3ccd4", open: "#ffffff", fix: "#bfe3ff" };
 const R = 0.27;
 const n = (x: number) => x.toFixed(2);
 const safe = (text: string) => toText(html`${text}`);

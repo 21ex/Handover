@@ -9,7 +9,7 @@ Apartments are checked at move-in and again at move-out. Comparing the two by ha
 ## What it does
 
 1. **Load the move-in record.** Drop in the Excel file. Items appear by room, and anything with no move-in rating is pointed out. The move-out sheet in the file is never loaded: the move-out is entered on the phone. (`server/import.ts`)
-2. **Walk the apartment on a phone.** One tap when an item is the same, a rating and a note when it isn't, and a photo, with the move-in photo shown first to match the view. Changes are kept on the phone until they are sent. Before you leave, it lists what is missing and what deserves a closer look. (`web/src/walk/`)
+2. **Walk the apartment on a phone.** One tap when an item is the same, a rating and a note when it isn't, and a photo, with the move-in photo shown first to match the view. When an item got worse and has no move-out photo yet, taking one is the main button, and it can be skipped. Changes are kept on the phone until they are sent. Before you leave, it lists what is missing and what deserves a closer look. (`web/src/walk/`)
 3. **See what changed.** Plain code compares the ratings. AI reads the notes and suggests normal wear, damage or maintenance, with the words it used. The person agrees, changes it, or adds a note. (`web/src/pages/Review.tsx`)
 4. **Finish the report.** A PDF and a web page with both dates, both ratings, both notes, the photos and a room map with the number of every marked item. It shows the labels the person chose. If they changed a suggestion, the report says so. The last page is a list of what to fix before the next tenant, unsafe items first. (`server/report/`)
 
@@ -92,7 +92,7 @@ npm start
 
 Open http://localhost:4310 and load `sample/maple-court-210.xlsx`. To use a phone, join the same Wi-Fi and scan the code behind Open on a phone. A narrow browser window works too.
 
-The pictures are added by hand: move-in ones on the move-in page, move-out ones during the walk, or both by dropping them on the photos page of the dashboard. The number in each file name in `sample/photos/` is the item number.
+The pictures are added by hand: move-in ones on the move-in page, move-out ones during the walk, or both on the photos page of the dashboard. Add or drop many files there at once: a name like `item-16-move-in.jpg` says the item number and the side, as the names in `sample/photos/` do. Any other name waits in a tray until you pick the item and the side.
 
 For AI suggestions, put an Anthropic API key in `.env`, or set `AI_PROVIDER=claude-code` if Claude Code is installed and signed in on the computer. Without either, everything else still works. With AI on, item details, notes, spoken text and photos are sent to Anthropic.
 
@@ -103,5 +103,5 @@ For AI suggestions, put an Anthropic API key in `.env`, or set `AI_PROVIDER=clau
 - **AI coding tools:** Claude Code with Claude Opus 5.6 wrote the code, the prompts, the tests and the test notes.
 - **AI in the tool:** Claude Opus 5.6, through the Anthropic SDK or Claude Code. The microphone button uses the browser's own speech service.
 - **Packages:** React, Vite, Hono, Zod, ExcelJS, three.js, qrcode-generator and tsx (MIT); idb (ISC); Anthropic SDK and Puppeteer (Apache-2.0). For testing: Vitest (MIT), TypeScript and fake-indexeddb (Apache-2.0).
-- **Font:** Inter (OFL-1.1). Its licence is in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
+- **Fonts:** Newsreader for screen titles, big numbers and report headings, and Figtree for everything else (both OFL-1.1). Their licence is in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
 - **Pictures:** the rooms on screen, in 2D and 3D, were made with Blender by the scripts in `web/src/art/source/` and `web/src/floor/source/` (GPL, which covers the program and not the pictures it makes).

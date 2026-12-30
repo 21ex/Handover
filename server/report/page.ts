@@ -380,7 +380,7 @@ function changes(c: Ctx): Part {
   ];
   return html`<section class="${!c.short && !c.items.some(isUnsafe) && "new-page"}">
 ${plate("changed", "What changed", changed.length + better, html`<p class="lead">${lead.filter(Boolean).join(" ")}</p>
-<dl class="meanings">${LABELS.map((l) => html`<div><dt><span class="n">${changed.filter((x) => x.decision?.label === l.value).length}</span>${icon(l.value)}${labelName(l.value)}</dt><dd>${l.meaning}</dd></div>`)}</dl>`)}
+<dl class="meanings">${LABELS.map((l) => html`<div><dt class="${l.value}"><span class="n">${changed.filter((x) => x.decision?.label === l.value).length}</span>${icon(l.value)}${labelName(l.value)}</dt><dd>${l.meaning}</dd></div>`)}</dl>`)}
 ${here.map((x) => itemBlock(c, x))}
 </section>`;
 }

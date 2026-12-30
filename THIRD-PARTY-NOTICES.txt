@@ -1,8 +1,12 @@
-Handover uses the Inter typeface, on screen and inside the reports it makes. It comes from the npm package @fontsource-variable/inter.
+Handover uses two typefaces, on screen and inside the reports it makes.
 
-Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+Newsreader, for screen titles, big numbers and report headings. It comes from the npm package @fontsource-variable/newsreader.
+Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
 
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
+Figtree, for everything else. It comes from the npm package @fontsource-variable/figtree.
+Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+
+Both are under the same license. This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 https://scripts.sil.org/OFL
 

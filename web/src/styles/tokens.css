@@ -3,13 +3,13 @@
 
 /* ------------------------------------------------------------------ everything that is not a colour */
 :root {
-  /* Inter everywhere, so every phone and the report look the same. */
-  --font: "Inter Variable", -apple-system, system-ui, "Segoe UI", sans-serif;
-  --font-big: var(--font);
+  /* Newsreader for the title of a screen and big numbers, Figtree for everything else. The report uses the same two. */
+  --font: "Figtree Variable", -apple-system, system-ui, "Segoe UI", sans-serif;
+  --font-big: "Newsreader Variable", Georgia, "Times New Roman", serif;
 
   /* Type. Nothing under 14 but the word under a rating. */
-  --t-title: 700 1.75rem/2.125rem var(--font);      /* 28/34 the one title of a screen */
-  --t-hero: 700 clamp(2.25rem, 10vw, 2.75rem)/1.08 var(--font);   /* only before the first file */
+  --t-title: 600 1.75rem/2.125rem var(--font-big);      /* 28/34 the one title of a screen */
+  --t-hero: 600 clamp(2.25rem, 10vw, 2.75rem)/1.08 var(--font-big);   /* only before the first file */
   --t-item: var(--t-title);
   --t-body: 400 1rem/1.4375rem var(--font);         /* 16/23 the line under it, rows */
   --t-body-name: 600 1rem/1.4375rem var(--font);
@@ -29,7 +29,7 @@
   --t-name: 600 1.125rem/1.5rem var(--font);        /* 18/24 section heads */
   --t-label: 400 1.75rem/2.25rem var(--font-big);
   --t-words: 400 3rem/3.5rem var(--font-big);
-  --t-figure: 700 3rem/3.25rem var(--font-big);     /* one group of figures per screen */
+  --t-figure: 600 3rem/3.25rem var(--font-big);     /* one group of figures per screen */
 
   /* Space */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;

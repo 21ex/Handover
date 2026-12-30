@@ -8,6 +8,7 @@ import { readInspectionFile } from "../server/import.ts";
 import { marksOf } from "../shared/map.ts";
 import { contentDisposition, fixListCsv, NoBrowserError, renderPdf, renderReport, reportFileName } from "../server/report.ts";
 import { browserPlaces } from "../server/report/pdf.ts";
+import { FILL } from "../server/report/map.ts";
 import { dateText } from "../server/report/words.ts";
 
 /** Lets one test pretend this computer has no browser. */
@@ -391,6 +392,20 @@ describe("the room map", () => {
     expect(numbers).toEqual(marksOf(i.items).map((m) => m.item.number));
     for (const n of numbers) expect(page).toContain(`id="item-${n}"`);
     expect(words(page)).toContain("The layout is an example, not the real one.");
+  });
+  it("shares its colours with the labels, and the words on them can be read", async () => {
+    const light = (hex: string) => [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, n) => sum + c * [0.2126, 0.7152, 0.0722][n]!, 0);
+    const page = await renderReport(i, readPhoto);
+    const ink = /--ink: (#[0-9a-f]{6})/.exec(page)![1]!;
+    for (const label of ["damage", "maintenance", "wear"] as const) {
+      expect(page).toContain(`--${label}: ${FILL[label]};`);
+      expect((light(FILL[label]) + 0.05) / (light(ink) + 0.05)).toBeGreaterThan(4.5);
+    }
+    expect(page).toContain(".tag:is(.wear, .damage, .maintenance) { color: var(--ink); background: var(--label); }");
+  });
+  it("brings both of its fonts along", async () => {
+    const page = await renderReport(i, readPhoto);
+    for (const family of ["Figtree Report", "Newsreader Report"]) expect(page).toContain(`@font-face { font-family: "${family}"`);
   });
   it("is left out when nothing is marked", async () => {
     i.items = [get(i, 1)];

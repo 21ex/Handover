@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agreement, attention, byRating, byRoom, byTrade, filterItems, mostOften, NO_FILTER, photoItems, sortItems, stageOf, totals } from "../web/src/dash/data.ts";
+import { agreement, attention, byRating, byRoom, byTrade, filterItems, mostOften, NO_FILTER, photoItems, sortItems, sortPhotos, stageOf, totals } from "../web/src/dash/data.ts";
 import type { Inspection, Item, Label, Rating } from "../shared/types.ts";
 
 const thing = (number: number, was: Rating | null, now: Rating | null, more: Partial<Item> = {}): Item => ({
@@ -69,5 +69,39 @@ describe("the items table", () => {
     const one = thing(9, 5, 5, { moveIn: { rating: 5, note: "", photos: [pic] } });
     expect(numbers(photoItems([...items, one], "missing"))).toEqual([9]);
     expect(photoItems([...items, one], "both")).toEqual([]);
+  });
+});
+
+describe("sorting photos by their names", () => {
+  const items = [thing(2, 5, 3), thing(16, 4, 4), thing(7, 4, 4), thing(7, 4, 4, { id: "twin" })];
+  const file = (name: string, type = "image/jpeg") => new File(["x"], name, { type });
+  const sort = (...names: string[]) => sortPhotos(names.map((n) => file(n)), items);
+  it("reads the item and the side", () => {
+    expect(sort("item-16-move-in.jpg", "item-02-move-out.jpg", "ITEM-16-Move-Out.PNG").placed.map((p) => [p.itemId, p.when])).toEqual([["i16", "moveIn"], ["i2", "moveOut"], ["i16", "moveOut"]]);
+  });
+  it("never guesses: anything else waits for a person", () => {
+    const names = ["IMG_0016.jpg", "item-16.jpg", "item-16-move-in (1).jpg", "item-16-move-in-2.jpg", "my-item-16-move-in.jpg", "item-16-move-in.jpg.jpg", "item-16-movein.jpg", "item--move-in.jpg"];
+    expect(sort(...names)).toMatchObject({ placed: [], other: [] });
+    expect(sort(...names).loose.map((f) => f.name)).toEqual(names);
+  });
+  it("leaves a number no item has, or two items share, to a person", () => {
+    const { placed, loose } = sort("item-99-move-in.jpg", "item-07-move-in.jpg");
+    expect([placed.length, loose.length]).toEqual([0, 2]);
+  });
+  it("sets aside what isn’t a picture, and knows an iPhone photo with no type", () => {
+    const { placed, other } = sortPhotos([file("item-16-move-in.pdf", "application/pdf"), file("item-16-move-in.heic", "")], items);
+    expect(other.map((f) => f.name)).toEqual(["item-16-move-in.pdf"]);
+    expect(placed.map((p) => p.file.name)).toEqual(["item-16-move-in.heic"]);
+  });
+});
+
+describe("the walk asks for a photo", () => {
+  const out = (now: Rating | null) => thing(1, 4, now);
+  it("only when the rating fell and there is no move-out photo", async () => {
+    const { wantsPhoto } = await import("../web/src/walk/where.ts");
+    expect([2, 4, 5, null].map((r) => wantsPhoto(out(r as Rating | null)))).toEqual([true, false, false, false]);
+    expect(wantsPhoto(thing(1, null, 2))).toBe(false);
+    const taken = out(2);
+    expect(wantsPhoto({ ...taken, moveOut: { ...taken.moveOut, photos: [pic] } })).toBe(false);
   });
 });

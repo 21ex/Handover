@@ -1,6 +1,7 @@
 /* Every stylesheet, in the order they apply. Nothing else imports CSS. */
 @layer base, legacy, layout, parts, screens, print;
-@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/figtree/wght.css";
+@import "@fontsource-variable/newsreader/opsz.css";
 @import "./tokens.css";
 @import "./base.css";
 @import "./kit.css";

@@ -1,28 +1,37 @@
 import { readFileSync } from "node:fs";
+import { FILL } from "./map.ts";
 
 /** Letters and digits only pass through; everything else becomes a CSS code, so a unit name can't break out. */
 const cssText = (s: string) => `"${Array.from(s, (c) => (/[A-Za-z0-9 ]/.test(c) ? c : `\\${c.codePointAt(0)!.toString(16)} `)).join("")}"`;
 
-const FONT = '"Inter Report", "Inter Variable", Inter, "Helvetica Neue", Arial, "Liberation Sans", sans-serif';
+const FONT = '"Figtree Report", "Figtree Variable", Figtree, "Helvetica Neue", Arial, "Liberation Sans", sans-serif';
+/** Headings and big numbers. */
+const BIG = '"Newsreader Report", "Newsreader Variable", Newsreader, Georgia, "Times New Roman", "Liberation Serif", serif';
 
-/** Inter travels inside the report, so it breaks its lines in the same places on every computer. */
+/** Both fonts travel inside the report, so it breaks its lines in the same places on every computer. */
+const FONTS = {
+  figtree: { family: "Figtree Report", axis: "wght", weights: "300 900" },
+  newsreader: { family: "Newsreader Report", axis: "opsz", weights: "200 800" },
+};
 const kept = new Map<string, string>();
-function face(part: "latin" | "latin-ext", range: string): string {
-  if (!kept.has(part)) {
+function face(font: keyof typeof FONTS, part: "latin" | "latin-ext", range: string): string {
+  const { family, axis, weights } = FONTS[font];
+  const name = `${font}-${part}`;
+  if (!kept.has(name)) {
     try {
-      const file = new URL(`../../node_modules/@fontsource-variable/inter/files/inter-${part}-opsz-normal.woff2`, import.meta.url);
-      kept.set(part, readFileSync(file).toString("base64"));
+      const file = new URL(`../../node_modules/@fontsource-variable/${font}/files/${name}-${axis}-normal.woff2`, import.meta.url);
+      kept.set(name, readFileSync(file).toString("base64"));
     } catch {
-      kept.set(part, ""); // the next font in the list steps in
+      kept.set(name, ""); // the next font in the list steps in
     }
   }
-  const data = kept.get(part);
-  return data ? `@font-face { font-family: "Inter Report"; font-weight: 100 900; src: url(data:font/woff2;base64,${data}) format("woff2"); unicode-range: ${range}; }\n` : "";
+  const data = kept.get(name);
+  return data ? `@font-face { font-family: "${family}"; font-weight: ${weights}; src: url(data:font/woff2;base64,${data}) format("woff2"); unicode-range: ${range}; }\n` : "";
 }
-/** The second file only comes along when a name or a note needs it. */
-const faces = (text: string) =>
-  face("latin", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD") +
-  (/[\u0100-\u02ba\u1d00-\u1eff]/.test(text) ? face("latin-ext", "U+0100-02BA,U+1D00-1EFF") : "");
+/** The second file of each only comes along when a name or a note needs it. */
+const faces = (text: string) => (["figtree", "newsreader"] as const).map((font) =>
+  face(font, "latin", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD") +
+  (/[\u0100-\u02ba\u1d00-\u1eff]/.test(text) ? face(font, "latin-ext", "U+0100-02BA,U+1D00-1EFF") : "")).join("");
 
 /** The blue edge along the top of every page inside. Only a line of colour, so a page printed without it loses nothing. */
 const EDGE = "background: linear-gradient(#04427a, #04427a) top / 100% 0.11in no-repeat;";
@@ -41,7 +50,7 @@ ${faces(text)}
 :root {
   color-scheme: only light;
   --ink: #0b1825; --ink-2: #465a6c; --hair: #d5dde6; --rule: #8296a8; --ice: #bfe3ff;
-  --wear: #1f3f7a; --wear-in: #e8eefa; --damage: #7a3d00; --damage-in: #fdeed9; --maintenance: #0c5647; --maintenance-in: #e0f3ed;
+  --wear: ${FILL.wear}; --damage: ${FILL.damage}; --maintenance: ${FILL.maintenance}; /* the room map's */
   --unsafe: #b01e10; --unsafe-in: #fdeae7; --ground: #f3f4f6;
 }
 * { box-sizing: border-box; }
@@ -49,6 +58,7 @@ html { -webkit-text-size-adjust: 100%; background: #fff; }
 body { margin: 0; color: var(--ink); font: 10pt/14pt ${FONT}; font-optical-sizing: auto; overflow-wrap: anywhere; }
 h1, h2, h3, p, dl, dd, dt, ul, figure { margin: 0; padding: 0; font: inherit; }
 h1, h2, h3, h4 { break-after: avoid; }
+h1, h2, h3, .cover .big b, .cover .tiles dd, .meanings .n { font-family: ${BIG}; }
 a { color: inherit; text-decoration: none; }
 b { font-weight: 650; }
 .quiet { color: var(--ink-2); }
@@ -63,7 +73,7 @@ b { font-weight: 650; }
 .cover > :not(.night) { position: relative; }
 .cover .head { grid-column: 1 / -1; }
 .cover .kind-of { font-size: 12pt; line-height: 16pt; color: #b4cbdd; }
-.cover h1 { margin-top: 10pt; font-weight: 700; letter-spacing: -0.035em; line-height: 1; font-size: 66pt; }
+.cover h1 { margin-top: 10pt; font-weight: 600; letter-spacing: -0.025em; line-height: 1; font-size: 66pt; }
 .cover h1.long { font-size: 46pt; line-height: 1.04; }
 .cover h1.longer { font-size: 30pt; line-height: 1.1; letter-spacing: -0.025em; }
 .cover .building { margin-top: 8pt; font-size: 24pt; line-height: 29pt; color: #b4cbdd; letter-spacing: -0.015em; }
@@ -72,7 +82,7 @@ b { font-weight: 650; }
 .cover .panel { grid-column: 2; grid-row: 2; align-self: center; padding: 15pt 15pt 13pt; border: 0.75pt solid #24405c; border-radius: 14pt; background: #102233; }
 .cover .draft { width: fit-content; margin-top: 11pt; padding: 6pt 11pt; border: 1pt solid #7fb2dc; border-radius: 8pt; font-size: 9.5pt; line-height: 13pt; }
 .cover .big { font-size: 13pt; line-height: 36pt; color: #b4cbdd; white-space: nowrap; }
-.cover .big b { margin-right: 2pt; font-size: 42pt; font-weight: 700; letter-spacing: -0.035em; color: #fff; }
+.cover .big b { margin-right: 2pt; font-size: 42pt; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
 .cover .bar { display: block; width: 100%; height: 3pt; margin-top: 9pt; border-radius: 3pt; }
 .cover .say { font-size: 15pt; line-height: 20pt; font-weight: 600; }
 .cover .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 5pt; margin-top: 12pt; }
@@ -107,7 +117,7 @@ b { font-weight: 650; }
 /* ---- Inside */
 section { margin-top: 21pt; }
 .new-page { break-before: page; margin-top: 0; }
-h2 { font-size: 26pt; line-height: 30pt; font-weight: 680; letter-spacing: -0.028em; }
+h2 { font-size: 26pt; line-height: 30pt; font-weight: 600; letter-spacing: -0.015em; }
 h2 span { font-weight: 400; color: var(--ink-2); }
 .plate { position: relative; overflow: hidden; padding: 11pt 15pt 12pt; border-radius: 14pt; color: #fff; break-inside: avoid; break-after: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .plate > :not(.night) { position: relative; }
@@ -118,9 +128,11 @@ h2.small { font-size: 20pt; line-height: 24pt; letter-spacing: -0.02em; }
 .lead { margin-top: 5pt; font-size: 11.5pt; line-height: 16.5pt; color: var(--ink-2); text-wrap: pretty; break-after: avoid; }
 
 .tag { display: inline-flex; align-items: center; gap: 4pt; padding: 1.5pt 8pt 1.5pt 6pt; border: 0.75pt solid currentColor; border-radius: 20pt; font-size: 10pt; line-height: 13pt; font-weight: 650; white-space: nowrap; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-.tag.wear { color: var(--wear); background: var(--wear-in); }
-.tag.damage { color: var(--damage); background: var(--damage-in); }
-.tag.maintenance { color: var(--maintenance); background: var(--maintenance-in); }
+/* The fill says which label, as on the room map. The words on it stay dark, because yellow or orange words can't be read on white. */
+.wear { --label: var(--wear); } .damage { --label: var(--damage); } .maintenance { --label: var(--maintenance); }
+.tag:is(.wear, .damage, .maintenance) { color: var(--ink); background: var(--label); }
+:is(.all .is, .meanings) :is(.wear, .damage, .maintenance) .i { width: 1.5em; height: 1.5em; padding: 0.2em; border-radius: 50%; color: var(--ink); background: var(--label); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.all .is .in .i { border: 0.5pt solid var(--ink); }
 .tag.unsafe { color: var(--unsafe); background: var(--unsafe-in); border-width: 1.25pt; }
 .tag.none { color: var(--ink-2); border-color: var(--rule); font-weight: 500; padding-left: 8pt; }
 
@@ -143,7 +155,6 @@ h2.small { font-size: 20pt; line-height: 24pt; letter-spacing: -0.02em; }
 .all .was b { color: var(--ink); }
 .all .is { width: 1.42in; padding-right: 0; font-size: 9.5pt; }
 .all .is .in { display: flex; align-items: center; gap: 4.5pt; font-weight: 600; }
-.all .is .wear { color: var(--wear); } .all .is .damage { color: var(--damage); } .all .is .maintenance { color: var(--maintenance); }
 .all .red { color: var(--unsafe); font-weight: 650; }
 .all.dense { font-size: 9pt; line-height: 12pt; }
 .all.dense th, .all.dense td { padding-top: 1.8pt; padding-bottom: 1.8pt; }
@@ -181,7 +192,6 @@ h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
 .meanings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7pt; margin-top: 8pt; break-inside: avoid; }
 .meanings div { padding: 4pt 10pt 6pt; border-radius: 8pt; background: #13283c; }
 .meanings dt { display: flex; align-items: center; gap: 6pt; font-size: 10.5pt; line-height: 24pt; font-weight: 600; }
-.meanings .i { color: #bfe3ff; }
 .meanings .n { margin-right: 2pt; font-size: 20pt; line-height: 24pt; font-weight: 650; letter-spacing: -0.02em; }
 .meanings dd { margin-top: 1pt; font-size: 9pt; line-height: 12.5pt; color: #b4cbdd; }
 

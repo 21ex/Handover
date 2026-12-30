@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { beforeYouLeave } from "../../../shared/compare.ts";
+import { beforeYouLeave, changeOf } from "../../../shared/compare.ts";
 import type { Inspection, Item } from "../../../shared/types.ts";
 import type { BuildingRoom } from "../art/index.tsx";
 import { go } from "../router.ts";
@@ -34,6 +34,9 @@ export async function moveOn(path: string, opts: { replace?: boolean } = {}) {
 export const isDone = (item: Item) => item.moveOut.status !== "todo";
 /** A note or a photo, but no answer yet. */
 export const isStarted = (item: Item) => !isDone(item) && (item.moveOut.note.trim() !== "" || item.moveOut.photos.length > 0);
+
+/** It got worse and nothing shows how yet, so the photo is the next thing to do. A person can still skip it. */
+export const wantsPhoto = (item: Item) => changeOf(item) === "worse" && item.moveOut.photos.length === 0;
 
 export interface RoomInfo {
   name: string;

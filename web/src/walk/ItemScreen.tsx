@@ -9,7 +9,7 @@ import { ratingWord } from "../ui.tsx";
 import { Finished, RoomPicture, TextBox, useSettled, WalkScreen } from "./parts.tsx";
 import { CameraPlace, usePhotos } from "./Photos.tsx";
 import { ApartmentPanel } from "./Rooms.tsx";
-import { isDone, isLit, moveOn, paths, roomsOf, stepAfter } from "./where.ts";
+import { isDone, isLit, moveOn, paths, roomsOf, stepAfter, wantsPhoto } from "./where.ts";
 
 const QUICK_REASONS = ["Blocked or covered", "Locked", "Couldn’t reach it"];
 const TITLES = { why: "Couldn’t check", before: "At move-in", look: "Worth a closer look", note: "Add a note" };
@@ -62,7 +62,10 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
       light={shots[1] ? photoUrl(shots[1]) : lightOf(room.name, isLit(room))}
       dock={
         <Dock>
-          {locked ? <Finished inspection={inspection} /> : <>
+          {locked ? <Finished inspection={inspection} /> : wantsPhoto(item) ? <>
+            <GoButton quiet onPress={() => void next()}>Skip photo</GoButton>
+            <GoButton first="camera" icon={null} onPress={photos.shoot}>Take photo</GoButton>
+          </> : <>
             <RoundButton big name={photos.name} icon="camera" onPress={photos.shoot} />
             {offerSame
               ? <GoButton onPress={same} icon={was === 1 ? null : "forward"}>Same as move-in</GoButton>
