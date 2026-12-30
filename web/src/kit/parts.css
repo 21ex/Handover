@@ -243,7 +243,7 @@
   .k-dialog, .k-sheet { border: 0; padding: 0; background: var(--board); color: var(--ink); box-shadow: var(--lift); overscroll-behavior: contain; }
   .k-dialog { border-radius: var(--r-panel); width: min(480px, calc(100vw - 32px)); padding: var(--s-5); }
   .k-dialog h2, .k-sheet h2 { font: var(--t-name); }
-  .k-dialog p, .k-sheet > p { margin-top: var(--s-2); font: var(--t-read); }
+  :is(.k-dialog, .k-sheet) > p { margin-top: var(--s-2); font: var(--t-read); }
   .k-dialog-do { display: flex; gap: var(--s-3); margin-top: var(--s-5); }
   .k-dialog.big { display: flex; flex-direction: column; width: auto; margin: 0; padding: var(--s-4) var(--s-5) var(--s-5); }
   .k-dialog::backdrop, .k-sheet::backdrop, .k-scrim { background: var(--scrim); }

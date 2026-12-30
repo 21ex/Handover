@@ -4,7 +4,7 @@ import { Link, ratingWord } from "../ui.tsx";
 import { useModal } from "./focus.ts";
 import { Icon, type IconName } from "./icons.tsx";
 
-export { useMedia, useModal, usePhone } from "./focus.ts";
+export { useBackCloses, useMedia, useModal, usePhone } from "./focus.ts";
 export { Icon, Mark, type IconName } from "./icons.tsx";
 
 /* The parts every screen shares. They may gain optional props, but never lose or rename one. */
