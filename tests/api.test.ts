@@ -2,6 +2,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { gunzipSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PhotoFiles } from "../server/photos.ts";
 import { createApp, type Ai } from "../server/routes.ts";
@@ -617,6 +618,41 @@ describe("a finished report", () => {
 
     await finish(made, false);
     expect(numbered(await settled(made), 2)).toMatchObject({ trade: "plumber", photoCheck: { status: "ok" }, decision: { label: "damage" } });
+  });
+});
+
+describe("over slow Wi-Fi", () => {
+  const gzip = { "accept-encoding": "gzip, deflate, br" };
+  const get = (url: string, headers: Record<string, string> = {}) => running.app.request(url, { headers });
+
+  it("squeezes text, and gives the same words to a browser that can't unpack it", async () => {
+    const made = await importSample();
+    for (const url of [`/api/inspections/${made.id}`, `/api/inspections/${made.id}/fix-list.csv`]) {
+      const plain = await get(url);
+      const small = await get(url, gzip);
+      expect(plain.headers.get("content-encoding")).toBeNull();
+      expect(small.headers.get("content-encoding")).toBe("gzip");
+      expect(small.headers.get("content-type")).toBe(plain.headers.get("content-type"));
+      expect(small.headers.get("content-disposition")).toBe(plain.headers.get("content-disposition"));
+      const [all, packed] = [Buffer.from(await plain.arrayBuffer()), Buffer.from(await small.arrayBuffer())];
+      expect(gunzipSync(packed).equals(all)).toBe(true);
+    }
+  });
+
+  it("leaves photos and the live updates alone", async () => {
+    const made = await importSample();
+    const i = await ok("POST", at(made, 1, "photos/moveOut"), photoForm());
+    const photo = await get(`/photos/${numbered(i, 1).moveOut.photos[0]!.file}`, gzip);
+    expect(photo.headers.get("content-encoding")).toBeNull();
+    expect(Buffer.from(await photo.arrayBuffer()).equals(jpeg(false))).toBe(true);
+
+    const events = await get(`/api/inspections/${made.id}/events`, gzip);
+    expect(events.headers.get("content-encoding")).toBeNull();
+    const heard = listen(events);
+    await vi.waitFor(() => expect(heard.versions).toEqual([i.updatedAt]));
+    const next = await ok("PATCH", at(made, 1, "move-out"), { rating: 3 });
+    await vi.waitFor(() => expect(heard.versions).toContain(next.updatedAt));
+    await heard.stop();
   });
 });
 

@@ -4,6 +4,7 @@ import path from "node:path";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { compress } from "hono/compress";
 import { streamSSE } from "hono/streaming";
 import { z } from "zod";
 import { canFinish, changeOf, factsOf, fingerprint, fixList, isCurrent, questionFor } from "../shared/compare.ts";
@@ -398,6 +399,11 @@ export function createApp(parts: Parts) {
     const full = (error as NodeJS.ErrnoException).code === "ENOSPC";
     return c.json({ error: full ? "Nothing was saved because this computer’s disk is full. Free some space and try again." : "Something went wrong and nothing was saved. Try again." }, 500);
   });
+
+  // For phones on weak Wi-Fi. It only touches text: photos, PDFs and the live updates go out as they are.
+  // The report page is nearly all photos, so squeezing it takes a second and saves little.
+  const squeeze = compress();
+  app.use((c, next) => (c.req.path.endsWith("/report.html") ? next() : squeeze(c, next)));
 
   app.use(async (c, next) => {
     if (!["GET", "HEAD", "OPTIONS"].includes(c.req.method) && fromAnotherSite(c))
