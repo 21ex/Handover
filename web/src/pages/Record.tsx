@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 import { plural, summarize } from "../../../shared/compare.ts";
 import type { Health, Inspection, Item, Rating } from "../../../shared/types.ts";
 import { Building, RoomArt } from "../art/index.tsx";
 import { ageText, day, ratingText } from "../desk/format.ts";
-import { Lost, Problem, useAct, useHealth } from "../desk/Page.tsx";
+import { LostScreen, Problem, useAct, useHealth } from "../desk/Page.tsx";
 import { AddPhoto, PhotoViewer } from "../desk/Photos.tsx";
-import { Ask, Dock, Glass, Glyph, GoldButton, MenuSheet, RatingBar, RatingDot, RoundButton, Screen, Sheet, SheetRow, tell, TopBar, WaitScreen } from "../kit/index.tsx";
+import { Dock, Glass, Glyph, GoldButton, MenuSheet, RatingBar, RatingDot, RoundButton, Screen, Sheet, SheetRow, tell, TopBar, WaitScreen } from "../kit/index.tsx";
 import { actions, photoUrl, useInspection } from "../store.ts";
 import { nameOf, PhoneAddress, phoneAddress, roomsOf } from "./Home.tsx";
 
@@ -13,11 +13,10 @@ export default function Record({ id }: { id: string; room?: string }) {
   const { inspection, error } = useInspection(id);
   const health = useHealth();
   if (inspection) return <MoveInRecord inspection={inspection} stale={error} health={health} />;
-  return error ? <Screen center title="Handover" top={<TopBar left={<RoundButton name="All apartments" icon="back" to="/" />} />}><Lost why={error} /></Screen> : <WaitScreen />;
+  return error ? <LostScreen why={error} /> : <WaitScreen />;
 }
 
 type Open = { what: "menu" } | { what: "about" } | { what: "add"; room: string } | { what: "item"; id: string } | null;
-const spot = (room: string) => `room-${room.replace(/\W+/g, "-")}`;
 const show = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 
 /** The way on, the same as on the apartment's own screen. */
@@ -49,7 +48,7 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
       sideName="Rooms"
       side={
         <div className="rec-side">
-          <Building rooms={rooms} onOpen={(room) => show(spot(room))} />
+          <Building rooms={rooms} onOpen={(room) => show(`room-${rooms.findIndex((r) => r.name === room)}`)} />
           {address && summarize(inspection.items).entered === 0 && <PhoneAddress address={`${address}/i/${inspection.id}/walk`} />}
         </div>
       }
@@ -66,12 +65,12 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
       {unrated.length > 0 && (
         <button type="button" className="rec-gap g-glass flat" onClick={() => show(`item-${unrated[0]!.id}`)}>
           <RatingDot rating={null} />
-          <span>{unrated.length <= 2 ? `${unrated.map((i) => `${i.name} (${i.room})`).join(" and ")} ${unrated.length === 1 ? "has" : "have"} no ` : `${unrated.length} items have no `}<span className="k-keep">move-in rating</span></span>
+          <span>{unrated.length <= 2 ? `${unrated.map((i) => `${i.name} (${i.room})`).join(" and ")} ${unrated.length === 1 ? "has" : "have"} no ` : `${unrated.length} items have no `}<span className="rec-keep">move-in rating</span></span>
           <Glyph name="down" />
         </button>
       )}
-      {rooms.map((r) => (
-        <section key={r.name} className="rec-room" id={spot(r.name)} aria-label={r.name}>
+      {rooms.map((r, n) => (
+        <section key={r.name} className="rec-room" id={`room-${n}`} aria-label={r.name}>
           <header>
             <div className="rec-art"><RoomArt name={r.name} lit={r.lit} /></div>
             <h2>{r.name}</h2>
@@ -162,6 +161,11 @@ function About({ inspection, unrated, onClose }: { inspection: Inspection; unrat
   );
 }
 
+function Field({ label, ...rest }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const id = useId();
+  return <div className="rec-field"><label htmlFor={id}>{label}</label><input id={id} {...rest} /></div>;
+}
+
 function AddItem({ room, inspection, onClose, onAdded }: { room: string; inspection: Inspection; onClose: () => void; onAdded: (itemId: string) => void }) {
   const [entry, setEntry] = useState({ name: "", ageAtMoveIn: "", rating: null as Rating | null, note: "" });
   const { act, busy, problem } = useAct();
@@ -184,13 +188,13 @@ function AddItem({ room, inspection, onClose, onAdded }: { room: string; inspect
     <Sheet title={`New in ${room}`} onClose={onClose}>
       {(close) => (
         <form className="rec-new" onSubmit={save(close)}>
-          <Ask label="What to check">{(f) => <input {...f} required autoFocus maxLength={80} value={entry.name} onChange={(e) => set({ name: e.target.value })} />}</Ask>
+          <Field label="What to check" required autoFocus maxLength={80} value={entry.name} onChange={(e) => set({ name: e.target.value })} />
           <div>
             <p className="rec-ask">Move-in rating, if you know it</p>
             <RatingBar name="Move-in rating" value={entry.rating} onPick={(r) => set({ rating: r === entry.rating ? null : r })} />
           </div>
-          <Ask label="Move-in note">{(f) => <input {...f} maxLength={300} value={entry.note} onChange={(e) => set({ note: e.target.value })} />}</Ask>
-          <Ask label="Age at move-in">{(f) => <input {...f} maxLength={60} value={entry.ageAtMoveIn} onChange={(e) => set({ ageAtMoveIn: e.target.value })} />}</Ask>
+          <Field label="Move-in note" maxLength={300} value={entry.note} onChange={(e) => set({ note: e.target.value })} />
+          <Field label="Age at move-in" maxLength={60} value={entry.ageAtMoveIn} onChange={(e) => set({ ageAtMoveIn: e.target.value })} />
           {inspection.finishedAt && <p className="rec-line"><Glyph name="lock" />This reopens the finished report</p>}
           <Problem>{problem}</Problem>
           <GoldButton submit icon={null} busy={busy} disabled={!name}>{`Add to ${room}`}</GoldButton>

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { fixList, isUnsafe, plural, summarize } from "../../../shared/compare.ts";
 import { TRADES, type Inspection, type Item, type Trade } from "../../../shared/types.ts";
 import { day, ratingText } from "../desk/format.ts";
-import { Lost, Problem, useAct } from "../desk/Page.tsx";
+import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
 import { Building } from "../art/index.tsx";
 import { AiTag, Dock, Glass, Glyph, GoldButton, MenuSheet, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, useWide, WaitScreen } from "../kit/index.tsx";
@@ -13,7 +13,7 @@ import { Locked } from "./Record.tsx";
 export default function FixList({ id }: { id: string; room?: string }) {
   const { inspection, error } = useInspection(id);
   if (inspection) return <Fixes inspection={inspection} stale={error} />;
-  return error ? <Screen center title="Handover" top={<TopBar left={<RoundButton name="All apartments" icon="back" to="/" />} />}><Lost why={error} /></Screen> : <WaitScreen />;
+  return error ? <LostScreen why={error} /> : <WaitScreen />;
 }
 
 /* One line drawing for each trade, in the same weight as the shared icons. */
@@ -84,7 +84,7 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
   const head = (
     <header className="fix-head">
       <p className="g-dim">Fix before the next tenant</p>
-      <h1 data-hero>{all.length === 0 ? (missed.length ? "Nothing so far" : "Nothing to fix") : <><b>{all.length}</b> {plural(all.length, "job")}</>}</h1>
+      <h1 data-hero>{all.length === 0 ? (missed.length || left ? "Nothing so far" : "Nothing to fix") : <><b>{all.length}</b> {plural(all.length, "job")}</>}</h1>
       {all.length > 0 && <div className="fix-tags">{unsafe > 0 && <UnsafeTag>{unsafe} unsafe</UnsafeTag>}{all.some((i) => byAi(inspection.id, i)) && <AiTag>AI suggests trades</AiTag>}</div>}
     </header>
   );
@@ -101,6 +101,7 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
         {shown.map((i) => <Job key={i.id} item={i} ai={byAi(inspection.id, i)} onTrade={() => setOpen({ what: "trade", id: i.id })} onPhoto={() => setOpen({ what: "photo", id: i.id })} />)}
       </ul>
       {left > 0 && !only && <div className="fix-more g-glass flat"><SheetRow to={`${at}/review`} icon="compare" state="Decide">{`${left} ${plural(left, "change")} without a label`}</SheetRow></div>}
+      {all.length === 0 && missed.length === 0 && <div className="fix-dark"><Building mini rooms={roomsOf(inspection)} /></div>}
       {missed.length > 0 && !only && <NotChecked items={missed} to={`${at}/walk`} />}
       {menu}
       {open?.what === "trade" && item && <TradeSheet item={item} inspection={inspection} onClose={close} />}
@@ -139,7 +140,7 @@ function TradeSheet({ item, inspection, onClose }: { item: Item; inspection: Ins
     <Sheet title={item.name} onClose={onClose} actions={done && <Locked id={inspection.id}>Reopen the report to change this</Locked>}>
       {(close) => (
         <>
-          {ai && !done ? <AiTag>{`AI suggests ${tradeName(item.trade).toLowerCase()}`}</AiTag> : <p className="g-dim">Who should do it?</p>}
+          {ai ? <AiTag>{`AI suggests ${tradeName(item.trade).toLowerCase()}`}</AiTag> : <p className="g-dim">Who should do it?</p>}
           <div className="fix-pick" role="group" aria-label="Trade">
             {TRADES.map((t) => {
               const now = item.trade === t.value;
@@ -176,7 +177,7 @@ function NotChecked({ items, to }: { items: Item[]; to: string }) {
       <Glass flat>
         <ul>{shown.map((i) => <li key={i.id}><b>{i.name}</b> <span className="g-dim">{i.room}{i.moveOut.notCheckedReason && `. ${i.moveOut.notCheckedReason}`}</span></li>)}</ul>
         {shown.length < items.length && <button type="button" className="g-row" onClick={() => setEvery(true)}><span>{items.length - shown.length} more</span><Glyph name="down" /></button>}
-        <SheetRow to={to} icon="forward">Go back and check</SheetRow>
+        <SheetRow to={to} icon="again">Go back and check</SheetRow>
       </Glass>
     </section>
   );

@@ -3,7 +3,7 @@ import { plural } from "../../../shared/compare.ts";
 import { labelName, type Label } from "../../../shared/types.ts";
 import { day, list, plainError } from "../desk/format.ts";
 import { useHealth } from "../desk/Page.tsx";
-import { Glass, Glyph, RoundButton, Screen, Segmented, Sheet, TopBar, WaitScreen } from "../kit/index.tsx";
+import { Glass, Glyph, RoundButton, Screen, Sheet, TopBar, WaitScreen } from "../kit/index.tsx";
 import { ratingWord } from "../ui.tsx";
 import { request } from "../walk/request.ts";
 
@@ -60,7 +60,11 @@ export default function Accuracy(_: { id: string; room?: string }) {
           <Result
             half={half} about={set.about} which={set.which} notes={notes} elsewhere={missesElsewhere(results!, set.which)}
             stale={ran.some((s) => results![s.which]!.ranAt > half.ranAt && results![s.which]!.prompts !== half.prompts)}
-            sets={ran.length > 1 && <Segmented label="Which items" value={set.which} options={ran.map((s) => ({ value: s.which, name: s.name }))} onChange={setChosen} />}
+            sets={ran.length > 1 && (
+              <div className="acc-sets" role="group" aria-label="Which items">
+                {ran.map((s) => <button key={s.which} type="button" aria-pressed={s === set} onClick={() => setChosen(s.which)}>{s.name}</button>)}
+              </div>
+            )}
           />
         </>
       )}
@@ -97,6 +101,7 @@ function Result({ half, about, which, notes, elsewhere, stale, sets }: { half: H
   const tested = half.cases.filter((c) => c.kind === "label");
   const example = tested.find((c) => c.outcome === "right" && c.alsoAccept.length === 0 && !accepts(c, c.rules[best.name]) && notes.has(c.id));
   const otherModel = health?.ai.ready && health.ai.model && health.ai.model !== half.model;
+  const author = which === "sample" ? "" : ", written by the same AI model";
   const passed = m.newSentToPerson + m.oldSentToPerson;
 
   return (
@@ -106,11 +111,11 @@ function Result({ half, about, which, notes, elsewhere, stale, sets }: { half: H
         <Tower key={`${which}b`} name="Best simple rule" lights={tested.map((c) => accepts(c, c.rules[best.name]))} right={best.right} />
       </div>
       <p className="acc-main">
-        {l.right === l.total ? <>That doesn’t mean it never misses. This is a small, made-up set{elsewhere && `, and ${elsewhere}`}.</> : <>The rest: {list([
+        {l.right === l.total ? <>That doesn’t mean it never misses. This is a small, made-up set{author}{elsewhere && `, and ${elsewhere}`}.</> : <>The rest: {list([
           l.wrong && `${l.wrong} ${l.wrong === 1 ? "was" : "were"} wrong`,
           l.unsure && `${l.unsure} ${l.unsure === 1 ? "was" : "were"} left to a person because it wasn’t sure`,
           l.failed && `${l.failed} got no answer`,
-        ].filter((x): x is string => Boolean(x)))}. This is a small, made-up set.</>}
+        ].filter((x): x is string => Boolean(x)))}. This is a small, made-up set{author}.</>}
         {l.right === best.right && " On these items the AI’s labels were no better than a rule."}
         {l.right < best.right && " On these items a rule did better than the AI."}
       </p>
@@ -122,7 +127,7 @@ function Result({ half, about, which, notes, elsewhere, stale, sets }: { half: H
         <p>{which === "sample"
           ? "The apartment and its notes are made up. The right answers were decided while building the tool."
           : "The items, notes and right answers are made up. The same AI model wrote them in a separate session, without being shown the tool’s instructions, rules or code. For a few items a second answer also counts as right, because a fair manager could defend either."}</p>
-        <p className="g-dim">Run on {day(half.ranAt)} with {half.model}.{stale && " The tool’s instructions have changed since."}{otherModel && ` This computer now uses ${health.ai.model}, which these results don’t cover.`}</p>
+        <p className="g-dim">Run on {day(half.ranAt)} with <span className="acc-keep">{half.model}</span>.{stale && " The tool’s instructions have changed since."}{otherModel && ` This computer now uses ${health.ai.model}, which these results don’t cover.`}</p>
         <button type="button" className="g-row" aria-haspopup="dialog" onClick={() => setEvery(true)}><span>See every item</span><Glyph name="forward" /></button>
       </Glass>
 
