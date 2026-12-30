@@ -1,3 +1,224 @@
-/* The new What changed page. Class names start with rv-. */
+/* What changed. Layout only: everything reusable is in kit/parts.css.
+   Evidence flexes, controls never move: the photos take whatever is left, and the decision row sits at one height on every item. */
 @layer screens {
+  /* ------------------------------------------------ the top of the list */
+  .rv-counts { display: grid; grid-template-columns: 88px 90px 102px 1fr; gap: 0; }
+  .rv-prog { margin-top: 10px; }
+  .rv-prog-line { position: relative; display: flex; align-items: center; gap: 2px; margin-top: 6px; min-height: 28px; }
+  .rv-prog-line > b { font: var(--t-name); margin-right: 6px; white-space: nowrap; }
+  .rv-prog-line[data-done] > b { font: var(--t-title); line-height: 28px; }
+  .rv-prog-line[data-done] > button { display: none; }
+  .rv-prog-line > button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-small); }
+  @media (hover: hover) { .rv-prog-line > button:hover { background: var(--frame-hover); } }
+  @media (pointer: coarse) { .rv-prog-line > button { width: 48px; height: 48px; } }
+  .rv-heads { position: absolute; right: -4px; bottom: 2px; display: grid; grid-template-columns: 19px 29px 96px; justify-items: end; color: var(--frame-text-2); white-space: nowrap; }
+  .rv-heads > :last-child { justify-self: start; margin-left: 8px; }
+  .k-scroll > .rv-heads { display: none; }
+  .k-list-top .k-notice { margin-top: var(--s-1); }
+  .rv-rest { padding: 0 var(--s-4); margin-top: 10px; }
+  .rv-rest + .k-group { margin-top: 6px; }
+  .rv-rest .k-fold { width: 100%; justify-content: space-between; min-height: 24px; }
+  .rv-rest p { color: var(--frame-text-2); }
+  .rv-scroll { padding-bottom: var(--s-2); }
+  .rv-scroll .k-row .k-said { overflow: hidden; text-overflow: ellipsis; }
+
+  /* ------------------------------------------------ the open item */
+  .rv-main { display: flex; flex-direction: column; }
+  .rv-main > .k-notice { flex: none; border-radius: 0; }
+  .rv-board { flex: 1; min-height: 0; overflow: hidden auto; }
+  .rv-item { min-height: 100%; height: 100%; display: flex; flex-direction: column; padding: 20px var(--board-pad) 19px; }
+  .rv-top { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-5); }
+  .rv-top > div:first-child { min-width: 0; }
+  .rv-item h1, .rv-whole h1, .rv-whole h2 { font: var(--t-title); outline-offset: 4px; border-radius: 2px; overflow-wrap: anywhere; }
+  .rv-item h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow: clip; overflow-clip-margin: 6px; }
+  .rv-top p { color: var(--ink-2); }
+  .rv-tools { flex: none; display: flex; align-items: center; gap: var(--s-2); }
+
+  .rv-ev { --gap: 16px; flex: 1 1 0; min-height: 0; margin-top: var(--s-4); container-type: inline-size; display: flex; flex-direction: column; }
+  .rv-pair { flex: 1 1 0; min-height: 0; max-height: calc((100cqi - var(--gap)) * .375); display: grid; grid-template: minmax(0, 1fr) / 1fr 1fr; column-gap: var(--gap); }
+  .rv-caps { flex: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); padding-top: 10px; }
+  .rv-caps > div { min-width: 0; }
+  .rv-caps .k-rating { margin-right: var(--s-2); }
+  .rv-caps small { font: var(--t-small); color: var(--ink-2); }
+  .rv-caps .rv-note { font: var(--t-note); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .rv-note[data-none] { color: var(--ink-2); }
+  .rv-count { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: var(--r-small); background: var(--photo-label); color: var(--on-photo-label); font: var(--t-small-press); }
+  .rv-item .k-shot[data-words] { display: flex; flex-direction: column; overflow: hidden; }
+  .rv-item .k-shot[data-words] > p { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overflow-wrap: anywhere; white-space: pre-line; }
+  .rv-item .k-shot[data-words] > .k-shot-foot { flex: none; position: static; display: flex; gap: var(--s-4); margin-top: auto; padding-top: var(--s-2); }
+
+  .rv-say { flex: none; position: relative; height: 9.25rem; margin-top: 12px; padding-top: 15px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 304px minmax(0, 1fr); column-gap: var(--s-6); }
+  .rv-why { font: var(--t-read); min-width: 0; }
+  .rv-say > .rv-why { max-height: 100%; overflow: hidden auto; }   /* a reason longer than any usual one scrolls here, and never pushes the row */
+  .rv-say > .rv-why:has(.field) { overflow: visible; }
+  .rv-why > p { max-width: 42rem; overflow-wrap: anywhere; }
+  .rv-why [data-ai], .rv-two p, .rv-panel [data-ai] { color: var(--pencil); }
+  .rv-sure { margin-top: var(--s-1); font: var(--t-small); color: var(--ink-2); }
+  .rv-sure b { color: var(--ink); }
+  .rv-sure-fold { display: none; }
+  .rv-small { font: var(--t-small); }
+  .rv-said { font: var(--t-note); }
+  .rv-cleared { margin-bottom: var(--s-1); font: var(--t-small-press); }
+  .rv-why textarea.field { min-height: var(--control); max-height: 68px; field-sizing: content; resize: none; }
+  .rv-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
+  .rv-two :is(h2, h3) { font: var(--t-small-press); color: var(--ink-2); }
+  .rv-two p { font: var(--t-small); line-height: 19px; margin-top: 2px; overflow-wrap: anywhere; }
+  .rv-two .rv-full { font: var(--t-read); color: var(--ink); white-space: pre-line; }
+
+  .rv-row { flex: none; }
+  .rv-quiet { grid-column: 1 / 4; align-self: center; display: flex; align-items: center; gap: var(--s-4); font: var(--t-read); }
+  .rv-under { flex: none; display: flex; align-items: center; gap: var(--s-5); min-height: 24px; margin-top: 16px; }
+  .rv-under > * { flex: none; }
+  .rv-under .rv-keys-link { margin-left: auto; }
+  .rv-under .rv-last { margin-left: auto; min-width: 0; flex: 0 1 auto; display: flex; align-items: center; gap: var(--s-2); }
+  .rv-under .rv-last b { color: var(--ink); }
+  .rv-under .rv-last + .rv-keys-link { margin-left: 0; }
+  .rv-under .k-problem { flex: 0 1 auto; }
+  .rv-saved:empty { display: none; }
+
+  /* one place, two dates */
+  .rv-flip { flex: 1 1 0; min-height: 0; display: flex; gap: var(--s-5); }
+  .rv-flip .k-shot { flex: none; max-width: 68%; }
+  .rv-flip-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-2); overflow: hidden auto; }
+  .rv-flip-side button { display: block; padding: 11px 15px 13px; border: var(--edge-w) solid var(--line-control); border-radius: var(--r-control); }
+  .rv-flip-side button[aria-pressed="true"] { border: var(--strong-w) solid var(--chosen); padding: calc(10px + var(--edge-w)) calc(14px + var(--edge-w)) calc(12px + var(--edge-w)); }
+  .rv-flip-side small { display: flex; justify-content: space-between; font: var(--t-small); color: var(--ink-2); }
+  .rv-flip-side :is(.k-rating, .rv-note) { display: block; }
+  .rv-flip-side .rv-note { font: var(--t-note); overflow-wrap: anywhere; }
+  .rv-flip-side > p { margin-top: auto; color: var(--ink-2); }
+
+  /* something to read, over the evidence. It ends above the decision row, so no button moves or hides */
+  .rv-panel { position: absolute; z-index: 4; left: -12px; right: -12px; bottom: 0; max-height: min(26rem, 56dvh); overflow: hidden auto; overscroll-behavior: contain; border: 1px solid var(--line-control); border-radius: var(--r-panel); background: var(--board); box-shadow: var(--lift); font: var(--t-read); }
+  .rv-panel:focus { outline: none; }
+  .rv-panel:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .rv-panel-top { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: 10px 11px 6px 16px; background: var(--board); }
+  .rv-panel-top h2 { font: var(--t-name); }
+  .rv-panel-in { display: grid; justify-items: start; gap: var(--s-2); padding: 0 16px 14px; }
+  .rv-panel-in > * { max-width: 44rem; }
+  .rv-panel-in > .rv-two { max-width: none; justify-self: stretch; }
+  .rv-checks { display: grid; gap: 2px; font: var(--t-small); }
+  .rv-checks span { color: var(--ink-2); }
+  .rv-checks span::before { content: " "; }
+  .rv-found { display: grid; gap: var(--s-2); padding-left: 1.4em; list-style: decimal; }
+  .rv-keys { display: grid; gap: var(--s-2); }
+  .rv-keys div { display: grid; grid-template-columns: 104px 1fr; align-items: center; }
+
+  /* the board when no item needs a person, and while the page opens */
+  .rv-start { padding: var(--s-6) var(--board-pad); font: var(--t-read); }
+  .rv-whole { min-height: 100%; height: 100%; display: flex; flex-direction: column; padding: 20px var(--board-pad) 60px; }
+  .rv-whole .rv-ev { flex: 1 1 0; }
+  .rv-whole-lines { display: grid; gap: var(--s-2); margin-top: var(--s-4); font: var(--t-note); max-width: 42rem; }
+  .rv-whole:has(.rv-ev) .rv-whole-lines { font: var(--t-read); padding-top: 15px; border-top: 1px solid var(--line); max-width: none; }
+  .rv-whole-go { margin-top: var(--s-5); width: var(--go-w); max-width: 100%; }
+  .rv-whole:has(.rv-ev) .rv-whole-go { align-self: flex-end; }
+
+  /* ------------------------------------------------ a laptop */
+  @media screen and (min-width: 721px) and (max-width: 1360px) {
+    .rv-counts { grid-template-columns: 54px 54px 86px 1fr; }
+    .rv-counts dt { line-height: 17px; }
+    .rv-counts .k-line:first-child { max-width: 66px; }
+    .rv-counts > :nth-child(3) .k-line:first-child { max-width: 50px; }
+    .rv-counts .k-line + .k-line { white-space: nowrap; }
+    .rv-prog-line { margin-top: 4px; }
+    .rv-prog-line > .rv-heads { display: none; }
+    .k-scroll > .rv-heads { display: grid; right: 9px; top: 9px; bottom: auto; }
+    .rv-scroll { padding-bottom: var(--s-3); }
+    .rv-item { padding: 6px var(--board-pad) 32px; }
+    .rv-top { align-items: center; }
+    .rv-top > div:first-child { display: flex; align-items: baseline; gap: var(--s-3); }
+    .rv-item h1 { flex: 0 1 auto; }
+    .rv-top p { flex: 1 1 12rem; }
+    .rv-ev { margin-top: 5px; }
+    .rv-caps { padding-top: 5px; }
+    .rv-caps > div > p:first-child { line-height: 26px; }
+    .rv-caps .rv-note { line-height: 26px; }
+    .rv-say { height: 8.5rem; margin-top: 8px; padding-top: 9px; column-gap: 28px; }
+    .rv-under { margin-top: 10px; }
+  }
+  /* 720 px high: the photos come first. "To be sure" folds, and the space goes to them */
+  @media screen and (min-width: 1101px) and (max-width: 1360px) and (max-height: 799px) {
+    .rv-say { height: 7.25rem; }
+    .rv-say .k-spot-word { height: 38px; }
+    .rv-say .k-spot-who { margin-top: 4px; }
+    .rv-say .k-spot-who + .k-spot-who { margin-top: 0; }
+    .rv-sure { margin-top: 2px; }
+    .rv-sure-text { display: none; }
+    .rv-sure-fold { display: inline-flex; min-height: 20px; margin-left: var(--s-4); vertical-align: bottom; }
+  }
+  @media screen and (min-width: 721px) and (max-width: 1100px) {
+    .rv-counts { grid-template-columns: 48px 48px 82px 1fr; }
+    .k-scroll > .rv-heads { display: none; }
+    .rv-top p { display: none; }
+    .rv-say { grid-template-columns: 244px minmax(0, 1fr); column-gap: 24px; height: 9.5rem; }
+    .rv-under { gap: var(--s-4); }
+  }
+  /* an ordinary Windows laptop leaves about 585 px for the page: the row stays in view, and the photos give up the space */
+  @media screen and (min-width: 721px) and (max-width: 1360px) and (max-height: 680px) {
+    .rv-item { padding-bottom: 6px; }
+    .rv-item h1 { font: var(--t-name); -webkit-line-clamp: 1; }
+    .rv-caps .rv-note { font: var(--t-read); }
+    .rv-under { margin-top: 6px; }
+  }
+
+  /* ------------------------------------------------ a phone: the list, or the item */
+  .rv-m { min-height: 100dvh; padding-bottom: 112px; color: var(--frame-text); }
+  .rv-m > .k-notice, .rv-mi > .k-notice { margin: var(--s-2) var(--s-4); }
+  .rv-m-top { padding: var(--s-2) var(--s-4) 0; }
+  .rv-m-top h1 { font: var(--t-title); }
+  .rv-m-top .k-meter { margin: var(--s-2) 0 var(--s-4); }
+  .rv-m-top .k-notice { margin-top: var(--s-3); padding-inline: 0; }
+  .rv-m-top .rv-counts { grid-template-columns: 74px 76px 90px 1fr; }
+  .rv-m-group { margin-top: var(--s-5); }
+  .rv-m-group h2 { padding: 0 var(--s-4) 6px; color: var(--frame-text-2); border-bottom: 1px solid var(--line-strong); overflow-wrap: anywhere; }
+  .rv-m-group h2[data-unsafe] { color: var(--unsafe); font-weight: 600; }
+  .rv-m-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-3); align-items: center; width: 100%; min-height: 60px; padding: 8px var(--s-4); border-bottom: 1px solid var(--line-strong); scroll-margin: 24px 0 120px; }
+  .rv-m-row:focus-visible { outline-offset: -3px; }
+  .rv-m-row b { display: block; font: var(--t-press); overflow-wrap: anywhere; }
+  .rv-m-row small { font: var(--t-small); color: var(--frame-text-2); }
+  .rv-m-row small[data-unsafe] { color: var(--unsafe); font-weight: 600; }
+  .rv-m-row .k-said { font: var(--t-read-name); }
+  .rv-m-row .k-said[data-none] { font: var(--t-read); color: var(--frame-text-2); }
+  .rv-m-row .k-empty { width: 96px; border-bottom: 1px solid var(--blank); margin-top: 12px; }
+  .rv-m-fold { margin-top: var(--s-5); padding: 0 var(--s-4); }
+  .rv-m .k-fold, .rv-mi .k-fold { min-height: 48px; }
+  .rv-m-foot { background: var(--frame); }
+
+  .rv-mi { min-height: calc(100dvh - var(--head-h)); padding: 12px var(--s-4) 220px; border: 0; border-top: 1px solid var(--board-edge); border-radius: var(--r-panel) var(--r-panel) 0 0; margin: 0; overflow: visible; }
+  .rv-mi h1 { font: var(--t-title); overflow-wrap: anywhere; }
+  .rv-mi .k-unsafe { width: 100%; margin-top: var(--s-2); }
+  .rv-mi .rv-ev { display: block; margin-top: var(--s-3); --gap: 8px; }
+  .rv-mi .rv-pair { max-height: none; height: auto; min-height: 120px; }
+  .rv-mi .rv-ev[data-photos] .rv-pair { height: calc((100cqi - var(--gap)) * .375); }
+  .rv-mi .k-shot[data-words] { padding: 12px; }
+  .rv-mi .k-shot[data-words] > p { font: var(--t-note); letter-spacing: 0; text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
+  .rv-mi .k-shot[data-words] > .k-shot-none { font: var(--t-read); }
+  .rv-mi .rv-ev[data-photos] .k-shot[data-words] > .k-shot-none { font: var(--t-small); }
+  .rv-mi .k-shot[data-words] > .k-shot-foot { position: static; display: block; margin-top: var(--s-2); }
+  .rv-mi .rv-caps small { display: block; }
+  .rv-mi .rv-caps small::first-letter { text-transform: uppercase; }
+  .rv-mi .rv-at { display: none; }
+  .rv-mi .rv-caps .rv-note { font: var(--t-read); margin-top: var(--s-1); display: block; -webkit-line-clamp: none; }
+  .rv-mi .rv-tools { margin-top: var(--s-3); }
+  .rv-mi .rv-flip { display: grid; gap: var(--s-3); }
+  .rv-mi .rv-flip .k-shot { width: 100%; height: auto; max-width: 100%; }
+  .rv-mi .k-spot { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+  .rv-mi .rv-why { margin-top: var(--s-3); }
+  .rv-mi .rv-two { grid-template-columns: 1fr; gap: var(--s-3); }
+  .rv-mi .rv-folds { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); margin-top: var(--s-2); }
+  .rv-mi .rv-folds > .k-link { min-height: 48px; }
+  .rv-mi .rv-panel { position: static; max-height: none; margin-top: var(--s-2); box-shadow: none; border-color: var(--line-strong); scroll-margin: 16px 0 220px; }
+  .rv-mean { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--line); display: grid; gap: var(--s-1); }
+  .rv-mean div { display: flex; flex-wrap: wrap; column-gap: 6px; }
+  .rv-mean dt { font-weight: 600; }
+  .rv-mean dd { color: var(--ink-2); }
+  .rv-m-under { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); margin: calc(0px - var(--s-2)) 0 var(--s-1); }
+  .rv-m-under .k-link { min-height: 48px; }
+  .rv-m-under .rv-last { min-width: 0; display: flex; align-items: center; gap: var(--s-3); width: 100%; justify-content: space-between; }
+  .k-foot .rv-quiet { grid-column: 1 / -1; flex-wrap: wrap; justify-content: space-between; font: var(--t-small); }
+  .k-foot .rv-quiet:empty { display: none; }
+  @media screen and (max-width: 720px) {
+    .rv-whole { height: auto; min-height: 0; padding: var(--s-5) var(--s-4) 0; }
+    .rv-whole-lines { font: var(--t-read); }
+    .rv-whole-go { width: 100%; }
+  }
 }
