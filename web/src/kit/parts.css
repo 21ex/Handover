@@ -1,0 +1,10 @@
+@layer parts {
+/* Shared parts, from kit/index.tsx. Shell owns this file. */
+
+/* One message. Heard only, unless it is shown. */
+.k-tell { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.k-tell[data-show] { position: fixed; left: 50%; bottom: 28px; z-index: 30; width: auto; height: auto; max-width: calc(100vw - 32px); padding: 12px 18px; clip-path: none; transform: translateX(-50%); border-radius: var(--radius); background: var(--surface-3); box-shadow: var(--shadow); }
+@media print {
+  .k-tell { display: none; }
+}
+}

@@ -5,6 +5,7 @@ import { fromTo, list, ratingText } from "../desk/format.ts";
 import { ItemCard, type CardKeys } from "../desk/ItemCard.tsx";
 import { DeskPage, useHealth } from "../desk/Page.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
+import { tell } from "../kit/index.tsx";
 import { Link } from "../ui.tsx";
 
 export default function Review({ id, room: itemId = "" }: { id: string; room?: string }) {
@@ -39,7 +40,6 @@ function Changes({ inspection, ai, opened }: { inspection: Inspection; ai: Healt
   const order = sections.flatMap((x) => x.items);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [photo, setPhoto] = useState<{ itemId: string; when: When } | null>(null);
-  const [said, setSaid] = useState("");
   const keys = useRef(new Map<string, CardKeys>()).current;
   const left = s.toDecide - s.decided;
   const walking = s.entered < s.total;
@@ -94,7 +94,7 @@ function Changes({ inspection, ai, opened }: { inspection: Inspection; ai: Healt
       else if (e.key === "0") card?.choose(null);
       else if (e.key === "Enter" && !on.closest("button, a, summary")) {
         e.preventDefault();
-        if (card && !card.agree()) setSaid("There’s no single suggestion to agree with here. Press 1, 2 or 3 to choose.");
+        if (card && !card.agree()) tell("There’s no single suggestion to agree with here. Press 1, 2 or 3 to choose.", { show: true });
       }
     };
     addEventListener("keydown", onKey);
@@ -164,7 +164,7 @@ function Changes({ inspection, ai, opened }: { inspection: Inspection; ai: Healt
               </div>
               {sec.items.map((i) => (
                 <ItemCard key={i.id} inspection={inspection} item={i} ai={ai} keys={keys} current={i.id === currentId} onCurrent={() => setCurrentId(i.id)} onPhoto={(when) => setPhoto({ itemId: i.id, when })}
-                  onDecided={(text) => setSaid(`${text} ${Math.max(0, left - (i.decision ? 0 : 1))} left to decide.`)} />
+                  onDecided={(text) => tell(`${text} ${Math.max(0, left - (i.decision ? 0 : 1))} left to decide.`)} />
               ))}
             </section>
           ))}
@@ -196,7 +196,6 @@ function Changes({ inspection, ai, opened }: { inspection: Inspection; ai: Healt
         </div>
       </div>
 
-      <p className="toast" role="status" data-on={said.startsWith("There’s no") || undefined} key={said}>{said}</p>
       {photo && viewed && <PhotoViewer item={viewed} dates={{ moveIn: inspection.moveInDate, moveOut: inspection.moveOutDate }} start={{ when: photo.when }} onClose={() => setPhoto(null)} />}
     </>
   );

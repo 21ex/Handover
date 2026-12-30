@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Health, Inspection } from "../../../shared/types.ts";
+import { Messages } from "../kit/index.tsx";
 import { actions, useInspection } from "../store.ts";
 import { Busy, Link } from "../ui.tsx";
 import { plainError } from "./format.ts";
 import { Header, type DeskView } from "./Header.tsx";
 
-/** One desk screen for one inspection: header, then the page once the inspection has loaded. */
+/** One desk screen for one inspection: header, then the page once the inspection has loaded, and the place for messages (see tell). */
 export function DeskPage({ id, current, title, children }: { id: string; current: DeskView; title: string; children: (inspection: Inspection) => ReactNode }) {
   const { inspection, error } = useInspection(id);
   useEffect(() => {
@@ -25,6 +26,7 @@ export function DeskPage({ id, current, title, children }: { id: string; current
           </div>
         ) : <div className="blank muted"><Busy>Opening the inspection</Busy></div>}
       </main>
+      <Messages />
     </>
   );
 }

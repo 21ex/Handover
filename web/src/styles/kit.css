@@ -50,9 +50,6 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 4px
 select.field { appearance: none; padding-right: 36px; background: var(--field) var(--select-arrow) no-repeat right 12px center; text-overflow: ellipsis; }
 .btn kbd { box-shadow: none; background: var(--key); }
 .btn.primary kbd { background: var(--key-on-action); color: var(--on-action); }
-.toast { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.toast[data-on] { position: fixed; left: 50%; bottom: 28px; z-index: 30; width: auto; height: auto; max-width: calc(100vw - 32px); padding: 12px 18px; clip-path: none; transform: translateX(-50%); border-radius: var(--radius); background: var(--surface-3); box-shadow: var(--shadow); animation: toast 5s forwards; }
-@keyframes toast { 0%, 85% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 .sec-head .seg { background: var(--surface); }
 @media (hover: none) {
   .btn kbd { display: none; }
