@@ -350,7 +350,7 @@ function urgent(c: Ctx): Part {
   const unsafe = fixList(c.items).filter(isUnsafe);
   if (unsafe.length === 0) return null;
   return html`<section class="${!c.short && "new-page"}">
-<h2>Urgent <span>${unsafe.length}</span></h2>
+<h2 id="urgent">Urgent <span>${unsafe.length}</span></h2>
 <p class="lead">${unsafe.length === 1 ? "This item was" : "These items were"} rated unsafe. Fix ${unsafe.length === 1 ? "it" : "them"} first.</p>
 ${unsafe.map((x) => itemBlock(c, x))}
 </section>`;
@@ -367,7 +367,7 @@ function changes(c: Ctx): Part {
     above.length > 0 && `${here.length === 0 ? "All of it is" : above.length === 1 ? "1 of them is" : `${above.length} of them are`} under Urgent.`,
   ];
   return html`<section class="${!c.short && !c.items.some(isUnsafe) && "new-page"}">
-<h2>What changed <span>${changed.length}</span></h2>
+<h2 id="changed">What changed <span>${changed.length}</span></h2>
 <p class="lead">${lead.filter(Boolean).join(" ")}</p>
 <dl class="meanings">${LABELS.map((l) => html`<div><dt><span class="n">${changed.filter((x) => x.decision?.label === l.value).length}</span>${labelTag(l.value)}</dt><dd>${l.meaning}</dd></div>`)}</dl>
 ${here.map((x) => itemBlock(c, x))}
@@ -403,7 +403,7 @@ function rest(c: Ctx): Markup {
   const plain = same.filter((x) => bare(x) && !x.decision && !needsDecision(x)), noted = same.filter((x) => !plain.includes(x));
   const undecided = (x: Item) => !x.decision && needsDecision(x) && html`<b>Not decided yet.</b> A person still has to read the note and decide.`;
   return html`${gap.length > 0 && html`<section>
-<h2 class="small">Can’t be compared <span>${gap.length}</span></h2>
+<h2 class="small" id="gaps">Can’t be compared <span>${gap.length}</span></h2>
 <p class="lead">A rating is missing on one of the two dates, so ${gap.length === 1 ? "this item has" : "these items have"} no label. Nothing was guessed.${steps.length === 1 && ` ${steps[0]}`}</p>
 ${oneReason ? html`<p class="lead"><b>The same reason for all ${gap.length}:</b> ${oneReason}</p>${still(gap, (x) => `${ratingText(x.moveIn.rating)} at move-in`)}`
     : steps.length > 1 ? steps.map((step) => html`<p class="lead step">${step}</p>${pairs(c, gap.filter((x) => stepOf(x) === step), () => null)}`)

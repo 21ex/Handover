@@ -65,7 +65,7 @@ b { font-weight: 650; }
 .cover .building { margin-top: 12pt; font-size: 26pt; line-height: 31pt; color: #c9ccd4; letter-spacing: -0.015em; }
 .cover .building.long { font-size: 17pt; line-height: 22pt; }
 .cover .low { margin-top: auto; width: 2.85in; }
-.cover .draft { margin-bottom: 18pt; padding: 9pt 11pt; border: 1pt solid var(--gold); border-radius: 8pt; }
+.cover .draft { max-width: 2.4in; margin-bottom: 18pt; padding: 9pt 11pt; border: 1pt solid var(--gold); border-radius: 8pt; }
 .cover .tally div { display: flex; align-items: baseline; gap: 10pt; }
 .cover .tally { display: grid; gap: 5pt; }
 .cover .tally dt { order: 2; font-size: 13pt; line-height: 20pt; color: #dfe1e7; }
@@ -200,19 +200,24 @@ h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
 .fix-page { page: fix; }
 
 @media screen {
+  article, h2 { scroll-margin-top: 18px; }
   body { max-width: 8.5in; margin: 0 auto; }
   main { padding: 0 0.75in 0.8in; }
-  .cover { margin: 0 -0.75in; }
+  html { overflow-x: clip; }
+  .cover { width: 100vw; margin: 0 calc(50% - 50vw); padding-inline: max(24px, 50vw - 3.5in); }
+  .cover .home { right: max(0px, 50vw - 3.75in); }
   .new-page { margin-top: 56pt; padding-top: 0; }
 }
 @media screen and (max-width: 700px) {
   body { font-size: 12pt; line-height: 17pt; }
   main { padding: 0 20px 48px; }
-  .cover { width: auto; height: auto; min-height: 100vh; margin: 0 -20px; padding: 26px 24px 30px; }
+  .cover { display: flex; flex-direction: column; width: auto; height: auto; min-height: 100vh; padding: 26px 24px 30px; }
+  .cover .words { display: contents; } .cover .words > *, .cover .home { position: relative; }
+  .cover .home { order: 1; } .cover .low { order: 2; }
   .cover h1 { margin-top: 18pt; font-size: clamp(34pt, 14.5vw, 60pt); }
   .cover h1.long { font-size: 30pt; } .cover h1.longer { font-size: 21pt; }
   .cover .building { margin-top: 6pt; font-size: 18pt; line-height: 23pt; }
-  .cover .home { position: relative; right: auto; bottom: auto; display: block; width: 100%; height: auto; max-height: 62vh; margin: 14pt auto 8pt; }
+  .cover .home { right: auto; bottom: auto; display: block; width: 100%; height: auto; max-height: 56vh; margin: 14pt auto 18pt; }
   .cover .low { width: auto; }
   h2 { font-size: 26pt; line-height: 30pt; }
   .lead { font-size: 12.5pt; line-height: 18pt; }
@@ -223,9 +228,13 @@ h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
   .all tbody { margin-top: 14pt; }
   .all tbody tr:first-child { border-top: 0; padding-top: 0; }
   .all th.room { grid-column: 1 / -1; padding: 0 0 7px; font-size: 14pt; line-height: 18pt; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
-  .all .scale-in { display: none; }
-  .all .is { width: 118px; font-size: 10.5pt; }
-  .item { grid-template-columns: 1fr; } .item > header { grid-template-columns: 1fr; gap: 8pt; }
+  .all tbody .scale-in { display: none !important; }
+  .all tbody .is { width: 128px !important; font-size: 10.5pt; }
+  .item { grid-template-columns: 1fr; } .item > header { position: relative; display: block; } .item > header:not(:has(.by)) { padding-bottom: 34px; }
+  .item > header .scale { position: absolute; right: 0; bottom: 0; width: 128px; height: auto; }
+  .item .by { flex: 1 0 100%; padding-right: 138px; max-width: none; min-height: 30px; }
+  .item .where p { display: inline; } .item .where p + p::before { content: " · "; }
+  .sides .date b, .pair.side-of b { display: block; }
   .item .where, .item .by, .sides .date, .who { font-size: 10.5pt; line-height: 15pt; }
   .meanings { display: grid; gap: 10pt; }
   .still { grid-template-columns: 1fr 1fr; }
@@ -239,6 +248,6 @@ h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
   .jobs tbody:not(.group) tr { position: relative; padding: 10px 0 10px 30px; border-top: 1px solid var(--hair); }
   .jobs td, .jobs tbody:not(.group) tr:first-child td { padding: 0; border: 0; }
   .jobs td.tick { position: absolute; left: 0; top: 11px; width: auto; }
-  .jobs .trade { color: var(--ink-2); }
+  .jobs td.trade { width: auto; color: var(--ink-2); }
 }
 `;
