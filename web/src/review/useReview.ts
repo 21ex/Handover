@@ -96,7 +96,8 @@ export function useReview({ inspection, itemId, wide }: { inspection: Inspection
       fresh.current = await actions.decide(id, of, want.label, want.note);
       ourClears.current.delete(of);
       kept.choseHere(of, fresh.current.items.find((i) => i.id === of)?.decision?.at ?? null);
-      if (typedNow.current[of]?.trim() === want.note) write(of, undefined);
+      // Undo may be waiting behind this save, and then the words have to stay in the box.
+      if (saves.get(of)?.want === want && typedNow.current[of]?.trim() === want.note) write(of, undefined);
     } else {
       ourClears.current.add(of);
       fresh.current = await actions.undecide(id, of);
@@ -216,14 +217,18 @@ export function useReview({ inspection, itemId, wide }: { inspection: Inspection
   const inTime = (press: () => void) => { if (!tooSoon(changedAt.current, performance.now())) press(); };
 
   const end = () => { focusNext.current = "heading"; goTo(reviewPath(id), { replace: true, keepScroll: true }); };
-  const press = () => inTime(() => {
+  // Next arrives in an empty place, so a finger on it means it. Only a press right after the item itself changed was meant for something else.
+  const openedAt = useRef(0);
+  useLayoutEffect(() => { openedAt.current = performance.now(); }, [openId]);
+  const press = () => { if (!tooSoon(openedAt.current, performance.now())) goOn(); };
+  const goOn = () => {
     if (!item || !way) return;
     if (way.kind === "agree") choose(item, way.label);
     else if (way.kind === "nothing") choose(item, null);
     else if (way.kind === "ask-again") ask.ask();
     else if (way.kind === "save-again") retry(item);
     else if (way.kind === "next") way.to === "item" ? open(way.item) : end();
-  });
+  };
   const retry = (i: Item) => {
     const want = saves.get(i.id)?.want;
     if (want === undefined) return;
@@ -255,7 +260,7 @@ export function useReview({ inspection, itemId, wide }: { inspection: Inspection
       if ("go" in means) {
         if (way?.kind === "wait") tell("There is no suggestion to agree with here. Press 1, 2 or 3 to choose.", { show: true });
         else if (way?.kind === "nothing") tell("AI picked no label here. Press 1, 2, 3, or 0 for nothing new.", { show: true });
-        else press();
+        else inTime(goOn);
       } else if ("nothing" in means) {
         if (way?.kind === "nothing" || (say && canBeNothing(item))) inTime(() => choose(item, null));
         else tell("This item got worse, so it needs one of the three labels.", { show: true });
