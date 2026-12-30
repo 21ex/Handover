@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { hasAiMark } from "../../../shared/origin.ts";
 import type { Item, When } from "../../../shared/types.ts";
 import { Glyph } from "../kit/index.tsx";
 import { photoUrl } from "../store.ts";
@@ -52,10 +53,11 @@ function Shot({ item, when, style, whole, onOpen }: { item: Item; when: When; st
   const [lost, setLost] = useState("");
   if (lost === src) return <div className="rv-shot" data-empty style={style}><Tag item={item} when={when} /><p>This photo is missing</p></div>;
   return (
-    <button type="button" className="rv-shot" style={style} data-whole={whole || undefined} onClick={onOpen} aria-label={`Open the ${NAME[when].toLowerCase()} photo of ${item.name}${photos.length > 1 ? `, 1 of ${photos.length}` : ""}`}>
+    <button type="button" className="rv-shot" style={style} data-whole={whole || undefined} onClick={onOpen} aria-label={`Open the ${NAME[when].toLowerCase()} photo of ${item.name}${photos.length > 1 ? `, 1 of ${photos.length}` : ""}${hasAiMark(photos[0]) ? ", AI watermark found" : ""}`}>
       {whole && <img className="rv-blur" src={src} alt="" />}
       <img src={src} alt="" onError={() => setLost(src)} />
       <Tag item={item} when={when} />
+      {hasAiMark(photos[0]) && <span className="g-tag g-aimark" aria-hidden>AI watermark found</span>}
       {photos.length > 1 && <span className="g-tag rv-more"><Glyph name="picture" />{photos.length}</span>}
     </button>
   );

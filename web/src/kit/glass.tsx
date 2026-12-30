@@ -23,9 +23,10 @@ const Foot = createContext<(el: HTMLElement | null) => void>(() => {});
  * A whole screen: the bar on top, the page, and the dock at the bottom edge, or in the Panel when there is one. The window scrolls.
  * `side` is a glass panel on the left, only drawn from 900 px. `title` names the browser tab. `center` puts short content in the middle.
  * `light` is the picture this screen is about. Blurred, it fills the background, and the glass takes its colour.
+ * `floor` is for a screen about a 3D floor or room: it keeps at least half of a phone, and on a wide screen the panel stands beside it, never over it.
  */
-export function Screen({ title, top, dock, side, sideName, center, light, className, children }: {
-  title?: string; light?: string; top?: ReactNode; dock?: ReactNode; side?: ReactNode; sideName?: string; center?: boolean; className?: string; children?: ReactNode;
+export function Screen({ title, top, dock, side, sideName, center, light, floor, className, children }: {
+  floor?: boolean; title?: string; light?: string; top?: ReactNode; dock?: ReactNode; side?: ReactNode; sideName?: string; center?: boolean; className?: string; children?: ReactNode;
 }) {
   const wide = useWide();
   useEffect(() => {
@@ -36,7 +37,7 @@ export function Screen({ title, top, dock, side, sideName, center, light, classN
   const beside = wide && side;
   const [foot, setFoot] = useState<HTMLElement | null>(null);
   return (
-    <div className={names("g-screen", className)} data-side={beside ? "" : undefined}>
+    <div className={names("g-screen", className)} data-side={beside ? "" : undefined} data-floor={floor ? "" : undefined}>
       <div className="g-bg" aria-hidden>{light && <img key={light} src={light} alt="" />}</div>
       <a className="g-skip" href="#main">Skip to the main part</a>
       {beside && <aside className="g-side g-glass" aria-label={sideName}>{side}</aside>}

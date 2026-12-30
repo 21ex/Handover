@@ -83,6 +83,7 @@ describe("sorting photos by their names", () => {
     expect(sort("item-16-move-in.jpg", "item-02-move-out.jpg", "ITEM-16-Move-Out.PNG").placed.map((p) => [p.itemId, p.when])).toEqual([["i16", "moveIn"], ["i2", "moveOut"], ["i16", "moveOut"]]);
   });
   it("takes more than one photo of the same side, by the number after it", () => {
+    expect(sort("item-16-move-out-2.jpg", "item-16-move-out.jpg").placed.map((p) => p.file.name)).toEqual(["item-16-move-out.jpg", "item-16-move-out-2.jpg"]);
     expect(sort("item-16-move-out.jpg", "item-16-move-out-2.jpg", "item-02-move-in-10.jpg").placed.map((p) => [p.itemId, p.when])).toEqual([["i16", "moveOut"], ["i16", "moveOut"], ["i2", "moveIn"]]);
   });
   it("never guesses: anything else waits for a person", () => {

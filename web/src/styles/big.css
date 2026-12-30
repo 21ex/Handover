@@ -7,6 +7,7 @@
     .g-panel { position: relative; bottom: auto; -webkit-backdrop-filter: none; backdrop-filter: none; }
     .g-panel .g-dock { position: static; padding: 0; margin: var(--s-5) 0 0; }
     .g-panel .g-dock::before { content: none; }
+    .g-screen[data-floor] :is(.g-stage, .g-foot) { position: relative; top: auto; bottom: auto; }
     .g-dock > div { flex-wrap: wrap; }
     .g-dock .g-go { flex: 1 1 100%; }
     .g-go { height: auto; min-height: var(--go); padding-block: 8px; }

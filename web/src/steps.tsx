@@ -9,6 +9,9 @@ import { Link } from "./ui.tsx";
 export type StepKey = "record" | "walk" | "review" | "report";
 export const STEPS: Record<StepKey, string> = { record: "Move-in record", walk: "Walk the apartment", review: "Decide what changed", report: "Report" };
 
+/** The same in one word each, for the row of four on a phone. */
+const SHORT: Record<StepKey, string> = { record: "Move-in", walk: "Walk", review: "Decide", report: "Report" };
+
 /** "13 of 26 checked", and at the end "25 checked, 1 couldn’t be checked". What nobody could check is never counted as checked. */
 export function checkedWords(items: Item[]): string {
   const missed = items.filter((i) => i.moveOut.status === "not_checked").length;
@@ -37,14 +40,15 @@ export function stepsOf(inspection: Inspection): Step[] {
 export const nextStep = (inspection: Inspection): Step => stepsOf(inspection).find((s) => s.current)!;
 
 /** The four steps at the top of an apartment. Each opens its page, and the one to do now stands out. */
-export const Steps = ({ inspection }: { inspection: Inspection }) => (
-  <nav className="g-steps" aria-label="The four steps">
+export const Steps = ({ inspection, short }: { inspection: Inspection; /** One row on a phone, so the floor under it has the room. */ short?: boolean }) => (
+  <nav className="g-steps" data-short={short || undefined} aria-label="The four steps">
     <ol>
       {stepsOf(inspection).map((s, n) => (
         <li key={s.key}>
           <Link to={s.to} className="g-step" data-done={s.done || undefined} aria-current={s.current ? "step" : undefined}>
             <i aria-hidden>{s.done ? <Glyph name="check" /> : n + 1}</i>
             <span><b><span className="sr-only">Step </span>{n + 1}. {s.name}</b><small>{s.how}{s.done && <span className="sr-only">, done</span>}</small></span>
+            {short && <em aria-hidden>{SHORT[s.key]}</em>}
           </Link>
         </li>
       ))}

@@ -78,7 +78,7 @@ How the test was made is in [`eval/README.md`](eval/README.md), the numbers are 
 - **No rating on one of the dates.** Shown as "Can't be compared" with the reason and a next step. Nothing is guessed.
 - **A new mark with the same rating.** The sink in the sample is 4 on both dates. With the move-in photo there, the tool suggests damage. Without it nothing proves the chip is new, so the tool doesn't choose a label. It suggests another look, and the person decides. (If the AI's advice is to ask whoever wrote the move-out note, the tool shows a fixed line instead, because that is the person reading it.)
 - **An item that got better.** Counted as a change, with no label.
-- **A photo made with AI.** Before a photo is made smaller, the tool reads the record inside the file. If that names AI, the photo says so, on screen and in the report. If there is no record it says only that, never that a photo is real, because a record is easy to remove. (`shared/origin.ts`)
+- **A photo made with AI.** Before a photo is made smaller, the tool reads the record inside the file. If that names AI, the photo gets the label **AI watermark found**, on screen and in the report. It is only a label: ratings, suggestions, counts and the steps never look at it. If there is no record it says only that, never that a photo is real, because a record is easy to remove. (`shared/origin.ts`)
 - **An unsafe item.** Flagged during the walk and listed first in the report and the repair list.
 
 ## What doesn't work yet

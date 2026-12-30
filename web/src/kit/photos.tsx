@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { hasAiMark } from "../../../shared/origin.ts";
 import type { Item, Photo, When } from "../../../shared/types.ts";
 import { RoomArt } from "../art/index.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
@@ -28,9 +29,10 @@ export function PhotoPair({ item, dates = { moveIn: "", moveOut: "" }, now = "Mo
         const more = item[when].photos.length - 1;
         if (!photo) return <div key={when} className="g-photo" data-empty>{missing![when]}<span className="g-tag">{tag[when]}</span></div>;
         return (
-          <button key={when} type="button" className="g-photo" aria-label={`Open the ${AT[when]} photo of ${item.name}${more ? `, ${more + 1} photos` : ""}`} onClick={() => (onOpen ? onOpen(when) : setOpen(when))}>
+          <button key={when} type="button" className="g-photo" aria-label={`Open the ${AT[when]} photo of ${item.name}${more ? `, ${more + 1} photos` : ""}${hasAiMark(photo) ? ", AI watermark found" : ""}`} onClick={() => (onOpen ? onOpen(when) : setOpen(when))}>
             <img src={photoUrl(photo)} alt="" width={photo.width} height={photo.height} decoding="async" />
             <span className="g-tag">{tag[when]}{more > 0 && ` · ${more + 1}`}</span>
+            {hasAiMark(photo) && <span className="g-tag g-aimark" aria-hidden>AI watermark found</span>}
           </button>
         );
       })}

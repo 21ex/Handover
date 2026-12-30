@@ -20,6 +20,10 @@ export const KIND_NAMES: Record<RoomKind, string> = { entrance: "Entrance", livi
 const SIZES: { value: RoomSize; name: string }[] = [{ value: "s", name: "Small" }, { value: "m", name: "Medium" }, { value: "l", name: "Large" }];
 const WAYS: { way: Way; name: string; turn: number }[] = [{ way: "left", name: "Left", turn: 0 }, { way: "back", name: "Back", turn: 90 }, { way: "front", name: "Front", turn: -90 }, { way: "right", name: "Right", turn: 180 }];
 
+/** One thing at a time, so the floor keeps its room. */
+type Tool = "size" | "look" | "move";
+const TOOLS: { value: Tool; name: string }[] = [{ value: "size", name: "Size" }, { value: "look", name: "Look" }, { value: "move", name: "Move" }];
+
 export default function Layout({ id }: { id: string; room?: string }) {
   const { inspection, error } = useInspection(id);
   if (inspection) return <Builder inspection={inspection} />;
@@ -38,6 +42,7 @@ function Builder({ inspection }: { inspection: Inspection }) {
   }), [inspection]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [picked, setPicked] = useState("");
+  const [tool, setTool] = useState<Tool>("size");
   const [drawing, setDrawing] = useState(false);
   const { act, busy, problem } = useAct();
   const ai = useHealth()?.ai ?? null;
@@ -70,6 +75,9 @@ function Builder({ inspection }: { inspection: Inspection }) {
     const box = now.drawing.rooms[room];
     if (box) set({ drawing: { ...now.drawing, rooms: { ...now.drawing.rooms, [room]: { ...box, kind } } } });
   };
+  const toolNow: Tool = tool === "move" && now.drawing ? "size" : tool;
+  const placed = rows.flat().find((r) => r.name === room)!;
+  const unitsBar = <div className="lay-seg lay-units" role="group" aria-label="Units">{(["m", "ft"] as const).map((u) => <button key={u} type="button" aria-label={u === "m" ? "Metres" : "Feet"} aria-pressed={units === u} onClick={() => set({ units: u })}>{u}</button>)}</div>;
 
   // ---- carrying a room with a finger or the mouse
   const stage = useRef<HTMLDivElement>(null), eye = useRef<Lens | null>(null);
@@ -119,36 +127,35 @@ function Builder({ inspection }: { inspection: Inspection }) {
 
   return (
     <Screen
-      className="lay" title={`Floor plan · ${nameOf(inspection)}`} light={lightOfAll(names.map((name) => ({ name, lit: true })))}
+      className="lay" floor title={`Floor plan · ${nameOf(inspection)}`} light={lightOfAll(names.map((name) => ({ name, lit: true })))}
       top={<TopBar left={<RoundButton name="Back to the apartment" icon="back" to={back} />} title="Floor plan" right={!locked && <RoundButton name="Use a drawing of the floor" word="Drawing" icon="picture" onPress={() => setDrawing(true)} />} />}
       dock={locked ? undefined : <Dock>{draft && <RoundButton big name="Undo all changes" icon="undo" onPress={() => { setDraft(null); setPicked(""); }} />}<GoButton icon="check" busy={busy} onPress={save}>Save</GoButton></Dock>}
     >
       <div ref={stage} className="g-stage lay-stage" data-carry={carry ? "" : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { press.current = null; setCarry(null); }}>
-        <FloorMap still glides deep names={room && !carry ? "never" : "always"} eye={eye} rooms={names.map((name) => ({ name, lit: true }))} drawn={boxes} current={picked || null} lifted={carry?.name ?? null} onRoom={(name) => { if (!locked && performance.now() - touched.current > 400) setPicked(name); }} />
+        <FloorMap still glides deep names="always" eye={eye} rooms={names.map((name) => ({ name, lit: true }))} drawn={boxes} current={picked || null} lifted={carry?.name ?? null} onRoom={(name) => { if (!locked && performance.now() - touched.current > 400) setPicked(name); }} />
         {room && !carry && <Ruler eye={eye} plan={plan} room={room} size={floor.sizes[room]!} units={units} />}
         {carry?.line && <svg className="lay-line" aria-hidden><line x1={carry.line[0]} y1={carry.line[1]} x2={carry.line[2]} y2={carry.line[3]} /></svg>}
         {carry && <i className="lay-chip" aria-hidden style={{ transform: `translate(${carry.x}px, ${carry.y}px) translate(-50%, -150%)` }}>{carry.name}</i>}
       </div>
-      <Panel title={room || "Floor plan"} line={locked ? undefined : room ? `${areaText(floor.sizes[room]!, units)} · ${FROM[floor.sizes[room]!.from]}` : missing.length ? `Not on the drawing: ${missing.join(", ")}.` : now.drawing ? "Built from your drawing. Tap a room to edit." : "Drag a room to move it. Tap it to change it."} live>
-        {!locked && (
-          <div className="lay-units" role="group" aria-label="Units">
-            {(["m", "ft"] as const).map((u) => <button key={u} type="button" aria-pressed={units === u} onClick={() => set({ units: u })}>{u === "m" ? "Metres" : "Feet"}</button>)}
-            {!room && now.drawing && <button type="button" onClick={() => set({ drawing: null, rows: rowsOfPlan(boxes) })}>Move rooms</button>}
-          </div>
-        )}
+      <Panel title={room || "Floor plan"} line={locked ? undefined : room ? `${areaText(floor.sizes[room]!, units)} · ${FROM[floor.sizes[room]!.from]}` : missing.length ? `Not on the drawing: ${missing.join(", ")}.` : now.drawing ? "Built from your drawing. Tap a room to edit." : "Drag a room to move it. Tap it to change it."} live
+        aside={!locked && (room ? <button type="button" className="lay-done" onClick={() => setPicked("")}><Glyph name="check" />Done</button> : unitsBar)}>
         {locked && <Locked id={id}>Reopen the report to change this</Locked>}
-        {!room && <div className="lay-names" role="group" aria-label="Rooms">{names.map((n) => <button key={n} type="button" disabled={locked} onClick={() => setPicked(n)}><b>{n}</b><span>{sizeText(floor.sizes[n]!, units)}</span></button>)}</div>}
+        {!room && <div className="lay-names" role="group" aria-label="Rooms">{!locked && now.drawing && <button type="button" onClick={() => set({ drawing: null, rows: rowsOfPlan(boxes) })}><b>Move rooms</b></button>}{names.map((n) => <button key={n} type="button" disabled={locked} onClick={() => setPicked(n)}><b>{n}</b><span>{sizeText(floor.sizes[n]!, units)}</span></button>)}</div>}
         {!locked && room && (
           <div className="lay-tools">
-            <div className="lay-sides">
+            <div className="lay-seg" role="group" aria-label="What to change">
+              {TOOLS.filter((t) => t.value !== "move" || !now.drawing).map((t) => <button key={t.value} type="button" aria-pressed={toolNow === t.value} onClick={() => setTool(t.value)}>{t.name}</button>)}
+            </div>
+            {toolNow === "size" && <><div className="lay-sides">
               {([["w", "Width"], ["d", "Length"]] as const).map(([side, name]) => <Side key={`${room} ${side}`} name={name} metres={floor.sizes[room]![side]} units={units} onChange={(m) => measure(room, side, m)} />)}
             </div>
-            <Kinds kind={kindOf} onPick={setKind} />
-            {!now.drawing && <Moves room={rows.flat().find((r) => r.name === room)!} rows={rows} sized={Boolean(now.sizes[room])} onSize={(size) => { const { [room]: _, ...sizes } = now.sizes; set({ sizes, rows: change(rows, room, { size }) }); }} onChange={put} />}
-            <div className="lay-end">
-              {now.sizes[room]?.from === "typed" && <button type="button" onClick={() => forget(room)}><Glyph name="undo" />Automatic size</button>}
-              <button type="button" onClick={() => setPicked("")}><Glyph name="check" />Done</button>
-            </div>
+            <div className="lay-row">
+              {!now.drawing ? <Quick room={placed} sized={Boolean(now.sizes[room])} onSize={(size) => { const { [room]: _, ...sizes } = now.sizes; set({ sizes, rows: change(rows, room, { size }) }); }} />
+                : now.sizes[room]?.from === "typed" && <button type="button" className="lay-done" onClick={() => forget(room)}><Glyph name="undo" />Automatic size</button>}
+              {unitsBar}
+            </div></>}
+            {toolNow === "look" && <Kinds kind={kindOf} onPick={setKind} />}
+            {toolNow === "move" && <Moves room={placed} rows={rows} onChange={put} />}
           </div>
         )}
         <Problem>{problem}</Problem>
@@ -189,7 +196,9 @@ function Ruler({ eye, plan, room, size, units }: { eye: RefObject<Lens | null>; 
       const p = lens.at({ ...a, z: 0.06 }), q = lens.at({ ...b, z: 0.06 }), long = Math.hypot(q.x - p.x, q.y - p.y) || 1;
       const nx = (-(q.y - p.y) / long) * 6, ny = ((q.x - p.x) / long) * 6;
       g.querySelector("path")!.setAttribute("d", `M${p.x} ${p.y}L${q.x} ${q.y}M${p.x - nx} ${p.y - ny}L${p.x + nx} ${p.y + ny}M${q.x - nx} ${q.y - ny}L${q.x + nx} ${q.y + ny}`);
-      g.querySelector("g")!.setAttribute("transform", `translate(${(p.x + q.x) / 2} ${(p.y + q.y) / 2})`);
+      // The words stand just outside the room, so two short sides never cover each other.
+      const c = lens.at({ x: r.x + r.w / 2, y: r.y + r.h / 2, z: 0 }), mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, off = Math.hypot(mx - c.x, my - c.y) || 1;
+      g.querySelector("g")!.setAttribute("transform", `translate(${mx + ((mx - c.x) / off) * 26} ${my + ((my - c.y) / off) * 18})`);
     };
     const each = () => {
       const e = 0.12;
@@ -216,11 +225,17 @@ function Kinds({ kind, onPick }: { kind: RoomKind; onPick: (kind: RoomKind) => v
   );
 }
 
-/** Quick sizes and moving with buttons, for a floor of ready-made rooms. */
-function Moves({ room, rows, sized, onSize, onChange }: { room: PlacedRoom; rows: Rows; sized: boolean; onSize: (size: RoomSize) => void; onChange: (rows: Rows) => void }) {
+/** Quick sizes, for a floor of ready-made rooms. */
+const Quick = ({ room, sized, onSize }: { room: PlacedRoom; sized: boolean; onSize: (size: RoomSize) => void }) => (
+  <div className="lay-seg" role="group" aria-label={`Size of ${room.name}`}>
+    {SIZES.map((s) => <button key={s.value} type="button" aria-label={s.name} aria-pressed={!sized && room.size === s.value} onClick={() => onSize(s.value)}>{s.value.toUpperCase()}</button>)}
+  </div>
+);
+
+/** Moving with buttons, for anyone who can't drag. */
+function Moves({ room, rows, onChange }: { room: PlacedRoom; rows: Rows; onChange: (rows: Rows) => void }) {
   return (
-    <div className="lay-ways" role="group" aria-label={`Move or size ${room.name}`}>
-      {SIZES.map((s) => <button key={s.value} type="button" aria-label={s.name} aria-pressed={!sized && room.size === s.value} onClick={() => onSize(s.value)}>{s.value.toUpperCase()}</button>)}
+    <div className="lay-ways" role="group" aria-label={`Move ${room.name}`}>
       {WAYS.map(({ way, name, turn }) => {
         const next = step(rows, room.name, way);
         return <button key={way} type="button" aria-label={`Move ${name.toLowerCase()}`} aria-disabled={next === rows || undefined} onClick={() => onChange(next)}><i style={{ rotate: `${turn}deg` }}><Glyph name="back" /></i></button>;

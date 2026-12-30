@@ -19,8 +19,8 @@ const restKey = (id: string, room: string) => `rest/${id}/${room}`;
 const untouched = (i: Item) => !isDone(i) && !isStarted(i);
 const markable = (i: Item) => untouched(i) && i.moveIn.rating !== null;
 
-/** One room: its picture, and every item in it with its rating. */
-export function RoomScreen({ inspection, room, home }: { inspection: Inspection; room: RoomInfo; /** It stands beside the building because nothing else is open. */ home?: boolean }) {
+/** One room in 3D, and every item in it with its rating. */
+export function RoomScreen({ inspection, room }: { inspection: Inspection; room: RoomInfo }) {
   const { id } = inspection;
   const locked = Boolean(inspection.finishedAt);
   const [more, setMore] = useState(false);
@@ -30,7 +30,7 @@ export function RoomScreen({ inspection, room, home }: { inspection: Inspection;
   const twins = new Set(room.items.map((i) => i.name).filter((name, n, all) => all.indexOf(name) !== n));
   return (
     <WalkScreen
-      id={id} side={<ApartmentPanel inspection={inspection} current={room.name} />} back={home ? undefined : { name: "Back to the building", to: paths.home(id) }}
+      id={id} floor back={{ name: "Back to the building", to: paths.home(id) }}
       right={!locked && <RoundButton name="More for this room" icon="more" onPress={() => setMore(true)} />}
       light={lightOf(room.name, isLit(room))}
       dock={<Dock>{locked ? <Finished inspection={inspection} /> : <>{left && <RoundButton big name="Talk through the room" icon="mic" to={paths.room(id, room.name, "talk")} />}{left ? <GoButton to={paths.item(id, left)}>{`Next: ${left.name}`}</GoButton> : <GoButton to={on.path}>{on.label}</GoButton>}</>}</Dock>}

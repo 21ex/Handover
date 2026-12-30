@@ -1,4 +1,4 @@
-import type { PhotoOrigin } from "./types.ts";
+import type { Photo, PhotoOrigin } from "./types.ts";
 
 /**
  * Reads what a photo file says about itself, before it is shrunk and that record is lost. Some cameras and AI tools attach
@@ -59,10 +59,14 @@ function recordsIn(b: Uint8Array): string {
   return out;
 }
 
-/** What the screen and the report say. Never that a photo is real. */
+/**
+ * What the screen and the report say. It is a label and nothing more: no rating, suggestion, count or step looks at it, and AI is never told.
+ * It never says that a photo is real.
+ */
 export function originWords(origin: PhotoOrigin | undefined): string {
   if (!origin) return "";
-  if (origin.found === "ai") return `This file says it was made with AI${origin.by ? ` (${origin.by})` : ""}`;
-  if (origin.found === "record") return `Has a signed record${origin.by ? ` from ${origin.by}` : ""}, with no mention of AI`;
-  return "No AI record found";
+  if (origin.found === "ai") return `AI watermark found${origin.by ? ` (${origin.by})` : ""}`;
+  if (origin.found === "record") return `Signed record${origin.by ? ` from ${origin.by}` : ""}. No AI watermark found`;
+  return "No AI watermark found";
 }
+export const hasAiMark = (photo: Photo | undefined): boolean => photo?.origin?.found === "ai";

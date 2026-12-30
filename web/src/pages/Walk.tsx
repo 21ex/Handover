@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { GoButton, Screen, RoundButton, TopBar, useWide, WaitScreen } from "../kit/index.tsx";
+import { GoButton, Screen, RoundButton, TopBar, WaitScreen } from "../kit/index.tsx";
 import { currentId, useInspection, useSignal } from "../store.ts";
 import { ItemScreen } from "../walk/ItemScreen.tsx";
 import { Leave } from "../walk/Leave.tsx";
@@ -9,14 +9,13 @@ import { Rooms } from "../walk/Rooms.tsx";
 import { AddItem, RestOfRoom, RoomScreen } from "../walk/RoomViews.tsx";
 import { resumeTalks } from "../walk/talk.ts";
 import { TalkScreen } from "../walk/TalkScreen.tsx";
-import { isLit, nextRoom, roomsOf, useWhere } from "../walk/where.ts";
+import { isLit, roomsOf, useWhere } from "../walk/where.ts";
 
 /** The walk: the building, one room, one item. */
 export default function Walk({ id, room: roomName }: { id: string; room?: string }) {
   const { inspection, error } = useInspection(id);
   const { view, item: itemId, fromLeave } = useWhere();
   const signal = useSignal();
-  const wide = useWide();
   useEffect(() => {
     if (signal) void resumeTalks(id);
   }, [id, signal]);
@@ -37,11 +36,7 @@ export default function Walk({ id, room: roomName }: { id: string; room?: string
 
   const rooms = roomsOf(inspection);
   const room = rooms.find((r) => r.name === roomName);
-  if (!room) {
-    // With room to spare, the next room stands beside the building.
-    const next = wide && !inspection.finishedAt && nextRoom(rooms);
-    return next ? <RoomScreen inspection={inspection} room={next} home /> : <Rooms inspection={inspection} />;
-  }
+  if (!room) return <Rooms inspection={inspection} />;
   if (!inspection.finishedAt) {
     if (view === "rest") return <RestOfRoom inspection={inspection} room={room} />;
     if (view === "talk") return <TalkScreen inspection={inspection} room={room} />;

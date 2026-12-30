@@ -1,7 +1,7 @@
 /* The floor put together from ready-made rooms, from pages/Layout.tsx, and one room in 3D on the walk. */
 @layer screens {
   .lay .g-main { min-height: calc(100dvh - 76px); }
-  .lay-stage { place-items: stretch; min-height: 250px; touch-action: none; cursor: grab; }
+  .lay-stage { place-items: stretch; touch-action: none; cursor: grab; }
   .lay-stage .f-map { touch-action: none; }
   .lay-stage[data-carry] { cursor: grabbing; }
   .lay-line { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
@@ -10,24 +10,30 @@
   .lay-chip { position: absolute; z-index: 4; left: 0; top: 0; padding: 8px 16px; border-radius: var(--r-full); background: var(--pick); color: var(--on-pick); font: var(--t-tile); font-style: normal; white-space: nowrap; box-shadow: var(--lift); pointer-events: none; }
 
   .lay-names { display: flex; gap: 8px; margin: var(--s-4) calc(0px - var(--pad)) 0; padding: 0 var(--pad); overflow-x: auto; scrollbar-width: none; }
-  .lay-names button { flex: none; min-height: 48px; padding: 0 18px; border-radius: var(--r-full); background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); font: var(--t-tile); white-space: nowrap; }
-  .lay-names button { display: grid; align-content: center; justify-items: start; min-height: 56px; border-radius: 20px; }
+  .lay-names button { flex: none; display: grid; align-content: center; justify-items: start; min-height: 56px; padding: 0 18px; border-radius: 20px; background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); font: var(--t-tile); white-space: nowrap; }
   .lay-names span { color: var(--ink-2); font: var(--t-tag); font-variant-numeric: tabular-nums; }
-  .lay-tools { display: grid; gap: var(--s-3); margin-top: var(--s-3); min-width: 0; }
+  .lay .f-room[aria-current]:not(:focus-visible) { opacity: 0; }   /* its measures and the panel's title say it */
+  .lay-stage[data-carry] .f-room { opacity: .75; }
+
+  /* One tool at a time. They are equally tall on a phone, so the floor stays still between them. */
+  .lay-tools { display: grid; align-content: start; gap: 10px; margin-top: var(--s-3); min-width: 0; min-height: 168px; }
+  .lay-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; min-width: 0; padding: 3px; border-radius: 17px; background: var(--well); box-shadow: inset 0 0 0 .5px var(--glass-line); }
+  .lay-seg button { display: grid; place-items: center; min-width: 44px; min-height: 42px; padding: 0 10px; border-radius: 14px; color: var(--ink); font: var(--t-tile); }
+  .lay-row { display: flex; justify-content: space-between; gap: 8px; }
+  .lay-row > .lay-seg:not(.lay-units) { flex: 1; }
+  .lay-units { flex: none; margin-left: auto; }
+  .lay :is(.lay-kinds, .lay-seg) button[aria-pressed="true"] { background: var(--pick); color: var(--on-pick); }
+  .lay-done { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border-radius: var(--r-full); background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); font: var(--t-tile); }
+  .lay-done .g-i { width: 20px; height: 20px; }
   .lay-kinds { display: flex; gap: 8px; margin: 0 calc(0px - var(--pad)); padding: 3px var(--pad); overflow-x: auto; scrollbar-width: none; }
   .lay-kinds button { flex: none; display: grid; justify-items: center; gap: 2px; width: 96px; padding: 6px 4px 9px; border-radius: var(--r-tile); background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); font: var(--t-tag); }
   .lay-kinds button > span { display: block; width: 84px; height: 66px; }
-  .lay :is(.lay-kinds, .lay-ways, .lay-units) button[aria-pressed="true"] { background: var(--pick); color: var(--on-pick); }
-  .lay-ways { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-  .lay-ways button { display: grid; place-items: center; min-height: 46px; border-radius: 17px; background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); font: var(--t-tile); }
+  .lay-ways { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .lay-ways button { display: grid; place-items: center; min-height: 60px; border-radius: 20px; background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); }
   .lay-ways button[aria-disabled] { opacity: .35; cursor: default; }
   .lay-ways i { display: block; }
-  .lay-units { display: flex; gap: 6px; margin-top: var(--s-3); }
-  .lay-units button, .lay-end button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: var(--r-full); background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); font: var(--t-tag); }
-  .lay-units button:nth-child(3), .lay-end button:last-child { margin-left: auto; }
-  .lay-end { display: flex; gap: 8px; }
   .lay-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .lay-side { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; min-width: 0; height: 60px; border-radius: var(--r-tile); background: var(--glass-press); box-shadow: var(--flat-edge); }
+  .lay-side { display: grid; grid-template-columns: minmax(30px, 40px) minmax(66px, 1fr) minmax(30px, 40px); align-items: center; min-width: 0; height: 60px; border-radius: var(--r-tile); background: var(--glass-press); box-shadow: var(--flat-edge); }
   .lay-side:focus-within { box-shadow: 0 0 0 2px var(--pick); }
   .lay-side[data-wrong] { box-shadow: 0 0 0 2px var(--damage, #ff6b5e); }
   .lay-side button { display: grid; place-items: center; height: 100%; color: var(--ink); }
@@ -40,15 +46,22 @@
   .d-plan[data-reading]::after { content: ""; position: absolute; inset: 0 0 auto; height: 34%; background: linear-gradient(transparent, rgb(120 190 255 / .45)); border-bottom: 3px solid var(--pick); animation: lay-read 1.9s ease-in-out infinite alternate; pointer-events: none; }
   @keyframes lay-read { from { translate: 0 -100%; } to { translate: 0 194%; } }
   @media (prefers-reduced-motion: reduce) { .d-plan[data-reading]::after { animation: none; translate: 0 100%; } }
-  @media screen and (min-width: 900px) { .lay .g-column { max-width: 860px; } }
+  /* Beside the floor there is height to spare: every room and every look at once. */
+  @media screen and (min-width: 900px) {
+    .lay-tools { min-height: 0; }
+    .lay-names { display: grid; gap: 6px; margin-inline: 0; padding: 0; }
+    .lay-names button { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 0 16px; border-radius: 16px; }
+    .lay-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; overflow: visible; }
+    .lay-kinds button { width: auto; padding: 3px 2px 6px; border-radius: 18px; }
+    .lay-kinds button > span { width: 78px; height: 50px; }
+  }
 
   /* A short phone: smaller tools, so the floor stays in view. */
   @media screen and (max-height: 720px) and (max-width: 899px) {
-    .lay-stage { min-height: 200px; }
-    .lay .g-panel { padding-top: 12px; }
-    .lay-tools { gap: 8px; margin-top: 6px; }
-    .lay-kinds button { width: 84px; padding-block: 3px 6px; }
-    .lay-kinds button > span { width: 66px; height: 40px; }
+    .lay .g-panel { padding-top: 14px; }
+    .lay-tools { gap: 8px; margin-top: 8px; min-height: 0; }
+    .lay-kinds button { padding-block: 3px 6px; }
+    .lay-kinds button > span { height: 56px; }
     .lay .g-dock { margin-top: 8px; }
   }
 
@@ -60,9 +73,11 @@
   .w-home :is(.g-steps, .g-panel, .g-top, .w-arrange) { transition: opacity 260ms ease-out, translate 420ms var(--ease-sheet); }
   .w-home:has([data-diving]) :is(.g-steps, .g-top, .g-top ~ *:not(main, .g-main), .w-arrange) { opacity: 0; pointer-events: none; }
   .w-home:has([data-diving]) .g-panel { translate: 0 calc(100% + 40px); }
-  .w-home:has([data-diving]) .w-stand { position: fixed; z-index: 5; inset: 0; margin: 0; pointer-events: none; }
+  @media screen and (max-width: 899px) { .w-home:has([data-diving]) .w-stand { position: fixed; z-index: 5; inset: 0; margin: 0; pointer-events: none; } }
   .w-home:has([data-diving]) .g-column { overflow: clip; }
   .w-in { position: absolute; inset: 0; }
+  /* The rooms around it fade away, so the picture has no hard edge. */
+  .w-in .f-map > canvas { -webkit-mask: linear-gradient(transparent, #000 9%, #000 86%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(transparent, #000 9%, #000 86%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
   .w-arrange { position: absolute; z-index: 4; right: var(--side); top: 0; }
   .w-shots { display: flex; gap: 8px; margin: var(--s-3) calc(0px - var(--pad)) 0; padding: 0 var(--pad); overflow-x: auto; scrollbar-width: none; }
   .w-shot { position: relative; flex: none; display: grid; place-items: center; align-content: center; gap: 2px; width: 92px; height: 72px; border-radius: 18px; overflow: hidden; background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); font: var(--t-rating-word); text-decoration: none; }

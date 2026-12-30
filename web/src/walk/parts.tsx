@@ -9,12 +9,12 @@ import { Link } from "../ui.tsx";
 import { isLit, paths, type RoomInfo } from "./where.ts";
 
 /** Every screen of the walk: a way back, whether it is saved, and the main button within thumb reach. `side` is the building, from 900 px. */
-export function WalkScreen({ id, back, title, right, side, dock, light, className, children }: {
-  id: string; light?: string; back?: { name: string; to: string }; title?: string; right?: ReactNode; side?: ReactNode; dock?: ReactNode; className?: string; children: ReactNode;
+export function WalkScreen({ id, back, title, right, side, dock, light, floor, className, children }: {
+  id: string; /** It is about a 3D floor. See Screen. */ floor?: boolean; light?: string; back?: { name: string; to: string }; title?: string; right?: ReactNode; side?: ReactNode; dock?: ReactNode; className?: string; children: ReactNode;
 }) {
   return (
     <Screen
-      className={className ? `w-screen ${className}` : "w-screen"} title={title === STEPS.walk ? title : title && `${title} · ${STEPS.walk}`} side={side} sideName="The apartment" dock={dock} light={light}
+      className={className ? `w-screen ${className}` : "w-screen"} title={title === STEPS.walk ? title : title && `${title} · ${STEPS.walk}`} side={side} sideName="The apartment" dock={dock} light={light} floor={floor}
       top={<><TopBar left={back && <RoundButton name={back.name} icon="back" to={back.to} />} title={title} right={right} /><SaveStatus id={id} /></>}
     >
       <Refused id={id} />

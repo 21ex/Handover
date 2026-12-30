@@ -238,6 +238,40 @@
     .g-sheet-in > header { cursor: default; }
   }
 
+  /* ---------------------------------------------------------------- a 3D floor or room: it is what the screen is about, so nothing lies over it */
+  .g-screen[data-floor] { --floor-top: calc(74px + env(safe-area-inset-top)); }
+  .g-screen[data-floor] .g-stage { position: sticky; z-index: 0; top: var(--floor-top); flex: 1 0 auto; height: auto; min-height: 45dvh; max-height: none; }
+  .g-screen[data-floor] .g-panel { position: relative; bottom: auto; margin-top: 0; margin-bottom: calc(max(var(--inset), env(safe-area-inset-bottom)) + var(--keys, 0px)); }
+  .g-screen[data-floor] .g-panel > .w-items { max-height: none; margin-bottom: 0; padding-bottom: 0; overflow: visible; -webkit-mask: none; mask: none; }
+  /* A long panel goes on under the screen's edge, like a sheet, and its buttons stay in reach. */
+  .g-screen[data-floor] .g-foot { position: sticky; z-index: 3; bottom: max(var(--inset), env(safe-area-inset-bottom)); }
+  .g-screen[data-floor] .g-panel .g-dock { position: relative; inset: auto; max-width: none; margin: var(--s-4) 0 0; padding: 0; }
+  .g-screen[data-floor] .g-panel:has(> .w-items) .g-dock::before { content: ""; inset: -26px calc(0px - var(--pad)) calc(0px - var(--pad)); border-radius: 0 0 var(--r-sheet) var(--r-sheet); background: linear-gradient(transparent, var(--base) 46%); }
+
+  @media screen and (max-height: 720px) and (max-width: 899px) {
+    .g-screen[data-floor] .g-stage { min-height: 39dvh; }
+    .g-screen[data-floor] .g-panel .g-dock { margin-top: 10px; }
+    .g-screen[data-floor] .g-panel .g-dock::before { content: ""; inset: -14px calc(0px - var(--pad)) calc(0px - var(--pad)); border-radius: 0 0 var(--r-sheet) var(--r-sheet); background: linear-gradient(transparent, var(--base) 40%); }
+  }
+
+  /* On a phone the four steps are one row above the floor. */
+  .g-step > em { display: none; }
+  @media screen and (max-width: 899px) {
+    .g-steps[data-short] ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .g-steps[data-short] .g-step { flex-direction: column; justify-content: center; gap: 2px; min-height: 60px; padding: 6px 4px; }
+    .g-steps[data-short] .g-step > i { width: 24px; height: 24px; }
+    .g-steps[data-short] .g-step > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .g-steps[data-short] .g-step > em { display: block; font: var(--t-tag); font-style: normal; }
+  }
+
+  /* With room to spare, or a phone held sideways: the floor on the left, everything else on the right. */
+  @media screen and (min-width: 900px), screen and (min-width: 560px) and (max-height: 520px) and (orientation: landscape) {
+    .g-screen[data-floor]:not([data-side]) .g-column { max-width: none; padding-inline: max(var(--side), env(safe-area-inset-left)) max(var(--side), env(safe-area-inset-right)); }
+    .g-screen[data-floor]:not([data-side]) .g-main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 32%, 392px); grid-template-rows: repeat(7, auto) 1fr; column-gap: var(--s-4); }
+    .g-screen[data-floor]:not([data-side]) .g-main > * { grid-column: 2; margin-inline: 0; }
+    .g-screen[data-floor]:not([data-side]) .g-main > .g-stage { grid-column: 1; grid-row: 1 / span 8; height: calc(100dvh - var(--floor-top) - 20px); min-height: 0; margin: 0; }
+  }
+
   @media (prefers-reduced-transparency: reduce) { .g-glass, .g-tag, .g-sheet-in, .g-panel, .g-side, .g-pane { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--board); } }
 
   @media print {

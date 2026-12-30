@@ -27,10 +27,10 @@ export function Rooms({ inspection }: { inspection: Inspection }) {
   const [into, setInto] = useState<string | null>(null);
   return (
     <WalkScreen
-      id={id} className="w-home" title={STEPS.walk} back={{ name: "All apartments", to: "/" }} right={<MenuButton inspection={inspection} />}
+      id={id} floor className="w-home" title={STEPS.walk} back={{ name: "All apartments", to: "/" }} right={<MenuButton inspection={inspection} />}
       dock={<Dock>{next && !inspection.finishedAt ? <GoButton onPress={() => setInto(next.name)}>{on.label}</GoButton> : <GoButton to={on.path}>{on.label}</GoButton>}</Dock>} light={buildingLight(rooms)}
     >
-      <Steps inspection={inspection} />
+      <Steps short inspection={inspection} />
       <Lights inspection={inspection} rooms={rooms} current={next?.name} into={into} onInto={setInto} />
       <Panel title={nameOf(inspection)} line={inspection.finishedAt ? "The report is finished." : next ? "Go room by room. Rate each item in it." : "Every room is done."}>
         {next && !inspection.finishedAt && reopens === false && <p className="w-keep"><Glyph name="info" /><span>Keep this page open until you’re back on Wi-Fi.</span></p>}
