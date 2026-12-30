@@ -36,6 +36,8 @@ const NOT_OURS_TO_SAY: { what: string; pattern: RegExp }[] = [
   { what: "money", pattern: /\b(pay|pays|paid|paying|payments?|payable|charge|charges|charged|charging|chargeable|costs?|costing|bill|bills|billed|billing|invoices?|invoiced|fees?|fines?|fined|refunds?|refunded|deduct\w*|owes?|owed|owing|rent|reimburse\w*|compensat\w*|money|dollars?|deposits?)\b|[$€£]\s?\d/i },
   { what: "the law", pattern: /\b(law|laws|legal|legally|illegal\w*|lawful\w*|unlawful\w*|lawsuits?|lawyers?|sued?|suing|tribunal|court case|tenancies act|liable|liability|liabilities|lease breach|breach\w*)\b/i },
   { what: "blame", pattern: /\b(blame\w*|guilt\w*|culpab\w*|negligen\w*|responsible|responsibility)\b|\b(at|whose|tenant's|landlord's|tenants'|their|nobody's|no one's|anyone's)\s+fault\b/i },
+  // Housing words that put a damp or mould problem on how someone lives.
+  { what: "how someone lives", pattern: /\bpoor(ly)?[ -]air(ing|ed)\b|\blife[ -]?styles?\b/i },
   { what: "a percentage", pattern: /\d\s?%|\b(percent|per cent|percentage)\b/i },
 ];
 

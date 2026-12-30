@@ -67,11 +67,22 @@ describe("words the tool leaves to people", () => {
   it.each([
     "The tenant should pay for this.", "Take it from the deposit.", "Charge them for a new one.", "This is the tenant's fault.",
     "Legally this is wear.", "They are responsible for the hole.", "I am 90% sure.", "It would cost $200.", "The landlord is liable.",
+    "Indoor moisture from poor airing could also cause it.", "The room was poorly aired.", "It points to their lifestyle.", "A life-style matter.",
   ])("stops: %s", (text) => expect(offLimits(text)).not.toBeNull());
   it.each([
     "The outlet has an electrical fault.", "Water got in under the sill.", "The lawn chair left a mark.", "The current drops when it starts.",
     "Caused by the tenant beyond everyday use.", "The parent company replaced it.",
+    "The fan gives poor ventilation.", "Poor airflow from the vent.", "The seal is at the end of its life.",
   ])("allows: %s", (text) => expect(offLimits(text)).toBeNull());
+});
+
+describe("the saved test results", () => {
+  it("still pass the word check, so the published numbers stay true", () => {
+    const saved = JSON.parse(readFileSync(new URL("../eval/results.json", import.meta.url), "utf8"));
+    const reasons = Object.values<any>(saved).flatMap((part) => (part?.cases ?? []).map((c: { reason: string }) => c.reason));
+    expect(reasons.length).toBeGreaterThan(0);
+    expect(reasons.filter((r) => offLimits(r))).toEqual([]);
+  });
 });
 
 describe("what to look at next", () => {
