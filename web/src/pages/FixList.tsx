@@ -5,7 +5,7 @@ import { day, ratingText } from "../desk/format.ts";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
 import { Building } from "../art/index.tsx";
-import { AiTag, Dock, Glass, Glyph, GoldButton, MenuSheet, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, useWide, WaitScreen } from "../kit/index.tsx";
+import { Dock, Glass, Glyph, GoldButton, MenuSheet, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, useWide, WaitScreen } from "../kit/index.tsx";
 import { actions, photoUrl, useInspection } from "../store.ts";
 import { nameOf, roomsOf } from "./Home.tsx";
 import { Locked } from "./Record.tsx";
@@ -83,9 +83,8 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
   );
   const head = (
     <header className="fix-head">
-      <p className="g-dim">Fix before the next tenant</p>
       <h1 data-hero>{all.length === 0 ? (missed.length || left ? "Nothing so far" : "Nothing to fix") : <><b>{all.length}</b> {plural(all.length, "job")}</>}</h1>
-      {all.length > 0 && <div className="fix-tags">{unsafe > 0 && <UnsafeTag>{unsafe} unsafe</UnsafeTag>}{all.some((i) => byAi(inspection.id, i)) && <AiTag>AI suggests trades</AiTag>}</div>}
+      {unsafe > 0 && <span className="sr-only">{unsafe} unsafe</span>}
     </header>
   );
 
@@ -93,7 +92,7 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
     <Screen
       className="fix" title={title} top={top} sideName="Trades"
       side={<div className="fix-side">{head}{filter}</div>}
-      dock={all.length > 0 ? <Dock><RoundButton big name="Print" icon="print" onPress={() => print()} /><GoldButton icon={null} href={`/api/inspections/${inspection.id}/fix-list.csv`}>Download for work orders</GoldButton></Dock> : undefined}
+      dock={all.length > 0 ? <Dock><RoundButton big name="Print" icon="print" onPress={() => print()} /><GoldButton icon={null} href={`/api/inspections/${inspection.id}/fix-list.csv`}>Export</GoldButton></Dock> : undefined}
     >
       {!wide && <>{head}{filter}</>}
       {stale && <p className="fix-line" role="status">{stale} What you see here may be out of date.</p>}
@@ -114,20 +113,18 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
 function Job({ item, ai, onTrade, onPhoto }: { item: Item; ai: boolean; onTrade: () => void; onPhoto: () => void }) {
   const photos = item.moveOut.photos;
   return (
-    <Glass as="li" flat className={isUnsafe(item) ? "fix-job unsafe" : "fix-job"}>
+    <li className={isUnsafe(item) ? "fix-job unsafe" : "fix-job"}>
       <div className="fix-what">
         {isUnsafe(item) && <UnsafeTag />}
         <h2>{item.name}</h2>
-        <p className="g-dim">{item.room}</p>
+        <p>{item.moveOut.note || item.room}</p>
+        {item.moveOut.note && <p className="g-dim">{item.room}</p>}
       </div>
       {photos[0] && <button type="button" className="fix-photo" aria-label={`Open the photos of ${item.name}`} onClick={onPhoto}><img src={photoUrl(photos[0])} alt="" loading="lazy" /></button>}
-      {item.moveOut.note && <p className="fix-note">{item.moveOut.note}</p>}
-      <button type="button" className="fix-trade" data-ai={ai || undefined} aria-haspopup="dialog" aria-label={`Who should do ${item.name}, ${item.room}: ${tradeName(item.trade)}${ai ? ", AI suggests" : ""}`} onClick={onTrade}>
+      <button type="button" className="g-round fix-trade" data-ai={ai || undefined} aria-haspopup="dialog" aria-label={`Who should do ${item.name}, ${item.room}: ${tradeName(item.trade)}${ai ? ", AI suggests" : ""}`} onClick={onTrade}>
         {item.trade ? <TradeIcon trade={item.trade} /> : <Glyph name="plus" />}
-        <span>{item.trade ? tradeName(item.trade) : "Choose a trade"}</span>
-        {ai && <i><Glyph name="star" /></i>}
       </button>
-    </Glass>
+    </li>
   );
 }
 
@@ -140,7 +137,6 @@ function TradeSheet({ item, inspection, onClose }: { item: Item; inspection: Ins
     <Sheet title={item.name} onClose={onClose} actions={done && <Locked id={inspection.id}>Reopen the report to change this</Locked>}>
       {(close) => (
         <>
-          {ai ? <AiTag>{`AI suggests ${tradeName(item.trade).toLowerCase()}`}</AiTag> : <p className="g-dim">Who should do it?</p>}
           <div className="fix-pick" role="group" aria-label="Trade">
             {TRADES.map((t) => {
               const now = item.trade === t.value;
@@ -153,7 +149,7 @@ function TradeSheet({ item, inspection, onClose }: { item: Item; inspection: Ins
                     void act(() => actions.setTrade(inspection.id, item.id, t.value)).then((ok) => { if (ok) { remember(inspection.id, item, t.value); close(); } });
                   }}
                 >
-                  {now && ai && <i className="g-star"><Glyph name="star" /></i>}
+                  {now && ai && <i className="g-says" aria-hidden>AI suggests</i>}
                   {busy && pressed === t.value ? <i className="g-spin" /> : <TradeIcon trade={t.value} />}
                   <span>{t.name}</span>
                 </button>

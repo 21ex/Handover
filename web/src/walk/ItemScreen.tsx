@@ -62,7 +62,7 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
           {locked ? <Finished inspection={inspection} /> : <>
             <RoundButton big name={photos.name} icon="camera" onPress={photos.shoot} />
             {offerSame
-              ? <GoldButton onPress={same} icon={was === 1 ? null : "forward"}>Same as move-in{was !== 1 && !fromLeave && ", next"}</GoldButton>
+              ? <GoldButton onPress={same} icon={was === 1 ? null : "forward"}>Same as move-in</GoldButton>
               : <GoldButton quiet onPress={() => void next()} icon={step.label === "Done" ? "check" : "forward"}>{step.label}</GoldButton>}
           </>}
         </Dock>

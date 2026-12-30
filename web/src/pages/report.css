@@ -8,7 +8,6 @@
   .rep-cover > button { position: absolute; z-index: 1; inset: 0; display: block; width: 100%; border-radius: 10px; transition: scale var(--quick) var(--ease); }
   .rep-cover > button:active { scale: .985; }
   .rep-sheet { position: absolute; z-index: 1; inset: 0; container-type: size; overflow: hidden; border-radius: 10px; background: var(--camera); box-shadow: var(--lift); color: var(--on-camera); text-align: left; }
-  .rep-sheet[data-lit] { background: radial-gradient(62% 48% at 66% 64%, var(--lamp), transparent), var(--camera); }
   .rep-gold, .rep-title, .rep-home { position: absolute; left: 8.5cqw; right: 8.5cqw; display: block; }
   .rep-gold { top: 7.5cqh; height: 1px; background: var(--gold-line); }
   .rep-title { top: 11.5cqh; right: 5cqw; color: var(--on-camera-2); font: 400 max(5.6cqw, 13px)/1.3 var(--font); }
@@ -19,10 +18,12 @@
   .rep-open { position: absolute; z-index: 2; left: 16px; bottom: 18px; min-width: 64px; padding: 8px 16px; border-radius: 20px; font: var(--t-tile); color: var(--on-tag); text-align: center; }
 
   /* ---- Words under it, or in the panel */
-  .rep-words { position: relative; z-index: 2; padding: 26px var(--side-words) 0; }
+  .rep-words { position: relative; z-index: 2; padding: 30px var(--side-words) 0; }
+  @media screen and (max-width: 899px) { .rep .g-main { justify-content: center; padding-bottom: 8px; } .rep-words { text-align: center; } }
   .rep .rep-words h1 { font: var(--t-item); }
   .rep-line { margin-top: 3px; color: var(--ink-2); font: var(--t-body); }
   .rep-left { display: block; margin: 16px -8px 0; padding: 2px 18px; border-radius: var(--r-card); }
+  .rep-see { min-height: 48px; color: var(--ink-2); font: var(--t-read); }
   .rep-about { display: block; color: var(--ink-2); font: var(--t-small); }
   .rep-ask + .rep-ask { margin-top: var(--s-5); }
   .rep-ask h3 { padding-bottom: var(--s-1); color: var(--ink-2); font: var(--t-small-name); }

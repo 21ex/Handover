@@ -39,7 +39,7 @@ export function RoomScreen({ inspection, room, home }: { inspection: Inspection;
             <li key={i.id}>
               <Link to={paths.item(id, i)} className="w-row">
                 <span>{i.name}{twins.has(i.name) && i.moveIn.note && <small>{i.moveIn.note}</small>}{i.moveOut.status === "not_checked" && <small>{i.moveOut.notCheckedReason}</small>}</span>
-                {worthALook(i) && <i className="w-look"><Glyph name="star" /><span className="sr-only">AI suggests a look</span></i>}
+                {worthALook(i) && <i className="w-look"><span aria-hidden>Look</span><span className="sr-only">AI suggests a look</span></i>}
                 <Answer item={i} />
               </Link>
             </li>
@@ -104,7 +104,7 @@ export function RestOfRoom({ inspection, room }: { inspection: Inspection; room:
         </ul>
         {skip.length > 0 && (
           <section className="w-group">
-            <h2>These stay as they are</h2>
+            <h2>Not these</h2>
             <ul className="w-items">{skip.map((i) => <li key={i.id} className="w-row"><span>{i.name}<small>{i.moveIn.rating === null ? "Not rated at move-in" : "Already started"}</small></span></li>)}</ul>
           </section>
         )}

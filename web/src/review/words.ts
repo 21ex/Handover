@@ -57,7 +57,7 @@ export function endOf(inspection: Inspection): End {
   }
   const missed = unseen.length ? `Not checked: ${unseen.length === 1 ? `${unseen[0]!.name} (${unseen[0]!.room})` : n(unseen.length, "item")}` : "";
   if (compared === 0) return say("Nothing to compare", "report", missed, unsafe, unseen.length < s.total ? "No move-in ratings" : "");
-  if (missed) return say(s.toDecide ? "All decided" : "No label to choose", "report", counts, missed);
+  if (missed) return say(s.toDecide ? "All decided" : "No label to choose", "report", missed);
   if (s.toDecide === 0 && s.cannotCompare === 0) return say(s.better ? "Nothing got worse" : "Nothing changed", "report", counts || n(s.total, "item"));
   return say("All done", "report", counts || "No label to choose");
 }

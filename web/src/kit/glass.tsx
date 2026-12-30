@@ -120,9 +120,9 @@ export function GoldButton({ children, to, href, onPress, icon = "forward", firs
 /** Rating 1, wherever it appears. Red, an octagon and the word, so it never rests on colour. */
 export const UnsafeTag = ({ children = "Unsafe" }: { children?: ReactNode }) => <span className="g-unsafe"><Glyph name="unsafe" />{children}</span>;
 
-/** AI's word: "AI suggests damage", in gold with a star, never filled. With `onPress` it opens the reason. `children` replaces the words. */
+/** AI's word: "AI suggests damage", in plain words, with no picture. With `onPress` it opens the reason. `children` replaces the words. */
 export function AiTag({ label, children, onPress }: { label?: Label | null; children?: ReactNode; onPress?: () => void }) {
-  const inside = <><Glyph name="star" /><span>{children ?? (label ? `AI suggests ${labelName(label).toLowerCase()}` : "AI isn’t sure")}</span></>;
+  const inside = <span>{children ?? (label ? `AI suggests ${labelName(label).toLowerCase()}` : "AI isn’t sure")}</span>;
   return onPress ? <button type="button" className="g-ai" aria-haspopup="dialog" onClick={onPress}>{inside}</button> : <p className="g-ai">{inside}</p>;
 }
 
@@ -168,7 +168,7 @@ export function RatingBar({ value, onPick, before = null, suggested = null, name
 }
 
 /**
- * The three labels. `chosen` is the person's, filled gold. `suggested` is AI's, a gold outline with a star, and only the star once a person has decided.
+ * The three labels. `chosen` is the person's, filled gold. `suggested` is AI's: an outline with "AI suggests" in its edge, which stays there when a person picks another.
  * `saving` shows on the tile that was pressed, and none of them move.
  */
 export function ChoiceTiles({ chosen, suggested = null, decided = chosen !== null, saving = null, disabled, onPick }: {
@@ -182,11 +182,11 @@ export function ChoiceTiles({ chosen, suggested = null, decided = chosen !== nul
         const ai = suggested === l.value;
         return (
           <button
-            key={l.value} type="button" className="g-tile g-glass" aria-label={l.name} aria-pressed={chosen === l.value} data-ai={(ai && !decided) || undefined}
+            key={l.value} type="button" className="g-tile g-glass" aria-label={l.name} aria-pressed={chosen === l.value} data-ai={(ai && !decided) || undefined} data-said={ai || undefined}
             aria-busy={saving === l.value || undefined} aria-disabled={still || undefined} aria-describedby={`${ai ? `${id}ai ` : ""}${id}${l.value}`} onClick={() => { if (!still) onPick(l.value); }}
           >
-            {ai && <i className="g-star"><Glyph name="star" /></i>}
-            {saving === l.value ? <i className="g-spin" /> : <Glyph name={l.value} />}
+            {ai && chosen !== l.value && <i className="g-says" aria-hidden>AI suggests</i>}
+            {saving === l.value && <i className="g-spin" />}
             <span>{l.name}</span>
             <span id={id + l.value} hidden>{l.meaning}</span>
           </button>

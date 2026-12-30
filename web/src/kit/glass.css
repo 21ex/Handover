@@ -42,13 +42,13 @@
   .g-top[data-under]::before { opacity: 1; }
   .g-top-title { overflow: hidden; font: var(--t-read-name); text-align: center; text-overflow: ellipsis; white-space: nowrap; }
   .g-progress { display: grid; align-items: center; width: 100%; min-height: 48px; border-radius: var(--r-full); }
-  .g-dashes { display: flex; gap: 4px; }
-  .g-dashes i { flex: 1; height: 4px; border-radius: 2px; background: var(--glass-line); }
+  .g-dashes { display: flex; overflow: hidden; border-radius: 2px; }
+  .g-dashes i { flex: 1; height: 4px; background: var(--glass-line); }
   .g-dashes i[data-done] { background: var(--ink); }
 
   /* ---------------------------------------------------------------- glass and buttons */
   .g-glass { background: var(--glass); box-shadow: var(--glass-edge); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); }
-  .g-glass.flat { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .g-glass.flat { background: var(--flat); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .g-card { min-width: 0; padding: var(--s-5) 22px; border-radius: var(--r-card); }
   .g-round { display: grid; place-items: center; flex: none; width: var(--round); height: var(--round); border-radius: 50%; color: var(--ink); text-align: center; transition: scale var(--quick) var(--ease); }
   .g-round.big { width: var(--go); height: var(--go); }
@@ -56,7 +56,7 @@
   .g-plain { background: var(--glass-press); }
   .g-go { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--s-2); width: 100%; min-width: 0; min-height: var(--go); padding: 8px 22px; border-radius: calc(var(--go) / 2); color: var(--ink); font: var(--t-go); text-align: center; text-decoration: none; transition: scale var(--quick) var(--ease); }
   .g-go > span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-  .g-go.gold { background: var(--gold) var(--gold-flat); box-shadow: var(--gold-edge); color: var(--on-gold); }
+  .g-go.gold { background: var(--go-fill); color: var(--on-go); }
   :is(.g-round, .g-go, .g-tile):not([aria-disabled="true"]):active { scale: .97; }
   @media (hover: hover) {
     :is(.g-round, .g-go, .g-tile, .g-row, .g-photo):not([aria-disabled="true"]):hover { filter: brightness(1.1); }
@@ -78,7 +78,7 @@
   .g-unsafe .g-i { width: 20px; height: 20px; }
   .g-ai { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--ai-word); font: var(--t-tile); text-align: left; white-space: nowrap; }
   button.g-ai { position: relative; min-height: 48px; margin-block: -6px; }
-  .g-ai .g-i { width: 17px; height: 17px; }
+  .g-ai { color: var(--ink-2); }
   .g-dot { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--base, var(--night-base)); font: var(--t-body-name); font-weight: 700; }
   .g-dot[data-rating="none"] { background: none; box-shadow: inset 0 0 0 1.5px var(--glass-ring); }
   .g-dot[data-rating="1"] { background: var(--unsafe-solid); color: var(--on-unsafe); }
@@ -90,7 +90,7 @@
   .g-rates button { position: relative; flex: 1; min-width: 48px; border-radius: 31px; font: var(--t-rate); text-align: center; }
   .g-rates :is(b, small) { display: block; font: inherit; }
   .g-rates small { font: var(--t-rating-word); letter-spacing: 0; }
-  .g-rates button[aria-pressed="true"] { background: var(--gold) var(--gold-flat); box-shadow: var(--gold-edge); color: var(--on-gold); animation: g-press 220ms var(--ease); }
+  .g-rates button[aria-pressed="true"] { background: var(--gold); box-shadow: var(--gold-edge); color: var(--on-gold); animation: g-press 220ms var(--ease); }
   .g-rates button[data-ai] { box-shadow: inset 0 0 0 2px var(--gold-line); color: var(--on-ai); }
   .g-rates button[data-before]::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: currentColor; opacity: .75; }
   .g-rates button:not([aria-disabled="true"], [aria-pressed="true"]):active { background-color: var(--glass-press); }
@@ -99,15 +99,17 @@
   @keyframes g-press { from { transform: scale(.9); } }
 
   /* ---------------------------------------------------------------- the three labels */
-  .g-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-  .g-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; min-width: 0; height: 104px; padding: 0 2px; border-radius: var(--r-tile); color: var(--ink); font: var(--t-tile); text-align: center; transition: scale var(--quick) var(--ease); }
-  .g-tile > .g-i, .g-tile > .g-spin { width: 29px; height: 29px; }
+  .g-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .g-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; min-width: 0; height: 76px; padding: 0 2px; border-radius: 22px; color: var(--ink); font: var(--t-tile); text-align: center; transition: scale var(--quick) var(--ease); }
+  .g-tile { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .g-tile > .g-i { width: 26px; height: 26px; }
+  .g-tile > .g-spin { position: absolute; width: 22px; height: 22px; right: 10px; top: 10px; }
   .g-tile > .g-spin { padding: 0; }
-  .g-star { position: absolute; right: 9px; top: 9px; color: var(--ai-word); }
-  .g-star .g-i { width: 18px; height: 18px; }
+  /* AI's name sits in the edge of the one it suggests, as on a form, so nothing else has to say it. */
+  .g-says { position: absolute; left: 50%; top: 0; translate: -50% -50%; padding: 0 6px; background: var(--base, var(--night-base)); color: var(--ai-word); font: 600 .8125rem/1.25rem var(--font); font-style: normal; white-space: nowrap; }
   .g-tile[data-ai] { background: var(--ai); box-shadow: var(--ai-edge); color: var(--on-ai); }
-  .g-tile[aria-pressed="true"] { background: var(--gold) var(--gold-flat); box-shadow: var(--gold-edge); color: var(--on-gold); animation: g-press 220ms var(--ease); }
-  .g-tile[aria-pressed="true"] .g-star { color: inherit; }
+  .g-tile[aria-pressed="true"] { background: var(--gold); box-shadow: var(--gold-edge); color: var(--on-gold); animation: g-press 220ms var(--ease); }
+  .g-tile[data-said]:not([aria-pressed="true"]) { box-shadow: var(--ai-edge); }
   .g-tile[aria-disabled="true"] { cursor: default; }
   .g-tiles:not(:has([aria-busy])) .g-tile[aria-disabled="true"]:not([aria-pressed="true"]) { opacity: .5; }
   @media screen and (max-width: 359px) { .g-tiles { gap: 6px; } .g-tile { font-size: .875rem; letter-spacing: -.03em; } }

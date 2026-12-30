@@ -8,8 +8,10 @@ import { arrange, type Size } from "./pictures.ts";
 const SIDES = ["moveIn", "moveOut"] as const;
 const NAME: Record<When, string> = { moveIn: "Move-in", moveOut: "Move-out" };
 
-const ratingOf = (item: Item, when: When) => (item[when].rating !== null ? ratingWord(item[when].rating) : when === "moveOut" && item.moveOut.status === "not_checked" ? "Not checked" : "Not rated");
-const Tag = ({ item, when }: { item: Item; when: When }) => <span className="g-tag rv-tag"><b>{NAME[when]}</b> {ratingOf(item, when)}</span>;
+const Tag = ({ item, when }: { item: Item; when: When }) => {
+  const { rating } = item[when];
+  return <span className="g-tag rv-tag">{NAME[when]}{rating !== null && <> <b aria-hidden>{rating}</b><span className="sr-only">{ratingWord(rating)}</span></>}</span>;
+};
 
 /**
  * Both photos together, each with its date's name and rating. They fill their places unless that would cut off nearly a third of the picture.

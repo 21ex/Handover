@@ -49,7 +49,6 @@ export function Building({ rooms, current, onOpen, mini, names, fit }: { rooms: 
         const hit: CSSProperties = { left: of(middle - 0.5, width), top: of(r * STEP + (TALL - STEP) / 2, height), width: of(1, width), height: of(STEP, height), zIndex: rows.length + 3 };
         return (
           <div key={room.name} className="a-place">
-            {room.lit && <i className="a-glow" style={{ ...place, zIndex: 0 }} />}
             <div className="a-at" style={place}><RoomArt name={room.name} lit={room.lit} current={now} /></div>
             {!mini && onOpen && <button type="button" style={hit} aria-label={says(room)} aria-current={now || undefined} onClick={() => onOpen(room.name)} />}
             {names && !mini && <span className="a-name" style={hit} aria-hidden={onOpen ? true : undefined}><span>{room.name}</span></span>}

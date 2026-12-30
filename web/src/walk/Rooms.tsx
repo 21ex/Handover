@@ -68,7 +68,6 @@ function Name({ inspection, rooms, aside }: { inspection: Inspection; rooms: Roo
     <div className="w-title">
       <p className="g-dim">{all ? name : inspection.building}</p>
       <Tag className="w-unit" data-hero>{!all ? name : missed ? `${items.length - missed} of ${items.length} checked` : items.length === 1 ? "Checked" : `All ${items.length} checked`}</Tag>
-      {all && missed > 0 && <p className="g-dim">{missed} couldn’t be checked</p>}
       {!all && <p className="sr-only">{done} of {items.length} {plural(items.length, "item")} checked</p>}
     </div>
   );

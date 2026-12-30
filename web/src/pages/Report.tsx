@@ -34,7 +34,7 @@ function Shell({ inspection, stale, title, line, dock, menu, children, beside, u
   const top = (
     <TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} right={<RoundButton name="More" icon="more" onPress={() => setMore(true)} />} />
   );
-  const words = <>{stale}<h1>{title}</h1><p className="rep-line">{line}</p>{children}</>;
+  const words = <>{stale}<h1>{title}</h1>{line && <p className="rep-line">{line}</p>}{children}</>;
   const all = canFinish(inspection).ok;
   return (
     <>
@@ -77,7 +77,6 @@ function Cover({ inspection, large, under = 0, onOpen }: { inspection: Inspectio
 // ------------------------------------------------------------------ something is missing
 
 type Left = { key: string; to: string; name: string; about: string; does: string };
-const SHOWN = 3;
 
 /** What is left, each with a link to where it gets done. The gold button goes to the first. */
 function NotReady({ inspection, stale }: Says) {
@@ -92,19 +91,16 @@ function NotReady({ inspection, stale }: Says) {
     ...toDecide.map((x) => ({ key: x.id, to: reviewPath(inspection.id, x.id), name: x.name, about: `${x.room}, ${fromTo(x)}`, does: "Decide" })),
   ];
   const line = [unseen > 0 && `${unseen} to check`, toDecide.length > 0 && `${toDecide.length} to decide`].filter(Boolean).join(", ");
-  const most = left.length <= SHOWN + 1 ? left.length : SHOWN;
   const row = (x: Left, full: boolean) => <SheetRow key={x.key} to={x.to} state={x.does}>{x.name}{full && x.about && <small className="rep-about">{x.about}</small>}</SheetRow>;
   const first = left[0];
   return (
     <>
       <Shell
-        inspection={inspection} stale={stale} title="Not ready yet" line={line} under={(most < left.length ? most + 1 : most) * 56 + 26} beside={<Cover inspection={inspection} large />}
-        dock={<Dock>{first && <GoldButton to={first.to}>{toWalk.length ? first.name : toDecide.length === 1 ? "Decide the last one" : "Decide the next one"}</GoldButton>}</Dock>}
+        inspection={inspection} stale={stale} title={line} line="" under={left.length > 1 ? 40 : 0} beside={<Cover inspection={inspection} large />}
+        dock={<Dock>{first && <GoldButton to={first.to}>{toWalk.length ? first.name : "Continue"}</GoldButton>}</Dock>}
       >
-        <nav className="rep-left g-glass flat" aria-label="Still to do">
-          {(wide ? left : left.slice(0, most)).map((x) => row(x, wide))}
-          {!wide && most < left.length && <SheetRow onPress={() => setAll(true)} state={`${left.length - most}`}>More</SheetRow>}
-        </nav>
+        {wide ? <nav className="rep-left g-glass flat" aria-label="Still to do">{left.map((x) => row(x, true))}</nav>
+          : left.length > 1 && <button type="button" className="rep-see" onClick={() => setAll(true)}>See all</button>}
       </Shell>
       {all && <Sheet title="Still to do" onClose={() => setAll(false)}><nav className="g-rows" aria-label="Still to do">{left.map((x) => row(x, true))}</nav></Sheet>}
     </>
@@ -120,17 +116,14 @@ function Ready({ inspection, stale }: Says) {
   const frame = useRef<HTMLIFrameElement>(null);
   const wide = useWide();
   usePrintKey(() => (wide ? printFrame(frame) : setOpen("print")), !open);
-  const s = summarize(inspection.items);
   const asks = beforeYouLeave(inspection.items);
-  const about = [`${s.total} ${plural(s.total, "item")}`, s.unsafe > 0 && `${s.unsafe} unsafe`, s.cannotCompare > 0 && `${s.cannotCompare} can’t be compared`].filter(Boolean).join(", ");
   return (
     <>
       <Shell
-        inspection={inspection} stale={stale} title="Ready to finish" line={about} under={asks.length ? 82 : 0} onOpen={() => setOpen("read")} beside={<Preview inspection={inspection} frame={frame} />}
-        dock={<Dock><GoldButton icon="check" busy={busy} onPress={() => act(() => actions.finish(inspection.id, true))}>Finish the report</GoldButton></Dock>}
+        inspection={inspection} stale={stale} title="Ready" line="" menu={asks.length ? (close) => <SheetRow icon="camera" state={`${asks.length}`} onPress={() => { close(); setThin(true); }}>Worth adding</SheetRow> : undefined} onOpen={() => setOpen("read")} beside={<Preview inspection={inspection} frame={frame} />}
+        dock={<Dock><GoldButton icon="check" busy={busy} onPress={() => act(() => actions.finish(inspection.id, true))}>Finish</GoldButton></Dock>}
       >
         <Problem>{problem}</Problem>
-        {asks.length > 0 && <nav className="rep-left g-glass flat" aria-label="Before you finish"><SheetRow icon="camera" state={`${asks.length}`} onPress={() => setThin(true)}>Worth adding</SheetRow></nav>}
       </Shell>
       {open && <Reader inspection={inspection} print={open === "print"} onClose={() => setOpen(null)} />}
       {thin && (
@@ -216,14 +209,14 @@ function Finished({ inspection, stale }: Says) {
   const extra = (close: () => void) => (
     <>
       <SheetRow icon="print" onPress={() => { close(); print(); }}>Print</SheetRow>
-      <SheetRow icon="download" onPress={() => { close(); void run("html"); }}>Download web page</SheetRow>
-      <SheetRow icon="again" onPress={() => { close(); void reopenIt(); }}>Reopen to change something</SheetRow>
+      <SheetRow icon="download" onPress={() => { close(); void run("html"); }}>Save as web page</SheetRow>
+      <SheetRow icon="again" onPress={() => { close(); void reopenIt(); }}>Reopen</SheetRow>
     </>
   );
   return (
     <>
       <Shell
-        inspection={inspection} stale={stale} title="The report is finished" line={day(inspection.finishedAt)} onOpen={() => setOpen("read")} beside={<Preview inspection={inspection} frame={frame} />} menu={wide ? undefined : extra}
+        inspection={inspection} stale={stale} title="Finished" line={day(inspection.finishedAt)} onOpen={() => setOpen("read")} beside={<Preview inspection={inspection} frame={frame} />} menu={wide ? undefined : extra}
         under={trouble ? 170 : said ? 30 : 0}
         dock={trouble?.kind === "pdf" ? (
           <Dock>

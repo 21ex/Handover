@@ -54,30 +54,22 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
       }
     >
       <header className="rec-head">
-        <p className="g-dim">What was here at move-in</p>
         <h1 data-hero>{nameOf(inspection)}</h1>
         <div className="rec-facts">
           <p>{facts}</p>
-          <button type="button" className="rec-about" aria-haspopup="dialog" onClick={() => setOpen({ what: "about" })}><Glyph name="info" />About this file</button>
+          <button type="button" className="g-round rec-about" aria-label="About this file" aria-haspopup="dialog" onClick={() => setOpen({ what: "about" })}><Glyph name="info" /></button>
         </div>
       </header>
       {stale && <p className="rec-line" role="status"><Glyph name="info" />{stale} What you see here may be out of date.</p>}
-      {unrated.length > 0 && (
-        <button type="button" className="rec-gap g-glass flat" onClick={() => show(`item-${unrated[0]!.id}`)}>
-          <RatingDot rating={null} />
-          <span>{unrated.length <= 2 ? `${unrated.map((i) => `${i.name} (${i.room})`).join(" and ")} ${unrated.length === 1 ? "has" : "have"} no ` : `${unrated.length} items have no `}<span className="rec-keep">move-in rating</span></span>
-          <Glyph name="down" />
-        </button>
-      )}
       {rooms.map((r, n) => (
         <section key={r.name} className="rec-room" id={`room-${n}`} aria-label={r.name}>
           <header>
             <div className="rec-art"><RoomArt name={r.name} lit={r.lit} /></div>
             <h2>{r.name}</h2>
+            <button type="button" className="g-round rec-add" aria-label={`Add an item to ${r.name}`} aria-haspopup="dialog" onClick={() => setOpen({ what: "add", room: r.name })}><Glyph name="plus" /></button>
           </header>
           <Glass flat>
             <ul>{inspection.items.filter((i) => i.room === r.name).sort((a, b) => a.number - b.number).map((i) => <Row key={i.id} item={i} fresh={i.id === added} onOpen={() => setOpen({ what: "item", id: i.id })} />)}</ul>
-            <button type="button" className="rec-add" aria-label={`Add an item to ${r.name}`} aria-haspopup="dialog" onClick={() => setOpen({ what: "add", room: r.name })}><Glyph name="plus" />Add an item</button>
           </Glass>
         </section>
       ))}
@@ -92,14 +84,13 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
 function Row({ item, fresh, onOpen }: { item: Item; fresh: boolean; onOpen: () => void }) {
   const row = useRef<HTMLLIElement>(null);
   useEffect(() => { if (fresh) row.current?.scrollIntoView({ block: "center" }); }, [fresh]);
-  const { rating, note, photos } = item.moveIn;
+  const { rating, photos } = item.moveIn;
   return (
     <li ref={row} id={`item-${item.id}`} data-fresh={fresh || undefined}>
       <button type="button" className="g-row rec-row" aria-haspopup="dialog" onClick={onOpen}>
         <span>
           <b>{item.name}</b>
-          {rating === null && <em>Not rated at move-in</em>}
-          {note && <small>{note}</small>}
+          {rating === null && <small>Not rated</small>}
         </span>
         {photos[0] && <i className="rec-thumb"><img src={photoUrl(photos[0])} alt="" loading="lazy" />{photos.length > 1 && <b>{photos.length}</b>}</i>}
         <RatingDot rating={rating} />

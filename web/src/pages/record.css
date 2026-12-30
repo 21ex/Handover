@@ -2,38 +2,31 @@
 @layer screens {
   .rec-head { padding: 6px var(--side-words) 0; font: var(--t-body); }
   .rec-facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-4); }
-  .rec-about { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; color: var(--ink-2); font: var(--t-read); }
-  .rec-about .g-i { width: 20px; height: 20px; }
+  .rec-about { color: var(--ink-2); margin-right: -10px; }
   @media (hover: hover) { .rec-about:hover, .rec-add:hover { color: var(--ink); } }
   .rec-line { display: flex; gap: 10px; color: var(--ink-2); font: var(--t-read); }
   .rec-line .g-i { width: 20px; height: 20px; margin-top: 2px; }
   .g-main > .rec-line { padding: 0 var(--side-words) 12px; }
-  .rec-gap { display: flex; align-items: center; gap: var(--s-3); min-height: 60px; margin: 6px var(--side) 0; padding: 10px 18px 10px 14px; border-radius: 30px; font: var(--t-read); }
-  .rec-gap > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-
-  .rec-keep { white-space: nowrap; }
 
   /* The picture stands on the card, a little over its edge */
   .rec-room { margin: 26px var(--side) 0; scroll-margin-top: 76px; }
-  .rec-room > header { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; padding: 0 22px 0 10px; margin-bottom: -24px; pointer-events: none; }
+  .rec-room > header { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; padding: 0 8px 0 0; margin-bottom: -14px; pointer-events: none; }
   .rec-art { flex: none; width: 136px; }
-  .rec-room h2 { min-width: 0; padding: 0 0 24px; font: var(--t-item); font-size: 1.75rem; line-height: 2rem; letter-spacing: -.025em; overflow-wrap: break-word; }
+  .rec-room h2 { min-width: 0; padding: 0; font: var(--t-item); font-size: 1.75rem; line-height: 2rem; letter-spacing: -.025em; overflow-wrap: break-word; }
   @media screen and (max-width: 359px) { .rec-art { width: 104px; } .rec-room h2 { font-size: 1.5rem; } }
-  .rec-room .g-card { padding: 26px 20px 6px; }
+  .rec-room .g-card { padding: 22px 8px 0; background: none; }
   .rec-room li + li { border-top: .5px solid var(--glass-line); }
-  .rec-row { min-height: 64px; padding: 12px 0; }
+  .rec-row { min-height: 58px; padding: 9px 0; }
   .rec-row > span:first-child { display: grid; gap: 1px; }
-  .rec-row b { font: var(--t-body-name); }
-  .rec-row em { font: var(--t-read); color: var(--ink); }
+  .rec-row b { font: var(--t-body); }
   .rec-row > span > small { font: var(--t-read); color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  .rec-thumb { position: relative; flex: none; width: 60px; height: 60px; overflow: hidden; border-radius: 16px; background: var(--wash); }
+  .rec-thumb { position: relative; flex: none; width: 44px; height: 44px; overflow: hidden; border-radius: 10px; background: var(--wash); }
   .rec-thumb img { width: 100%; height: 100%; object-fit: cover; }
   .rec-thumb > b { position: absolute; right: 4px; bottom: 4px; min-width: 22px; padding: 1px 6px; border-radius: 11px; background: var(--tag); color: var(--on-tag); font: var(--t-tag); font-style: normal; text-align: center; }
   .rec-room li { position: relative; }
   .rec-room li[data-fresh]::before { content: ""; position: absolute; inset: 0 -20px; background: var(--glass-press); animation: rec-fresh 3s ease-out forwards; pointer-events: none; }
   @keyframes rec-fresh { 60% { opacity: 1; } to { opacity: 0; } }
-  .rec-add { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; border-top: .5px solid var(--glass-line); color: var(--ink-2); font: var(--t-read); }
-  .rec-add .g-i { width: 20px; height: 20px; }
+  .rec-add { margin: 0 -10px 0 auto; color: var(--ink-2); pointer-events: auto; }
 
   .rec-rate { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-4) 0 var(--s-3); font: var(--t-name); }
   .rec-note { margin-bottom: var(--s-4); font: var(--t-body); white-space: pre-line; overflow-wrap: anywhere; }
@@ -56,7 +49,7 @@
     .rec-room { --t-body: 400 1.1875rem/1.625rem var(--font); }
     .rec-room .g-card { padding-inline: 28px; }
     .rec-room > header { padding-left: 18px; }
-    .rec-thumb { width: 96px; height: 72px; }
+    .rec-thumb { width: 72px; height: 54px; }
     .rec-row { min-height: 76px; gap: var(--s-4); }
     .rec .g-dock > div { max-width: 420px; margin-left: auto; }
   }

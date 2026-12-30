@@ -25,11 +25,12 @@ export function Leave({ inspection }: { inspection: Inspection }) {
 
   return (
     <WalkScreen
-      id={id} className="w-list" title="Before you leave" side={<ApartmentPanel inspection={inspection} />} back={{ name: "Back to the building", to: paths.home(id) }}
+      id={id} className="w-list" side={<ApartmentPanel inspection={inspection} />} back={{ name: "Back to the building", to: paths.home(id) }}
       dock={<Dock><GoldButton to={on.path}>{on.label}</GoldButton></Dock>}
     >
       <div className="w-lead">
-        <h1>{asks.length ? `${asks.length} ${plural(asks.length, "thing")} to look at` : missed.length ? `${missed.length} not checked` : "Nothing is missing"}</h1>
+        <h1>Before you leave</h1>
+        {!asks.length && !missed.length && <p>Nothing is missing</p>}
         {waiting > 0 && <p>{waiting} {plural(waiting, "change")} still to send. {signal ? "Keep this page open." : "They go by themselves when you have signal."}</p>}
       </div>
       {groups.map((g) => (

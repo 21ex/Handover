@@ -92,11 +92,11 @@ export function MenuSheet({ inspection, current, onClose, children }: { inspecti
   return (
     <Sheet title={inspection.unit} onClose={onClose}>
       <nav className="g-rows" aria-label="This apartment">
-        <SheetRow icon="record" to={at} current={current === "record"} state={`${s.total} ${plural(s.total, "item")}`}>What was here at move-in</SheetRow>
+        <SheetRow icon="record" to={at} current={current === "record"}>Move-in</SheetRow>
         <SheetRow icon="compare" to={`${at}/review`} current={current === "review"} done={ready} state={left > 0 ? `${left} left` : undefined}>What changed</SheetRow>
-        <SheetRow icon="maintenance" to={`${at}/fix`} current={current === "fix"} state={jobs ? `${jobs} ${plural(jobs, "job")}` : undefined}>Fix list</SheetRow>
-        <SheetRow icon="file" to={`${at}/report`} current={current === "report"} done={Boolean(inspection.finishedAt)} state={inspection.finishedAt ? undefined : ready ? "Ready" : "Not yet"}>Report</SheetRow>
-        <SheetRow icon="star" to="/accuracy">How well the AI does</SheetRow>
+        <SheetRow icon="maintenance" to={`${at}/fix`} current={current === "fix"} state={jobs ? `${jobs}` : undefined}>Fix list</SheetRow>
+        <SheetRow icon="file" to={`${at}/report`} current={current === "report"} done={Boolean(inspection.finishedAt)}>Report</SheetRow>
+        <SheetRow icon="score" to="/accuracy">AI accuracy</SheetRow>
         {children}
       </nav>
     </Sheet>

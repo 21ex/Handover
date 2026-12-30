@@ -1,5 +1,5 @@
 /* Handover tokens. Names say the job, never the colour. Raw colours live in this file and nowhere else.
-   One theme, dark: glass over a night sky, and rooms whose light comes on. Gold means go, or chosen by a person. Red is Unsafe and nothing else. */
+   One theme, dark and flat, so the only light on the screen is a room's. Gold means lit, or chosen by a person. White is the way on. Red is Unsafe and nothing else. */
 
 /* ------------------------------------------------------------------ everything that is not a colour */
 :root {
@@ -66,37 +66,39 @@
   color-scheme: dark;
 
   /* The three backgrounds. Each has a plain colour under it, which is what words are measured against at the edges. */
-  --night: radial-gradient(120% 60% at 50% 108%, #3a2d6b 0, #3a2d6b00 70%), radial-gradient(90% 46% at 78% 8%, #2c4c9a 0, #2c4c9a00 72%), linear-gradient(#141c44, #0a0e22 62%, #120f2a);
-  --night-base: #0d1230; --night-end: #0c0f26;
-  --alarm: radial-gradient(100% 50% at 50% 34%, #a3261c 0, #a3261c00 75%), linear-gradient(#3a0d12, #14060c 70%);
-  --alarm-base: #26090f; --alarm-end: #14060c;
-  --glow: radial-gradient(100% 56% at 50% 46%, #8a5426 0, #8a542600 74%), linear-gradient(#1b1a3c, #0d0d22 75%);
-  --glow-base: #1a1733; --glow-end: #0d0d22;
-  --lamp: #ffb45447;          /* the light round a lit room */
+  --night: #0e0e10;
+  --night-base: #0e0e10; --night-end: #0e0e10;
+  --alarm: #4a100c;
+  --alarm-base: #4a100c; --alarm-end: #4a100c;
+  --glow: #0e0e10;
+  --glow-base: #0e0e10; --glow-end: #0e0e10;
+  --bloom: #ffc56a99;         /* the moment a light comes on, and never after it */
 
   /* Glass */
-  --glass: linear-gradient(145deg, #ffffff30, #ffffff12 45%, #ffffff1c);
-  --glass-edge: inset 0 0 0 .5px #ffffff38, inset 1.2px 1.2px 1px -.5px #ffffff80, inset -1px -1px 1px -.5px #ffffff40, 0 10px 30px #00000055;
-  --glass-press: #ffffff1f;
-  --glass-line: #ffffff2e;    /* between two rows on glass */
+  --glass: #ffffff1f;
+  --glass-edge: inset 0 0 0 .5px #ffffff1f;
+  --flat: #1b1b1e;            /* a group of rows: only a step up from the screen, with no edge */
+  --glass-press: #ffffff1a;
+  --glass-line: #ffffff1f;    /* between two rows on glass */
   --glass-ring: #ffffff8c;    /* an empty ring: still to do */
-  --sheet: linear-gradient(145deg, #ffffff26, #ffffff0d 45%, #ffffff14), #161a40d9;   /* a sheet lies over anything, a white photo too */
-  --tag: #1014208c; --on-tag: #ffffff;
+  --sheet: #1c1c1fe6;   /* a sheet lies over anything, a white photo too */
+  --tag: #0e0e1099; --on-tag: #ffffff;
 
-  /* Gold: go, or chosen. AI's is an outline with a star. */
-  --gold: linear-gradient(#ffd977, #f7b93c); --gold-flat: #f9c04c; --on-gold: #241700;
-  --gold-edge: inset 0 1px 0 #ffffff99, 0 10px 34px #f7b93c55;
-  --gold-line: #ffd066; --gold-glow: #ffc95c99;
-  --ai: linear-gradient(145deg, #ffd77066, #f7b93c2e 60%, #ffd77047); --ai-edge: inset 0 0 0 2px #ffd066, 0 8px 34px #f7b93c4d; --on-ai: #ffe6a6; --ai-word: #ffd066;
+  /* The way on is white. Gold is lit, or chosen. AI's is only an outline, with its name on the edge. */
+  --go-fill: #ffffff; --on-go: #0e0e10;
+  --gold: #ffc554; --gold-flat: #ffc554; --on-gold: #1f1500;
+  --gold-edge: none;
+  --gold-line: #ffc554;
+  --ai: #ffffff00; --ai-edge: inset 0 0 0 1.5px #ffc554; --on-ai: #ffffff; --ai-word: #ffc554;
 
-  --frame: #0d1230; --frame-hover: #1d2450;
-  --board: #171d42; --board-hover: #20284f; --wash: #252d5a; --field: #0f1433;
+  --frame: #0e0e10; --frame-hover: #1f1f23;
+  --board: #1b1b1e; --board-hover: #26262a; --wash: #26262a; --field: #0e0e10;
 
   /* Words */
   --ink: #ffffff; --ink-2: #ffffffb8; --pencil: #ffe6a6; --frame-text: #ffffff; --frame-text-2: #ffffffb8;
 
   /* Lines */
-  --line: #ffffff2e; --line-strong: #ffffff4d; --line-control: #8d95c4; --blank: #8d95c4; --pencil-line: #ffd066; --board-edge: #ffffff2e; --open: #ffffff;
+  --line: #ffffff2e; --line-strong: #ffffff4d; --line-control: #8e8e95; --blank: #8e8e95; --pencil-line: #ffd066; --board-edge: #ffffff2e; --open: #ffffff;
 
   --action: #f9c04c; --action-hover: #ffd977; --on-action: #241700; --on-action-2: #4a3200;
   --chosen: #f9c04c; --on-chosen: #241700;
@@ -104,8 +106,8 @@
   /* Unsafe, and nothing else. White on this red is 3.3 to 1, so its words are dark. */
   --unsafe: #ff9384; --unsafe-solid: #ff4b3a; --on-unsafe: #1f0402;
 
-  --mark: #ffd0664d; --focus: #ffffff; --focus-gap: #0d1230;
-  --scrim: #0508189e;
+  --mark: #ffd0664d; --focus: #ffffff; --focus-gap: #0e0e10;
+  --scrim: #000000a3;
   --photo-line: #ffffff24;
   --lift: 0 0 0 .5px #ffffff38, 0 24px 60px #000000a6;
 
@@ -158,8 +160,8 @@
     --key: #ffffff; --key-on-action: #ffffff; --select-arrow: none; --photo-label: #ffffff; --on-photo-label: #000000;
     --divider: #ffffff; --on-divider: #000000; --camera: #ffffff; --camera-stage: #ffffff; --on-camera: #000000; --on-camera-2: #444a50;
     --paper: #ffffff; --on-paper: #000000; --paper-line: #a3a9b0;
-    --night: none; --night-base: #ffffff; --night-end: #ffffff; --alarm: none; --alarm-base: #ffffff; --alarm-end: #ffffff; --glow: none; --glow-base: #ffffff; --glow-end: #ffffff; --lamp: #ffffff00;
-    --glass: none; --glass-edge: inset 0 0 0 1px #a3a9b0; --glass-press: #ffffff; --glass-line: #cfd3d7; --glass-ring: #6b7279; --sheet: #ffffff; --tag: #ffffff; --on-tag: #000000;
-    --gold: none; --gold-flat: #ffffff; --on-gold: #000000; --gold-edge: inset 0 0 0 2px #000000; --gold-line: #000000; --gold-glow: #ffffff00; --ai: none; --ai-edge: inset 0 0 0 1px #6b7279; --on-ai: #50565d; --ai-word: #50565d;
+    --night: none; --night-base: #ffffff; --night-end: #ffffff; --alarm: none; --alarm-base: #ffffff; --alarm-end: #ffffff; --glow: none; --glow-base: #ffffff; --glow-end: #ffffff; --bloom: #ffffff00;
+    --glass: none; --flat: #ffffff; --glass-edge: inset 0 0 0 1px #a3a9b0; --glass-press: #ffffff; --glass-line: #cfd3d7; --glass-ring: #6b7279; --sheet: #ffffff; --tag: #ffffff; --on-tag: #000000;
+    --gold: none; --gold-flat: #ffffff; --on-gold: #000000; --gold-edge: inset 0 0 0 2px #000000; --gold-line: #000000; --go-fill: #ffffff; --on-go: #000000; --ai: none; --ai-edge: inset 0 0 0 1px #6b7279; --on-ai: #50565d; --ai-word: #50565d;
   }
 }

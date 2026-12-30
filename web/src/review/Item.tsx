@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { needsDecision } from "../../../shared/compare.ts";
 import { LABELS, labelName, type Inspection, type Item, type Label, type When } from "../../../shared/types.ts";
-import { RoomArt } from "../art/index.tsx";
+import { RoomArt, roomKind } from "../art/index.tsx";
 import { Problem, useAct } from "../desk/Page.tsx";
 import { AiTag, ChoiceTiles, Glyph, GoldButton, UnsafeTag } from "../kit/index.tsx";
 import { actions } from "../store.ts";
@@ -80,17 +80,16 @@ function Words({ inspection, item, say, chosen, slow, cleared, note, onAi, onNot
   const twins = inspection.items.filter((i) => i.name === item.name && i.room === item.room).length > 1;
   return (
     <div className="rv-words">
-      <div className="rv-line" data-two={line?.under ? true : undefined}>
+      <div className="rv-line">
         {unsafe && <UnsafeTag />}
-        {(!unsafe || pictured) && <p className="rv-where" dir="auto">{item.room}{twins && `, item ${item.number}`}</p>}
+        {pictured || twins || roomKind(item.room) === "room" ? <p className="rv-where" dir="auto">{item.room}{twins && `, item ${item.number}`}</p> : !unsafe && <span className="sr-only">{item.room}</span>}
         {none ? <p className="rv-none">{none}</p> : line && (
-          <span className="rv-ai" data-quiet={!line.gold || undefined} data-busy={say.state === "waiting" && !slow && !chosen ? true : undefined}><AiTag onPress={onAi}>{line.text}{line.under && <> <span className="rv-under">{line.under}</span></>}</AiTag></span>
+          <span className="rv-ai" data-quiet={!line.gold || undefined} data-busy={say.state === "waiting" && !slow && !chosen ? true : undefined}><AiTag onPress={onAi}>{line.gold || line.under ? <><span className="sr-only">{line.text} {line.under}</span><span aria-hidden>Why?</span></> : line.text}</AiTag></span>
         )}
       </div>
       <h1 id="rv-name" tabIndex={-1} data-size={sizeOf(item.name)} title={item.name.length > 40 ? item.name : undefined} dir="auto">{item.name}</h1>
       {written && <p className="rv-note" ref={box} dir="auto">{written}</p>}
-      {!pictured && <p className="rv-went">{unsafe && `${item.room}, `}{ratingsLine(item)}</p>}
-      {before && <p className="rv-was" ref={was} dir="auto"><b>Move-in</b> {before}</p>}
+      {(before || !pictured) && <p className="rv-was" ref={was} dir="auto">{!pictured && <span>{ratingsLine(item)}</span>}{before && <span><span className="sr-only">Move-in: </span>Was: {before}</span>}</p>}
       {(over || wasOver) && <button type="button" className="rv-text" onClick={onNotes}>Read all of it</button>}
       {cleared && !chosen && <p className="rv-cleared" role="status">{cleared}</p>}
       {chosen && note.text && <p className="rv-why" dir="auto"><Glyph name="pencil" /><span>{note.text}</span></p>}
@@ -104,7 +103,7 @@ function Tiles({ item, say, chosen, onPick }: Pick<ItemProps, "item" | "say" | "
   return (
     <div className="rv-tiles" data-four={four || undefined}>
       <ChoiceTiles chosen={chosen?.label ?? null} suggested={chosen ? chosen.suggested : say.state === "agree" ? say.label : null} decided={chosen !== null} onPick={onPick} />
-      {four && <button type="button" className="g-tile g-glass" aria-pressed={chosen !== null && chosen.label === null} onClick={() => onPick(null)}><Glyph name="compare" /><span>{nothingNew}</span></button>}
+      {four && <button type="button" className="g-tile g-glass" aria-pressed={chosen !== null && chosen.label === null} onClick={() => onPick(null)}><span>{nothingNew}</span></button>}
     </div>
   );
 }
@@ -114,7 +113,7 @@ function Settled({ chosen }: { chosen: Chosen }) {
   const name = chosen.label ? labelName(chosen.label) : nothingNew;
   return (
     <div className="rv-tiles rv-settled" role="img" aria-label={`Chosen: ${name}`}>
-      {chosen.label ? <div className="g-tiles">{LABELS.map((l) => <div key={l.value} className="g-tile" data-chosen={l.value === chosen.label || undefined}><Glyph name={l.value} /><span>{l.name}</span></div>)}</div>
+      {chosen.label ? <div className="g-tiles">{LABELS.map((l) => <div key={l.value} className="g-tile" data-chosen={l.value === chosen.label || undefined}><span>{l.name}</span></div>)}</div>
         : <div className="g-tile" data-chosen><Glyph name="check" /><span>{name}</span></div>}
     </div>
   );

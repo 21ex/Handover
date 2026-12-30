@@ -1,12 +1,12 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { questionFor } from "../../../shared/compare.ts";
 import { LABELS, labelName, type Health, type Inspection, type Item, type Label } from "../../../shared/types.ts";
 import { Problem, useAct } from "../desk/Page.tsx";
-import { GoldButton, Sheet, SheetRow } from "../kit/index.tsx";
+import { GoldButton, Sheet } from "../kit/index.tsx";
 import { actions } from "../store.ts";
 import type { Say } from "./suggest.ts";
 import { useAfter } from "./useReview.ts";
-import { aiOffLine, alsoLine, heldBack, lowerFirst, moveInEvidence, readsLine, twoAnswers, type AiLine, type Chosen } from "./words.ts";
+import { aiOffLine, alsoLine, heldBack, lowerFirst, readsLine, twoAnswers, type AiLine, type Chosen } from "./words.ts";
 
 /** AI's own sentences get the apostrophes the rest of the page has. */
 const Said = ({ children }: { children: string }) => <>{children.replace(/(\p{L})'(\p{L})/gu, "$1’$2")}</>;
@@ -16,6 +16,7 @@ export function AiSheet({ inspection, item, ai, say, line, chosen, slow, ask, on
   inspection: Inspection; item: Item; ai: Health["ai"] | null; say: Say; line: AiLine; chosen: Chosen | null; slow: boolean;
   ask: { run: () => void; busy: boolean; problem: string }; onAgree: (label: Label) => void; onClose: () => void;
 }) {
+  const [more, setMore] = useState(false);
   const s = say.state === "agree" || say.state === "unsure" ? say.s : null;
   const two = s && twoAnswers(s);
   const finished = Boolean(inspection.finishedAt);
@@ -36,35 +37,34 @@ export function AiSheet({ inspection, item, ai, say, line, chosen, slow, ask, on
         {say.state === "failed" && <p className="rv-reason"><Said>{say.why}</Said></p>}
         {say.state === "waiting" && <p className="rv-reason">{slow ? "It’s taking longer than it should." : "It’s comparing both notes."} You can choose without it.</p>}
         {!s && chosen?.suggested && <p className="rv-reason">What it said was for an earlier note or rating.</p>}
-        {s && s.evidence.length > 0 && <div><h3>Words it used</h3>{s.evidence.map((e, x) => <blockquote key={x} dir="auto">“{e.quote}” <small>{e.when === "moveIn" ? "Move-in" : "Move-out"}</small></blockquote>)}</div>}
-        {facts.length > 0 && <div><h3>How it was checked</h3>{facts.map((f) => <p key={f}><Said>{f}</Said></p>)}</div>}
-        {s?.checkNext && <div><h3>To be sure</h3><p><Said>{s.checkNext}</Said></p></div>}
-        <Photos inspection={inspection} item={item} ai={ai} />
-        <p className="rv-quiet">{moveInEvidence(item)}</p>
+        <Photos inspection={inspection} item={item} ai={ai} more={more} />
+        {more && s && s.evidence.length > 0 && <div><h3>Words it used</h3>{s.evidence.map((e, x) => <blockquote key={x} dir="auto">“{e.quote}” <small>{e.when === "moveIn" ? "Move-in" : "Move-out"}</small></blockquote>)}</div>}
+        {more && facts.length > 0 && <div><h3>How it was checked</h3>{facts.map((f) => <p key={f}><Said>{f}</Said></p>)}</div>}
+        {more && s?.checkNext && <div><h3>To be sure</h3><p><Said>{s.checkNext}</Said></p></div>}
+        {!more && s && <button type="button" className="rv-text" onClick={() => setMore(true)}>More</button>}
         <Problem>{ask.problem}</Problem>
-        <div className="g-rows"><SheetRow icon="star" to="/accuracy">How well the AI does</SheetRow></div>
       </div>
     </Sheet>
   );
 }
 
 /** What AI saw in the two photos, and a way to look again. */
-function Photos({ inspection, item, ai }: { inspection: Inspection; item: Item; ai: Health["ai"] | null }) {
+function Photos({ inspection, item, ai, more }: { inspection: Inspection; item: Item; ai: Health["ai"] | null; more: boolean }) {
   const { act, busy, problem } = useAct();
   const c = item.photoCheck;
   const ready = ai?.ready === true && !inspection.finishedAt;
   const both = item.moveIn.photos.length > 0 && item.moveOut.photos.length > 0;
   const slow = useAfter(Date.parse(item.updatedAt) + 90_000 - Date.now(), both && !c && ready, item.id);
   if (!both || (!c && !ready)) return null;
-  const again = ready && (c || slow) && <button type="button" className="rv-text" aria-disabled={busy || undefined} onClick={() => void act(() => actions.checkPhotos(inspection.id, item.id))}>{busy ? "Comparing" : "Compare again"}</button>;
+  const again = more && ready && (c || slow) && <button type="button" className="rv-text" aria-disabled={busy || undefined} onClick={() => void act(() => actions.checkPhotos(inspection.id, item.id))}>{busy ? "Comparing" : "Compare again"}</button>;
   let found: ReactNode;
   if (!c) found = <p>{slow ? "AI hasn’t compared them yet." : "AI is comparing them."}</p>;
   else if (c.status === "failed") found = <p>{c.mismatch || "AI didn’t compare them."}</p>;
   else found = <>
     {c.sameView !== "yes" && <p>{c.sameView === "no" ? "They don’t show the same view." : "They only partly show the same view."}</p>}
-    {c.differences.length > 0 ? <ul>{c.differences.map((d, x) => <li key={x}><Said>{d.what}</Said>{d.where && <small> <Said>{d.where}</Said></small>}{!d.alsoInNote && <em>Not in the note</em>}</li>)}</ul> : c.sameView !== "no" && <p>No clear difference.</p>}
-    {c.mismatch && <p><Said>{c.mismatch}</Said></p>}
-    {c.checkNext && <p>To be sure: <Said>{lowerFirst(c.checkNext)}</Said></p>}
+    {c.differences.length > 0 ? <ul>{c.differences.map((d, x) => <li key={x}><Said>{d.what}</Said>{more && d.where && <small> <Said>{d.where}</Said></small>}{!d.alsoInNote && <em>Not in the note</em>}</li>)}</ul> : c.sameView !== "no" && <p>No clear difference.</p>}
+    {more && c.mismatch && <p><Said>{c.mismatch}</Said></p>}
+    {more && c.checkNext && <p>To be sure: <Said>{lowerFirst(c.checkNext)}</Said></p>}
   </>;
   return <div><h3>In the photos</h3>{found}{again}<Problem>{problem}</Problem></div>;
 }

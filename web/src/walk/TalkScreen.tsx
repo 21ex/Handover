@@ -51,9 +51,7 @@ function Listen({ inspection, room, talk }: { inspection: Inspection; room: Room
       <div className="w-lead w-middle">
         <span className="w-orb" data-on={listening || talk.waiting || undefined} aria-hidden><Glyph name="mic" /></span>
         <h1>{off ? "AI is off" : listening ? "Listening" : talk.waiting ? (signal ? "Making the list" : "No signal") : "Say what you see"}</h1>
-        <p className="g-dim" role="status">{off ? "Talking needs it. Going item by item works the same."
-          : talk.waiting ? (signal ? "Matching your words to items" : "Your words are saved. The list comes when signal does.")
-          : "Each item and its rating, in any order."}</p>
+        <p className="g-dim" role="status">{talk.waiting && !signal ? "Your words are saved" : ""}</p>
       </div>
       {(speech.problem || talk.problem) && <p className="w-problem" role="alert">{talk.problem || speech.problem}</p>}
       {talk.waiting ? <p className="w-said">{talk.words}</p> : (!off || some) && (

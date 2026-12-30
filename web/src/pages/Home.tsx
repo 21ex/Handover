@@ -26,10 +26,10 @@ export const nameOf = (i: Inspection) => i.unit || i.building || i.sourceFile;
 function whatIsNext(inspection: Inspection, rooms: BuildingRoom[]): string {
   const s = summarize(inspection.items);
   const left = s.toDecide - s.decided;
-  if (inspection.finishedAt) return "Report finished";
-  if (s.entered < s.total) return `Next: ${rooms.find((r) => !r.lit)!.name}`;
-  if (left > 0) return `${left} ${plural(left, "change")} to decide`;
-  return canFinish(inspection).ok ? "Ready for the report" : "Nothing in it yet";
+  if (inspection.finishedAt) return "Finished";
+  if (s.entered < s.total) return `${rooms.filter((r) => r.lit).length} of ${rooms.length} rooms`;
+  if (left > 0) return `${left} to decide`;
+  return canFinish(inspection).ok ? "Ready" : "Empty";
 }
 
 export default function Home(_: { id: string; room?: string }) {
@@ -161,15 +161,13 @@ function Card({ inspection, onMore }: { inspection: Inspection; onMore: () => vo
   const wide = rows.some((r) => r.length === 2) ? 2.11 : 1.11;
   const shape = Math.max(0.5, wide / ((rows.length - 1) * 0.612 + 0.98));
   return (
-    <li className="home-card g-glass flat" data-done={Boolean(inspection.finishedAt) || undefined}>
+    <li className="home-card" data-done={Boolean(inspection.finishedAt) || undefined}>
       <Link to={`/i/${inspection.id}/walk`} className="home-open">
         <span className="home-art" style={{ "--shape": shape } as CSSProperties}><Building mini rooms={rooms} /></span>
         <span className="home-words">
-          {inspection.building && inspection.unit && <small>{inspection.building}</small>}
           <b>{nameOf(inspection)}</b>
           <span className="g-dim">{whatIsNext(inspection, rooms)}</span>
         </span>
-        <i className="home-go"><Glyph name={inspection.finishedAt ? "check" : "forward"} /></i>
       </Link>
       <button type="button" className="g-round home-more" aria-label={`More about ${nameOf(inspection)}`} aria-haspopup="dialog" onClick={onMore}><Glyph name="more" /></button>
     </li>
@@ -197,7 +195,7 @@ function AppSheet({ health, onClose }: { health: Health | null; onClose: () => v
   const wide = useWide(); // on a phone there is no need to say how to open it on a phone
   return (
     <Sheet title="Handover" onClose={onClose}>
-      <SheetRow icon="star" to="/accuracy" state={health ? (health.ai.ready ? "AI is on" : "AI is off") : undefined}>How well the AI does</SheetRow>
+      <SheetRow icon="score" to="/accuracy" state={health ? (health.ai.ready ? "On" : "Off") : undefined}>AI accuracy</SheetRow>
       {health && !health.ai.ready && <p className="home-note">{health.ai.why} Everything else works.</p>}
       {wide && <PhoneAddress address={phoneAddress(health)} />}
     </Sheet>
