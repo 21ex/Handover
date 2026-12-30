@@ -40,11 +40,11 @@ export function HowChecked({ s, why, again }: { s: Suggestion; why?: boolean; ag
   const held = heldBack(s);
   return (
     <>
-      {why && <p data-ai><Plain>{s.reason}</Plain></p>}
+      {why && <p data-ai><Plain ai>{s.reason}</Plain></p>}
       {readsLine(s) && !why && <p>{readsLine(s)}</p>}
       {held && <p>{held}</p>}
       {alsoLine(s) && <p>{alsoLine(s)}</p>}
-      {s.checkNext && <p><b>To be sure:</b> <Plain>{lowerFirst(s.checkNext)}</Plain></p>}
+      {s.checkNext && <p><b>To be sure:</b> <Plain ai>{lowerFirst(s.checkNext)}</Plain></p>}
       <ul className="rv-checks">
         {s.checks.map((c, n) => <li key={n}><b>{c.name}: {c.passed ? "yes" : "no"}</b>{c.detail && c.detail !== held && <span>{c.detail}</span>}</li>)}
       </ul>
@@ -71,10 +71,10 @@ export function PhotoFindings({ inspection, item, ai }: { inspection: Inspection
       {c.sameView === "no" && <p><b>The two photos don’t show the same view, so compare them with care.</b></p>}
       {c.sameView === "partly" && <p>The two photos only partly show the same view.</p>}
       {c.differences.length > 0
-        ? <ol className="rv-found">{c.differences.map((d, n) => <li key={n}><Plain>{d.what}</Plain>{d.where && <span className="k-2"> <Plain>{d.where}</Plain></span>}{!d.alsoInNote && <b> Not in the note.</b>}</li>)}</ol>
+        ? <ol className="rv-found">{c.differences.map((d, n) => <li key={n}><Plain ai>{d.what}</Plain>{d.where && <span className="k-2"> <Plain ai>{d.where}</Plain></span>}{!d.alsoInNote && <b> Not in the note.</b>}</li>)}</ol>
         : c.sameView !== "no" && <p>It found no clear difference between them.</p>}
-      {c.mismatch && <p><Plain>{c.mismatch}</Plain></p>}
-      {c.checkNext && <p><b>To be sure:</b> <Plain>{lowerFirst(c.checkNext)}</Plain></p>}
+      {c.mismatch && <p><Plain ai>{c.mismatch}</Plain></p>}
+      {c.checkNext && <p><b>To be sure:</b> <Plain ai>{lowerFirst(c.checkNext)}</Plain></p>}
       {again}
       <Problem>{problem}</Problem>
     </>
