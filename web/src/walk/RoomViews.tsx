@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { plural, worthALook } from "../../../shared/compare.ts";
 import type { Inspection, Item, Rating } from "../../../shared/types.ts";
+import { lightOf } from "../art/index.tsx";
 import { Dock, Glyph, GoButton, RatingBar, RatingDot, RoundButton, Sheet, SheetRow } from "../kit/index.tsx";
 import { enter } from "../store.ts";
 import { Link } from "../ui.tsx";
@@ -8,7 +9,7 @@ import { getExtra, setExtra } from "./db.ts";
 import { useKept } from "./kept.ts";
 import { Finished, RoomCard, TextBox, WalkScreen } from "./parts.tsx";
 import { ApartmentPanel, useWayOn } from "./Rooms.tsx";
-import { isDone, isStarted, moveOn, nextRoom, paths, roomsOf, type RoomInfo } from "./where.ts";
+import { isDone, isLit, isStarted, moveOn, nextRoom, paths, roomsOf, type RoomInfo } from "./where.ts";
 
 const restKey = (id: string, room: string) => `rest/${id}/${room}`;
 /** Nothing entered yet, so marking it can't overwrite anything. */
@@ -28,6 +29,7 @@ export function RoomScreen({ inspection, room, home }: { inspection: Inspection;
     <WalkScreen
       id={id} side={<ApartmentPanel inspection={inspection} current={room.name} />} back={home ? undefined : { name: "Back to the building", to: paths.home(id) }}
       right={!locked && <RoundButton name="More for this room" icon="more" onPress={() => setMore(true)} />}
+      light={lightOf(room.name, isLit(room))}
       dock={<Dock>{locked ? <Finished inspection={inspection} /> : <>{left && <RoundButton big name="Talk through the room" icon="mic" to={paths.room(id, room.name, "talk")} />}{left ? <GoButton to={paths.item(id, left)}>{left.name}</GoButton> : <GoButton to={on.path}>{on.label}</GoButton>}</>}</Dock>}
     >
       <RoomCard

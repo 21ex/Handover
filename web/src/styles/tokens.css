@@ -1,5 +1,5 @@
 /* Handover tokens. Names say the job, never the colour. Raw colours live in this file and nowhere else.
-   One theme, navy, with a panel one step lighter. Ice blue is AI's word or a person's choice, white is the way on, coral is Unsafe. The only warm light is a room's. */
+   One theme: navy, lit by the picture on the screen, with clear glass floating over it. Ice blue is AI's word or a person's choice, white is the way on, coral is Unsafe. The only warm light is a room's. */
 
 /* ------------------------------------------------------------------ everything that is not a colour */
 :root {
@@ -33,14 +33,16 @@
 
   /* Space */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
-  --side: 20px;         /* everything starts here: words, rows, buttons, photos */
-  --side-words: 20px;
-  --side-photo: 20px;
+  --inset: 10px;        /* between the glass and the edge of the screen */
+  --pad: 18px;          /* inside the glass */
+  --side: 28px;         /* so every word and button starts here */
+  --side-words: 28px;
+  --side-photo: 10px;
 
   /* Shape */
-  /* One family: the panel, what lies in it, and a photo. */
-  --r-sheet: 24px; --r-card: 16px; --r-photo: 16px; --r-meet: 4px; --r-tile: 14px; --r-field: 14px; --r-full: 999px;
-  --r-panel: 16px; --r-control: 14px; --r-small: 10px;
+  /* Round, and each one follows the curve of the one around it: the glass, a group or a photo, a tile. Buttons are circles and pills. */
+  --r-sheet: 38px; --r-card: 26px; --r-photo: 30px; --r-meet: 6px; --r-tile: 22px; --r-field: 22px; --r-full: 999px;
+  --r-panel: 26px; --r-control: 999px; --r-small: 14px;
 
   /* Sizes that more than one part has to agree on */
   --round: 48px;        /* a round button, and the least a finger gets */
@@ -67,32 +69,37 @@
   color-scheme: dark;
 
   --base: #0b1825;
-  --night: radial-gradient(110% 46% at 50% 32%, #0f2844, #0b1825) #0b1825;
-  --panel: #12273b; --panel-edge: inset 0 1px 0 #ffffff14;          /* the panel at the foot of every screen, and sheets */
+  --night: radial-gradient(120% 50% at 50% 30%, #14355a, #0b1825) #0b1825;
+  /* A pane of glass: a faint shine over a navy tint, a rim that catches the light at two corners, and a soft shadow. Blur is in glass.css. */
+  --pane: linear-gradient(165deg, #ffffff21, #ffffff08 42%, #ffffff12) #10253a99;
+  --pane-rim: linear-gradient(150deg, #ffffffa6, #ffffff26 26%, #ffffff0f 60%, #ffffff66);
+  --pane-lift: 0 18px 48px #03080e73;
   --bloom: #ffc56a99;         /* the moment a room's light comes on, and never after it */
 
   /* Glass */
-  --glass: #1b3650b3;
-  --glass-edge: inset 0 0 0 .5px #ffffff1f;
-  --flat: #163049;            /* a group inside the panel */
-  --glass-press: #1b3a57;     /* a track, a chip, a tile */
-  --glass-line: #234059;      /* between two rows */
-  --glass-ring: #6f8fab;      /* an empty ring: still to do */
-  --sheet: #12273b;
-  --tag: #0b1825b8; --on-tag: #ffffff;
+  --glass: linear-gradient(165deg, #ffffff33, #ffffff12) #14304a80;
+  --glass-edge: inset 0 1px .5px #ffffff66, inset 0 0 0 .5px #ffffff40, inset 0 -1px .5px #ffffff26;
+  --flat: #ffffff12;          /* a group of rows */
+  --flat-edge: inset 0 .5px 0 #ffffff47, inset 0 0 0 .5px #ffffff1f;
+  --glass-press: #ffffff1f;   /* a track, a chip, a tile */
+  --well: #060f1980;          /* where words are typed */
+  --glass-line: #ffffff1f;    /* between two rows */
+  --glass-ring: #a3bdd2;      /* an empty ring: still to do */
+  --sheet: linear-gradient(165deg, #ffffff1f, #ffffff08 42%, #ffffff0d) #10253ad9;
+  --tag: #0b182594; --on-tag: #ffffff;
 
   /* The way on is white. Ice is chosen by a person. AI's is only an outline, with its name on the edge. */
   --go-fill: #eef4f9; --on-go: #0b1825;
   --pick: #bfe3ff; --on-pick: #0b1825;
   --pick-edge: none;
   --pick-line: #7fb2dc;
-  --ai: #ffffff00; --ai-edge: inset 0 0 0 1.5px #7fb2dc; --on-ai: #ffffff; --ai-word: #a9d2f3;
+  --ai: #ffffff00; --ai-edge: inset 0 0 0 1.5px #7fb2dc; --on-ai: #ffffff; --ai-word: #b9dcf8;
 
   --frame: #0b1825; --frame-hover: #163049;
   --board: #13283c; --board-hover: #1d3853; --wash: #163049; --field: #0b1825;
 
   /* Words */
-  --ink: #f2f7fb; --ink-2: #b4cbdd; --pencil: #bfe3ff; --frame-text: #f2f7fb; --frame-text-2: #b4cbdd;
+  --ink: #f2f7fb; --ink-2: #c6d8e6; --pencil: #bfe3ff; --frame-text: #f2f7fb; --frame-text-2: #c6d8e6;
 
   /* Lines */
   --line: #24405c; --line-strong: #3a5a78; --line-control: #6f8fab; --blank: #6f8fab; --pencil-line: #7fb2dc; --board-edge: #24405c; --open: #ffffff;
@@ -104,7 +111,7 @@
   --unsafe: #ffb4a2; --unsafe-solid: #ff8a75; --on-unsafe: #2b0704;
 
   --mark: #7fb2dc4d; --focus: #ffffff; --focus-gap: #0b1825;
-  --scrim: #050c14b3;
+  --scrim: #050c1473;
   --photo-line: #ffffff24;
   --lift: 0 0 0 .5px #ffffff38, 0 24px 60px #000000a6;
 
@@ -157,7 +164,7 @@
     --key: #ffffff; --key-on-action: #ffffff; --select-arrow: none; --photo-label: #ffffff; --on-photo-label: #000000;
     --divider: #ffffff; --on-divider: #000000; --camera: #ffffff; --camera-stage: #ffffff; --on-camera: #000000; --on-camera-2: #444a50;
     --paper: #ffffff; --on-paper: #000000; --paper-line: #a3a9b0;
-    --base: #ffffff; --night: none; --panel: #ffffff; --panel-edge: none; --bloom: #ffffff00;
+    --base: #ffffff; --night: none; --pane: #ffffff; --pane-rim: none; --pane-lift: none; --well: #ffffff; --flat-edge: none; --bloom: #ffffff00;
     --glass: none; --flat: #ffffff; --glass-edge: inset 0 0 0 1px #a3a9b0; --glass-press: #ffffff; --glass-line: #cfd3d7; --glass-ring: #6b7279; --sheet: #ffffff; --tag: #ffffff; --on-tag: #000000;
     --pick: #ffffff; --on-pick: #000000; --pick-edge: inset 0 0 0 2px #000000; --pick-line: #000000; --go-fill: #ffffff; --on-go: #000000; --ai: none; --ai-edge: inset 0 0 0 1px #6b7279; --on-ai: #50565d; --ai-word: #50565d;
   }

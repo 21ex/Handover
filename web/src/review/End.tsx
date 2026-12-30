@@ -38,12 +38,13 @@ export function End({ inspection }: { inspection: Inspection }) {
   return (
     <>
       <div className="g-stage rv-end" data-many={many || undefined}><Building rooms={shown} fit={many ? undefined : "100cqh"} onOpen={(name) => go(`${walk}/${encodeURIComponent(name)}`)} /></div>
-      <Panel title={end.title} line={end.lines.length > 0 && end.lines.map((l) => <p key={l} dir="auto">{l}</p>)} />
-      <Dock>
+      <Panel title={end.title} line={end.lines.length > 0 && end.lines.map((l) => <p key={l} dir="auto">{l}</p>)}>
+        <Dock>
         {end.go === "report"
           ? <GoButton to={`/i/${inspection.id}/report`}>Open the report</GoButton>
           : <GoButton to={walk}>{end.title === "Nothing walked yet" ? "Start the walk" : "Go on with the walk"}</GoButton>}
-      </Dock>
+        </Dock>
+      </Panel>
     </>
   );
 }

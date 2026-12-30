@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { plural } from "../../../shared/compare.ts";
+import { lightOf } from "../art/index.tsx";
 import type { Health, Inspection } from "../../../shared/types.ts";
 import { AiTag, Dock, Glass, Glyph, GoButton, Panel, RatingBar, RoundButton } from "../kit/index.tsx";
 import { actions, useSignal } from "../store.ts";
@@ -36,7 +37,7 @@ function Listen({ inspection, room, talk }: { inspection: Inspection; room: Room
 
   return (
     <WalkScreen
-      id={id} className="w-talk" title={room.name} side={<ApartmentPanel inspection={inspection} current={room.name} />} back={{ name: "Back to the room", to: paths.room(id, room.name) }}
+      id={id} className="w-talk" title={room.name} side={<ApartmentPanel inspection={inspection} current={room.name} />} back={{ name: "Back to the room", to: paths.room(id, room.name) }} light={lightOf(room.name, true)}
       dock={
         <Dock>
           {talk.waiting ? <GoButton quiet icon="pencil" onPress={() => set({ waiting: false })}>Change the words</GoButton>

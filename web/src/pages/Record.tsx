@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 import { plural, summarize } from "../../../shared/compare.ts";
 import type { Health, Inspection, Item, Rating } from "../../../shared/types.ts";
-import { Building } from "../art/index.tsx";
+import { Building, lightOfAll, RoomArt } from "../art/index.tsx";
 import { ageText, day, ratingText } from "../desk/format.ts";
 import { LostScreen, Problem, useAct, useHealth } from "../desk/Page.tsx";
 import { AddPhoto, PhotoViewer } from "../desk/Photos.tsx";
@@ -44,7 +44,7 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
     <Screen
       className="rec" title={`Move-in · ${nameOf(inspection)}`}
       top={<TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} title={nameOf(inspection)} right={<RoundButton name="More" icon="more" onPress={() => setOpen({ what: "menu" })} />} />}
-      dock={<Dock>{go}</Dock>}
+      dock={<Dock>{go}</Dock>} light={lightOfAll(rooms)}
       sideName="Rooms"
       side={
         <div className="rec-side">
@@ -59,8 +59,9 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
       </header>
       {stale && <p className="rec-line" role="status"><Glyph name="info" />{stale} What you see here may be out of date.</p>}
       {rooms.map((r, n) => (
-        <section key={r.name} className="rec-room" id={`room-${n}`} aria-label={r.name}>
+        <section key={r.name} className="rec-room g-group" id={`room-${n}`} aria-label={r.name}>
           <header>
+            <span className="rec-art"><RoomArt name={r.name} lit /></span>
             <h2>{r.name}</h2>
             <button type="button" className="g-round rec-add" aria-label={`Add an item to ${r.name}`} aria-haspopup="dialog" onClick={() => setOpen({ what: "add", room: r.name })}><Glyph name="plus" /></button>
           </header>

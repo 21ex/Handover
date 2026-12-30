@@ -1,11 +1,12 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, type Ref } from "react";
+import { createPortal } from "react-dom";
 import { LABELS, RATINGS, labelName, type Label, type Rating } from "../../../shared/types.ts";
 import { Link } from "../ui.tsx";
 import { useMedia } from "./focus.ts";
 import { Glyph, type GlyphName } from "./glyphs.tsx";
 import { Messages } from "./index.tsx";
 
-/* The parts every screen is made of, and the one layout: a picture on top, and under it a panel with a title, one line, what you can do, and the way on.
+/* The parts every screen is made of, and the one layout: a picture on top, and over its foot one pane of glass with a title, one line, what you can do, and the way on.
    Ice blue is chosen, white is the way on, coral is Unsafe. */
 
 const names = (...all: (string | false | undefined)[]) => all.filter(Boolean).join(" ");
@@ -13,12 +14,16 @@ const names = (...all: (string | false | undefined)[]) => all.filter(Boolean).jo
 /** From 900 px there is room for a panel beside the main part. The same width as in glass.css. */
 export const useWide = () => useMedia("screen and (min-width: 900px)");
 
+/** Where the pane of this screen wants the dock, so both are one piece of glass. */
+const Foot = createContext<(el: HTMLElement | null) => void>(() => {});
+
 /**
- * A whole screen: the bar on top, the page, and the dock at the bottom edge. The window scrolls.
+ * A whole screen: the bar on top, the page, and the dock at the bottom edge, or in the Panel when there is one. The window scrolls.
  * `side` is a glass panel on the left, only drawn from 900 px. `title` names the browser tab. `center` puts short content in the middle.
+ * `light` is the picture this screen is about. Blurred, it fills the background, and the glass takes its colour.
  */
-export function Screen({ title, top, dock, side, sideName, center, className, children }: {
-  title?: string; top?: ReactNode; dock?: ReactNode; side?: ReactNode; sideName?: string; center?: boolean; className?: string; children?: ReactNode;
+export function Screen({ title, top, dock, side, sideName, center, light, className, children }: {
+  title?: string; light?: string; top?: ReactNode; dock?: ReactNode; side?: ReactNode; sideName?: string; center?: boolean; className?: string; children?: ReactNode;
 }) {
   const wide = useWide();
   useEffect(() => {
@@ -27,15 +32,16 @@ export function Screen({ title, top, dock, side, sideName, center, className, ch
     return () => { document.title = "Handover"; };
   }, [title]);
   const beside = wide && side;
+  const [foot, setFoot] = useState<HTMLElement | null>(null);
   return (
     <div className={names("g-screen", className)} data-side={beside ? "" : undefined}>
-      <div className="g-bg" aria-hidden />
+      <div className="g-bg" aria-hidden>{light && <img key={light} src={light} alt="" />}</div>
       <a className="g-skip" href="#main">Skip to the main part</a>
       {beside && <aside className="g-side g-glass" aria-label={sideName}>{side}</aside>}
       <div className="g-column">
         {top}
-        <main id="main" className="g-main" data-center={center || undefined} tabIndex={-1}>{children}</main>
-        {dock}
+        <main id="main" className="g-main" data-center={center || undefined} tabIndex={-1}><Foot value={setFoot}>{children}</Foot></main>
+        {dock && foot ? createPortal(dock, foot) : dock}
       </div>
       <Messages />
     </div>
@@ -44,14 +50,19 @@ export function Screen({ title, top, dock, side, sideName, center, className, ch
 
 /** Where everything but the picture is, on every screen, always at the foot of it. `aside` is one small thing at the end of the title. */
 export function Panel({ title, line, aside, className, live, children }: { title: ReactNode; line?: ReactNode; aside?: ReactNode; className?: string; live?: boolean; children?: ReactNode }) {
+  const foot = useContext(Foot);
   return (
     <section className={names("g-panel", className)}>
       <header><h1 id="g-title" tabIndex={-1} aria-live={live ? "polite" : undefined}>{title}</h1>{aside}</header>
       {line && <div className="g-line">{line}</div>}
       {children}
+      <div ref={foot} className="g-foot" />
     </section>
   );
 }
+
+/** One big number, and what it counts. */
+export const Figure = ({ n, children }: { n: number; children: ReactNode }) => <p className="g-figure"><b>{n}</b>{children}</p>;
 
 /** How far something is, as one thin line. The words beside it say the same. */
 export const Bar = ({ done, total }: { done: number; total: number }) => <i className="g-bar" aria-hidden><i style={{ scale: `${total ? done / total : 0} 1` }} /></i>;

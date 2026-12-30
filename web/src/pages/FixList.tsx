@@ -4,7 +4,7 @@ import { TRADES, type Inspection, type Item, type Trade } from "../../../shared/
 import { day, ratingText } from "../desk/format.ts";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
-import { Building } from "../art/index.tsx";
+import { Building, lightOfAll } from "../art/index.tsx";
 import { Dock, Glass, Glyph, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, useWide, WaitScreen } from "../kit/index.tsx";
 import { actions, photoUrl, useInspection } from "../store.ts";
 import { nameOf, roomsOf } from "./Home.tsx";
@@ -62,7 +62,7 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
   const title = `Fix list · ${nameOf(inspection)}`;
 
   if (s.entered === 0) return (
-    <Screen className="fix" title={title} top={top} dock={<Dock><GoButton to={`${at}/walk`}>Start the walk</GoButton></Dock>}>
+    <Screen className="fix" title={title} top={top} light={lightOfAll(roomsOf(inspection))} dock={<Dock><GoButton to={`${at}/walk`}>Start the walk</GoButton></Dock>}>
       <div className="g-stage fix-dark"><Building mini rooms={roomsOf(inspection)} fit="100cqh" /></div>
       <Panel title="Nobody has checked yet" />
       {menu}
@@ -90,15 +90,15 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
 
   return (
     <Screen
-      className="fix" title={title} top={top} sideName="Trades"
+      className="fix" title={title} top={top} sideName="Trades" light={lightOfAll(roomsOf(inspection))}
       side={<div className="fix-side">{head}{filter}</div>}
       dock={all.length > 0 ? <Dock>{!wide && filter && <RoundButton big name="Show one trade" icon="filter" on={only !== null} onPress={() => setOpen({ what: "trades" })} />}<RoundButton big name="Print" icon="print" onPress={() => print()} /><GoButton icon={null} href={`/api/inspections/${inspection.id}/fix-list.csv`}>Export</GoButton></Dock> : undefined}
     >
       {!wide && head}
       {stale && <p className="fix-line" role="status">{stale} What you see here may be out of date.</p>}
-      <ul className="fix-jobs">
-        {shown.map((i) => <Job key={i.id} item={i} ai={byAi(inspection.id, i)} onTrade={() => setOpen({ what: "trade", id: i.id })} onPhoto={() => setOpen({ what: "photo", id: i.id })} />)}
-      </ul>
+      {[shown.filter(isUnsafe), shown.filter((i) => !isUnsafe(i))].map((jobs, n) => jobs.length > 0 && <ul key={n} className="g-group">
+        {jobs.map((i) => <Job key={i.id} item={i} ai={byAi(inspection.id, i)} onTrade={() => setOpen({ what: "trade", id: i.id })} onPhoto={() => setOpen({ what: "photo", id: i.id })} />)}
+      </ul>)}
       {left > 0 && !only && <div className="fix-more g-glass flat"><SheetRow to={`${at}/review`} icon="compare" state="Decide">{`${left} ${plural(left, "change")} without a label`}</SheetRow></div>}
       {all.length === 0 && missed.length === 0 && <div className="g-stage fix-dark"><Building mini rooms={roomsOf(inspection)} fit="100cqh" /></div>}
       {missed.length > 0 && !only && <NotChecked items={missed} to={`${at}/walk`} />}

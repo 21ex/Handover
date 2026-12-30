@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import { changeOf, worthALook } from "../../../shared/compare.ts";
 import type { Inspection, Item, Rating } from "../../../shared/types.ts";
+import { lightOf } from "../art/index.tsx";
 import { ageText } from "../desk/format.ts";
 import { AiTag, Dock, GoButton, Panel, PhotoPair, RatingBar, RatingDot, RoundButton, Sheet, SheetRow, tell } from "../kit/index.tsx";
-import { enter } from "../store.ts";
+import { enter, photoUrl } from "../store.ts";
 import { ratingWord } from "../ui.tsx";
 import { Finished, RoomPicture, TextBox, useSettled, WalkScreen } from "./parts.tsx";
 import { CameraPlace, usePhotos } from "./Photos.tsx";
 import { ApartmentPanel } from "./Rooms.tsx";
-import { isDone, moveOn, paths, roomsOf, stepAfter } from "./where.ts";
+import { isDone, isLit, moveOn, paths, roomsOf, stepAfter } from "./where.ts";
 
 const QUICK_REASONS = ["Blocked or covered", "Locked", "Couldn’t reach it"];
 const TITLES = { why: "Couldn’t check", before: "At move-in", look: "Worth a closer look", note: "Add a note" };
@@ -58,6 +59,7 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
       id={id} className="w-item" title={item.room} side={<ApartmentPanel inspection={inspection} current={room.name} />}
       back={fromLeave ? { name: "Back to the list", to: paths.leave(id) } : { name: "Back to the room", to: paths.room(id, item.room) }}
       right={!locked && <RoundButton name="More" icon="more" onPress={() => setOpen("more")} />}
+      light={shots[1] ? photoUrl(shots[1]) : lightOf(room.name, isLit(room))}
       dock={
         <Dock>
           {locked ? <Finished inspection={inspection} /> : <>

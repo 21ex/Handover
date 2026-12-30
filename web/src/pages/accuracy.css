@@ -1,10 +1,10 @@
 /* AI accuracy: one window for each item in the order it was tested, lit where the answer was right. */
 @layer screens {
-  .acc-stage { margin: 0 var(--side) var(--s-5); }
+  .acc-stage { margin: 0 var(--side) var(--s-4); }
   .acc-tower { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: min(56cqw, 46cqh, 260px); }
-  .acc-tower i { aspect-ratio: 1; border-radius: 4px; background: var(--glass-press); }
+  .acc-tower i { aspect-ratio: 1; border-radius: 9px; background: var(--glass-press); }
   .acc-tower i[data-on] { background: var(--pick); animation: acc-on 420ms ease-out backwards; }
   @keyframes acc-on { from { opacity: .12; } }
-  .acc-rule { display: flex; justify-content: space-between; margin-top: var(--s-5); padding: var(--s-4) 0 max(var(--s-5), calc(env(safe-area-inset-bottom) + 8px)); border-top: 1px solid var(--glass-line); }
+  .acc-rule { display: flex; justify-content: space-between; margin-top: var(--s-4); padding: var(--s-4) 0 2px; border-top: 1px solid var(--glass-line); }
   .acc-rule b { font-weight: 600; }
 }

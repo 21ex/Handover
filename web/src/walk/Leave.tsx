@@ -5,7 +5,7 @@ import { useSaveState } from "../store.ts";
 import { Link } from "../ui.tsx";
 import { WalkScreen } from "./parts.tsx";
 import { Answer } from "./RoomViews.tsx";
-import { ApartmentPanel, Lights, useWayOn } from "./Rooms.tsx";
+import { ApartmentPanel, buildingLight, Lights, useWayOn } from "./Rooms.tsx";
 import { nextRoom, paths, roomsOf } from "./where.ts";
 
 /** What is easy to put right now and hard to put right from a desk. A list, never a gate. */
@@ -26,7 +26,7 @@ export function Leave({ inspection }: { inspection: Inspection }) {
   return (
     <WalkScreen
       id={id} className="w-list" side={<ApartmentPanel inspection={inspection} />} back={{ name: "Back to the building", to: paths.home(id) }}
-      dock={<Dock><GoButton to={on.path}>{on.label}</GoButton></Dock>}
+      dock={<Dock><GoButton to={on.path}>{on.label}</GoButton></Dock>} light={buildingLight(rooms)}
     >
       <div className="w-lead">
         <h1>Before you leave</h1>

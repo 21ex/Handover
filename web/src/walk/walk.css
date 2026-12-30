@@ -12,7 +12,7 @@
   .w-refused { margin: 0 auto var(--s-2); }
 
   /* ---------------------------------------------------------------- the building */
-  .w-stand { margin: 0 var(--side) var(--s-5); }
+  .w-stand { margin: 0 14px var(--s-4); }
   .w-stand[data-tall] { flex: none; container-type: inline-size; }
   .w-building { position: relative; width: 100%; display: grid; place-items: center; --building-w: min(100cqw, 460px); }
   /* The moment a room's light comes on */
@@ -27,6 +27,7 @@
   /* ---------------------------------------------------------------- one room */
   .w-hero { width: min(94cqw, 110cqh, 460px); }
   .w-hero .a-both { transition: filter var(--light) ease-out; }
+  .w-hero:not([data-lit]) .a-both { filter: brightness(1.35); }
   .g-stage > .w-hero .a-room { animation: w-near var(--slide) var(--ease-sheet); }
   .w-rise { animation: w-rise var(--slide) var(--ease-sheet); }
   @keyframes w-near { from { opacity: .4; transform: scale(.86); } }
@@ -34,7 +35,9 @@
   .w-undo { position: absolute; left: 50%; bottom: var(--s-3); translate: -50% 0; white-space: nowrap; padding-right: 4px; }
   .w-undo button { min-height: 48px; padding: 0 var(--s-4); color: var(--ai-word); font: inherit; }
 
-  .w-items { margin-top: var(--s-3); }
+  .w-items { margin-top: var(--s-2); }
+  /* A long room scrolls inside the glass, and melts at its edge. */
+  .g-panel > .w-items { max-height: max(172px, 100dvh - 440px); margin-bottom: calc(0px - var(--s-3)); padding-bottom: 14px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-mask: linear-gradient(#000 calc(100% - 26px), transparent); mask: linear-gradient(#000 calc(100% - 26px), transparent); }
   .w-items li + li { border-top: 1px solid var(--glass-line); }
   .w-row { display: flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: 7px 0; color: var(--ink); font: var(--t-body); text-decoration: none; }
   .w-row > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -48,7 +51,7 @@
   .w-group h2, .w-if, .w-quiet h2 { font: var(--t-small-name); color: var(--ink-2); }
 
   /* ---------------------------------------------------------------- one item. The photos take what is left, so everything under them stays in place */
-  .w-pics { padding-bottom: var(--s-4); }
+  .w-pics { padding-bottom: var(--inset); }
   .w-pics > .g-pair { justify-self: stretch; align-self: stretch; grid-auto-rows: minmax(0, 1fr); }
   .w-pics > .g-pair > .g-photo { height: 100%; min-height: 0; }
   .w-pics > .g-pair > .g-photo > img { position: absolute; inset: 0; }
@@ -90,7 +93,7 @@
   /* ---------------------------------------------------------------- words someone types */
   .w-field { display: flex; flex-direction: column; gap: 6px; }
   .w-field label { font: var(--t-small-name); color: var(--ink-2); }
-  .w-field textarea { display: block; width: 100%; min-height: 48px; max-height: 40dvh; padding: 12px var(--s-4); resize: none; border: 0; border-radius: var(--r-field); background: var(--base); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: var(--t-read); overflow: hidden auto; scrollbar-width: none; }
+  .w-field textarea { display: block; width: 100%; min-height: 48px; max-height: 40dvh; padding: 12px var(--s-4); resize: none; border: 0; border-radius: var(--r-field); background: var(--well); box-shadow: inset 0 0 0 .5px var(--glass-line); color: var(--ink); font: var(--t-read); overflow: hidden auto; scrollbar-width: none; }
   .w-field textarea::placeholder { color: var(--ink-2); opacity: 1; }
   .w-field textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--focus); }
   .w-field textarea:disabled { opacity: .7; }
@@ -106,15 +109,15 @@
 
   /* ---------------------------------------------------------------- lists: before you leave, not accepted, the list made from talking */
   .w-list .g-main { padding-bottom: var(--s-4); }
-  .w-list .g-card { margin-inline: var(--side); }
-  .w-list .g-card:not(.w-draft, .w-refusal) { padding: 0; margin-top: var(--s-5); background: none; }
+  .w-list .g-card { margin-inline: var(--inset); }
+  .w-list .g-card:not(.w-draft, .w-refusal) { padding: var(--s-4) var(--pad) 4px; margin-top: var(--s-3); }
   .w-list .g-card h2 { color: var(--ink-2); font: var(--t-small-name); }
   .w-lead { padding: 4px var(--side) var(--s-2); }
   .w-lead p { font: var(--t-body); margin-top: 4px; color: var(--ink-2); }
   .w-refusal { display: flex; flex-direction: column; gap: var(--s-2); overflow-wrap: anywhere; }
   .w-two { display: flex; gap: var(--s-2); margin-top: var(--s-2); }
   .w-two .g-go { --go: 48px; padding-inline: var(--s-2); font: var(--t-tile); background: var(--glass-press); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .w-draft, .w-refusal { margin-top: var(--s-3); padding: var(--s-4); }
+  .w-draft, .w-refusal { margin-top: var(--s-3); padding: var(--s-4) var(--pad); }
   .w-draft { display: flex; flex-direction: column; gap: var(--s-3); padding-top: var(--s-2); }
   .w-use { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 48px; font: var(--t-name); }
   .w-use input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: var(--pick); }
@@ -130,7 +133,7 @@
   .w-lost { display: grid; gap: var(--s-4); }
 
   /* ---------------------------------------------------------------- talking */
-  .w-orb { position: relative; display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; background: var(--panel); }
+  .w-orb { position: relative; display: grid; place-items: center; width: 124px; height: 124px; border-radius: 50%; background: var(--glass); box-shadow: var(--glass-edge); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); }
   .w-orb .g-i { width: 44px; height: 44px; stroke-width: 1.6; }
   .w-orb::before, .w-orb::after { content: ""; position: absolute; z-index: -1; inset: -48%; border-radius: 50%; background: var(--flat); opacity: 0; transition: opacity var(--light); }
   .w-orb[data-on]::before { opacity: .6; }

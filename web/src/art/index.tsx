@@ -7,6 +7,14 @@ export { roomKind, type RoomKind } from "./kind.ts";
 const files = import.meta.glob<string>("./rooms/*.webp", { eager: true, query: "?url", import: "default" });
 const picture = (kind: RoomKind, lit: boolean, big: boolean) => files[`./rooms/${kind}-${lit ? "on" : "off"}${big ? "" : "-s"}.webp`]!;
 
+/** The small picture of a room, as the light behind a whole screen. */
+export const lightOf = (name: string, lit: boolean) => picture(roomKind(name), lit, false);
+/** The light of a building: a room that is lit, or the first one in the dark. */
+export const lightOfAll = (rooms: readonly { name: string; lit: boolean }[]) => {
+  const room = rooms.find((r) => r.lit) ?? rooms[0];
+  return room && lightOf(room.name, room.lit);
+};
+
 /**
  * A room, dark until it is checked. When `lit` turns true the lit picture fades in over the dark one. It fills the width it is given.
  * `big` is for one room as the hero of a screen, `current` is the open room in a building, `unsafe` turns it red, `fade` lets the bottom melt away.

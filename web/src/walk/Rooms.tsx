@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { canFinish, plural } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
-import { Building, roomKind } from "../art/index.tsx";
+import { Building, lightOfAll, roomKind } from "../art/index.tsx";
 import { rowsOf } from "../art/kind.ts";
-import { Bar, Dock, GoButton, MenuSheet, Panel, RoundButton, SheetRow, tell } from "../kit/index.tsx";
+import { Bar, Dock, Figure, GoButton, MenuSheet, Panel, RoundButton, SheetRow, tell } from "../kit/index.tsx";
 import { go } from "../router.ts";
 import { actions, useSignal } from "../store.ts";
 import { extraKeys } from "./db.ts";
@@ -21,10 +21,11 @@ export function Rooms({ inspection }: { inspection: Inspection }) {
   return (
     <WalkScreen
       id={id} className="w-home" back={{ name: "All apartments", to: "/" }} right={<MenuButton inspection={inspection} />}
-      dock={<Dock><GoButton to={on.path}>{on.label}</GoButton></Dock>}
+      dock={<Dock><GoButton to={on.path}>{on.label}</GoButton></Dock>} light={buildingLight(rooms)}
     >
       <Lights inspection={inspection} rooms={rooms} current={next?.name} />
-      <Panel title={nameOf(inspection)} line={checkedLine(inspection)}>
+      <Panel title={nameOf(inspection)}>
+        <Checked inspection={inspection} />
         <Bar {...checked(inspection)} />
         {!next && asks > 0 && <div className="w-asks"><SheetRow to={paths.leave(id)} state={String(asks)}>Before you leave</SheetRow></div>}
       </Panel>
@@ -39,7 +40,9 @@ function checked({ items }: Inspection) {
   const answered = items.filter(isDone).length;
   return { done: answered === items.length ? items.length - missed : answered, total: items.length };
 }
-const checkedLine = (inspection: Inspection) => { const { done, total } = checked(inspection); return `${done} of ${total} ${plural(total, "item")} checked`; };
+const Checked = ({ inspection }: { inspection: Inspection }) => { const { done, total } = checked(inspection); return <Figure n={done}>of {total} {plural(total, "item")} checked</Figure>; };
+/** What the screen around an apartment is lit by. */
+export const buildingLight = (rooms: RoomInfo[]) => lightOfAll(rooms.map((r) => ({ name: r.name, lit: isLit(r) })));
 
 /** The one main button: the next room, then the changes to decide, then the report. */
 export function useWayOn(inspection: Inspection, next: RoomInfo | null): { label: string; path: string } {
@@ -56,7 +59,7 @@ export function ApartmentPanel({ inspection, current }: { inspection: Inspection
     <div className="w-panel">
       <div className="w-panel-top"><RoundButton name="All apartments" icon="back" to="/" /><MenuButton inspection={inspection} /></div>
       <Lights beside inspection={inspection} rooms={rooms} current={current} />
-      <div><p className="w-unit">{nameOf(inspection)}</p><p className="g-line">{checkedLine(inspection)}</p><Bar {...checked(inspection)} /></div>
+      <div><p className="w-unit">{nameOf(inspection)}</p><Checked inspection={inspection} /><Bar {...checked(inspection)} /></div>
     </div>
   );
 }

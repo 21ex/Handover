@@ -1,12 +1,13 @@
 import { useRef, useState } from "react";
 import { summarize } from "../../../shared/compare.ts";
 import type { Inspection, When } from "../../../shared/types.ts";
+import { lightOf, lightOfAll } from "../art/index.tsx";
 import { LostScreen } from "../desk/Page.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
 import { MenuSheet, RoundButton, Screen, SheetRow, TopBar, useWide, WaitScreen } from "../kit/index.tsx";
-import { useInspection } from "../store.ts";
+import { photoUrl, useInspection } from "../store.ts";
 import { paths } from "../walk/where.ts";
-import { End } from "./End.tsx";
+import { End, roomsOf } from "./End.tsx";
 import { ItemView, lineOf } from "./Item.tsx";
 import { reasonShown } from "./kept.ts";
 import { List, ListSheet, listTitle } from "./List.tsx";
@@ -59,6 +60,7 @@ function Changes({ inspection, itemId, stale }: { inspection: Inspection; itemId
   const list = { inspection, groups, openId, choiceOf };
   const line = item && say ? lineOf({ say, chosen, slow }, finished) : null;
 
+  const shot = item && (item.moveOut.photos[0] ?? item.moveIn.photos[0]);
   const top = (
     <TopBar
       left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${id}/walk`} />}
@@ -69,7 +71,7 @@ function Changes({ inspection, itemId, stale }: { inspection: Inspection; itemId
   );
   return (
     <Screen
-      className="rv-screen" top={top} sideName="Changes"
+      className="rv-screen" top={top} light={shot ? photoUrl(shot) : item ? lightOf(item.room, true) : lightOfAll(roomsOf(inspection))} sideName="Changes"
       side={<div className="rv-side"><h2>{listTitle(inspection)}</h2><List {...list} onOpen={(i) => r.open(i)} /></div>}
     >
       {stale && <p className="rv-alert" role="status">{stale} This may be out of date.</p>}

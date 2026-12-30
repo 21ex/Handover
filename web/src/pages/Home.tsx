@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import { canFinish, changeOf, summarize } from "../../../shared/compare.ts";
 import type { Health, Inspection } from "../../../shared/types.ts";
-import { Building, type BuildingRoom } from "../art/index.tsx";
+import { Building, lightOfAll, type BuildingRoom } from "../art/index.tsx";
 import { rowsOf } from "../art/kind.ts";
 import { plainError } from "../desk/format.ts";
 import { Problem, useAct, useHealth } from "../desk/Page.tsx";
@@ -52,6 +52,7 @@ export default function Home(_: { id: string; room?: string }) {
       <Screen
         className={first ? "home home-first" : "home"}
         top={<TopBar left={more} title={first ? undefined : "Apartments"} right={!first && <RoundButton name="Load an Excel file" icon="plus" busy={Boolean(file.loading)} onPress={file.choose} />} />}
+        light={all?.length ? lightOfAll(roomsOf(all[0]!)) : undefined}
         dock={first ? <Dock>{pick}</Dock> : undefined}
       >
         {first ? (
@@ -161,7 +162,7 @@ function Card({ inspection, onMore }: { inspection: Inspection; onMore: () => vo
     <li className="home-card" data-done={Boolean(inspection.finishedAt) || undefined}>
       <Link to={`/i/${inspection.id}/walk`} className="home-open">
         <span className="home-art" style={{ "--shape": shape } as CSSProperties}><Building mini rooms={rooms} /></span>
-        <span className="home-words">
+        <span className="home-words g-pane">
           <b>{nameOf(inspection)}</b>
           <span className="g-line">{whatIsNext(inspection, rooms)}</span>
           <span className="g-go main" aria-hidden><span>Open</span><Glyph name="forward" /></span>

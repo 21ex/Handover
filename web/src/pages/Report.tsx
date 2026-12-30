@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { reportFileName } from "../../../server/report/names.ts";
 import { beforeYouLeave, canFinish, changeOf, fixList, isDecided, isUnsafe, needsDecision } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
-import { Building } from "../art/index.tsx";
+import { Building, lightOfAll } from "../art/index.tsx";
 import { rowsOf } from "../art/kind.ts";
 import { day, fromTo, plainError } from "../desk/format.ts";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
@@ -38,7 +38,7 @@ function Shell({ inspection, stale, title, line, dock, menu, children, beside, o
   return (
     <>
       <Screen
-        title={`Report · ${inspection.unit}`} className="rep" sideName="The report"
+        title={`Report · ${inspection.unit}`} className="rep" sideName="The report" light={lightOfAll(litRooms(inspection))}
         top={!wide && top} dock={!wide && dock}
         side={<div className="rep-panel">{top}{words}{dock}</div>}
       >
@@ -50,12 +50,14 @@ function Shell({ inspection, stale, title, line, dock, menu, children, beside, o
   );
 }
 
+const litRooms = (inspection: Inspection) => roomsOf(inspection).map((r) => {
+  const done = r.items.filter((x) => changeOf(x) !== "to_do").length;
+  return { name: r.name, done, total: r.items.length, lit: done === r.items.length && r.items.some((x) => x.moveOut.rating !== null) };
+});
+
 /** The front page of the report as an object to pick up. A drawing of the real one, so it is there before anything has loaded. */
 function Cover({ inspection, large, onOpen }: { inspection: Inspection; large?: boolean; onOpen?: () => void }) {
-  const rooms = roomsOf(inspection).map((r) => {
-    const done = r.items.filter((x) => changeOf(x) !== "to_do").length;
-    return { name: r.name, done, total: r.items.length, lit: done === r.items.length && r.items.some((x) => x.moveOut.rating !== null) };
-  });
+  const rooms = litRooms(inspection);
   const title = inspection.unit || inspection.building || "Apartment";
   const rows = rowsOf(rooms);
   const shape = (rows.some((r) => r.length === 2) ? 2.114 : 1.114) / ((rows.length - 1) * 0.612 + 0.976); // how wide the building is for its height

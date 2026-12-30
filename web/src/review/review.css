@@ -7,7 +7,7 @@
   .rv-alert { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin: 0 var(--side-words) var(--s-2); font: var(--t-small); }
 
   /* ---------------------------------------------------------------- the photos */
-  .rv-see { margin: 0 var(--side) var(--s-4); animation: rv-in var(--move) var(--ease); }
+  .rv-see { margin: 0 var(--side-photo) var(--inset); animation: rv-in var(--move) var(--ease); }
   @keyframes rv-in { from { opacity: 0; transform: translateX(28px); } }
   .rv-pics { position: absolute; inset: 0; display: flex; align-items: center; }
   .rv-pair { flex: 1; display: flex; gap: 5px; min-width: 0; }
@@ -26,7 +26,7 @@
   .rv-tag b { margin-left: 3px; }
   .rv-tags { position: absolute; inset: auto 0 0; display: flex; justify-content: center; gap: var(--s-2); }
   .rv-tags .g-tag { position: static; }
-  .rv-tags .g-tag:not([data-unsafe]) { background: var(--flat); }
+  .rv-tags { bottom: var(--s-2); }
   [data-way="beside"] .rv-tag { white-space: nowrap; }
   .rv-more { left: auto; right: 12px; top: auto; bottom: 12px; display: flex; align-items: center; gap: 5px; }
   .rv-more .g-i { width: 16px; height: 16px; }
@@ -40,7 +40,6 @@
   .rv-room { width: min(100cqw, 106cqh, 460px); margin-bottom: 24px; }
 
   /* ---------------------------------------------------------------- the words */
-  .rv-card { padding-bottom: max(var(--s-5), calc(env(safe-area-inset-bottom) + 8px)); }
   .rv-words { animation: rv-in var(--move) var(--ease); }
   .rv-words > header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
   .rv-words h1 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
@@ -68,8 +67,7 @@
   .rv-lock .g-i { width: 19px; height: 19px; }
   .rv-next { display: flex; align-items: center; gap: 10px; min-height: var(--go); margin-top: var(--s-3); }
   .rv-next .g-go > span { display: block; }
-  .rv-next .g-round { background: var(--glass-press); box-shadow: none; }
-  .rv-next:has(.rv-lock) .g-go { flex: none; width: auto; }
+    .rv-next:has(.rv-lock) .g-go { flex: none; width: auto; }
   .rv-failed { flex: 1; max-height: 52px; overflow: hidden; font: var(--t-small); line-height: 1.125rem; }
 
   @media screen and (max-width: 374px) {
@@ -87,7 +85,7 @@
   .rv-row b { display: block; font: var(--t-body); overflow-wrap: anywhere; }
   .rv-row small { display: block; color: var(--ink-2); font: var(--t-small); overflow-wrap: anywhere; }
   .rv-row + .rv-row { border-top: 1px solid var(--glass-line); }
-  .rv-row[aria-current]::before { content: ""; position: absolute; z-index: -1; inset: 0 -12px; border-radius: 10px; background: var(--glass-press); }
+  .rv-row[aria-current]::before { content: ""; position: absolute; z-index: -1; inset: 0 -12px; border-radius: 16px; background: var(--glass-press); }
   .rv-side .rv-row:focus-visible { outline-offset: -2px; border-radius: 12px; }
   .rv-mark { flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--glass-ring); }
   .rv-mark[data-chosen] { display: grid; place-items: center; width: 20px; box-shadow: none; color: var(--pick); }
@@ -117,18 +115,17 @@
   .rv-keys kbd { min-width: 28px; padding: 3px 7px; border-radius: 8px; background: var(--glass-press); font: var(--t-small-name); text-align: center; }
 
   /* ---------------------------------------------------------------- the last screen */
-  .rv-end { margin: 0 var(--side) var(--s-5); }
+  .rv-end { margin: 0 14px var(--s-4); }
   .rv-end .a-building { width: min(100cqw, 460px); }
   .rv-end[data-many] { flex: none; container-type: inline-size; }
 
   /* ---------------------------------------------------------------- from 900 px: words on the left of the labels, photos beside each other */
   @media screen and (min-width: 900px) {
-    .rv-screen .g-column { padding-bottom: 20px; }
     .rv-see { margin-inline: 0; }
-    .rv-card { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: var(--s-6); padding: var(--s-5); border-radius: var(--r-sheet); }
+    .rv-card { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: var(--s-6); padding: var(--s-5); }
     .rv-do { margin-top: 10px; }
     .rv-next .g-go { flex: none; width: auto; min-width: 128px; margin-left: auto; }
-    .rv-field { flex: 1; min-width: 0; height: var(--go); padding: 0 var(--s-4); border: 0; border-radius: var(--r-field); background: var(--base); box-shadow: inset 0 0 0 1px var(--line-control); color: var(--ink); font: var(--t-small); }
+    .rv-field { flex: 1; min-width: 0; height: var(--go); padding: 0 var(--s-4); border: 0; border-radius: var(--r-field); background: var(--well); box-shadow: inset 0 0 0 .5px var(--glass-line); color: var(--ink); font: var(--t-small); }
     .rv-field::placeholder { color: var(--ink-2); opacity: 1; }
   }
   /* Too narrow for words beside the labels: the labels go under them. */
