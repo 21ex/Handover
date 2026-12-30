@@ -57,8 +57,8 @@ export function Inspector({ inspection, item, ai, onClose }: { inspection: Inspe
               <p>{say.s.reason}</p>
               {(say.s.evidence.length > 0 || say.s.checkNext) && (
                 <details><summary>What it went by</summary>
-                  {say.s.evidence.map((e, n) => <p key={n}><small>{e.when === "moveIn" ? "Move-in note" : "Move-out note"}</small> “{e.quote}”</p>)}
-                  {say.s.checkNext && <p><small>To be sure</small> {say.s.checkNext}</p>}
+                  {say.s.evidence.map((e, n) => <p key={n}><b>{e.when === "moveIn" ? "Move-in note:" : "Move-out note:"}</b> “{e.quote}”</p>)}
+                  {say.s.checkNext && <p><b>To be sure:</b> {say.s.checkNext}</p>}
                 </details>
               )}
             </div>

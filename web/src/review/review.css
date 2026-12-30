@@ -92,8 +92,8 @@
   .rv-row + .rv-row { border-top: 1px solid var(--glass-line); }
   .rv-row[aria-current]::before { content: ""; position: absolute; z-index: -1; inset: 0 -12px; border-radius: 16px; background: var(--glass-press); }
   .rv-side .rv-row:focus-visible { outline-offset: -2px; border-radius: 12px; }
-  .rv-mark { flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--glass-ring); }
-  .rv-mark[data-chosen] { display: grid; place-items: center; width: 20px; box-shadow: none; color: var(--pick); }
+  .rv-row .rv-state { flex: none; display: flex; align-items: center; gap: 6px; text-align: right; }
+  .rv-mark { flex: none; display: grid; place-items: center; width: 20px; height: 20px; color: var(--pick); }
   .rv-mark .g-i { width: 20px; height: 20px; }
   .rv-fold { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; margin-top: var(--s-3); color: var(--ink-2); font: var(--t-small-name); }
   .rv-fold .g-i { width: 20px; height: 20px; }

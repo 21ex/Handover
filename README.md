@@ -8,10 +8,14 @@ Apartments are checked at move-in and again at move-out. Comparing the two by ha
 
 ## What it does
 
-1. **Load the move-in record.** Drop in the Excel file. Items appear by room, and anything with no move-in rating is pointed out. The move-out sheet in the file is never loaded: the move-out is entered on the phone. (`server/import.ts`)
-2. **Walk the apartment on a phone.** One tap when an item is the same, a rating and a note when it isn't, and a photo, with the move-in photo shown first to match the view. When an item got worse and has no move-out photo yet, taking one is the main button, and it can be skipped. Changes are kept on the phone until they are sent. Before you leave, it lists what is missing and what deserves a closer look. (`web/src/walk/`)
-3. **See what changed.** Plain code compares the ratings. AI reads the notes and suggests normal wear, damage or maintenance, with the words it used. The person agrees, changes it, or adds a note. (`web/src/pages/Review.tsx`)
-4. **Finish the report.** A PDF and a web page with both dates, both ratings, both notes, the photos and a room map with the number of every marked item. It shows the labels the person chose. If they changed a suggestion, the report says so. The last page is a list of what to fix before the next tenant, unsafe items first. (`server/report/`)
+The job is four steps, with the same names on every screen. The next one is always marked, and each says how much is left.
+
+1. **Move-in record.** Load the Excel file, or press **Try the sample apartment**. Items appear by room, and anything with no move-in rating is pointed out. The move-out sheet in the file is never loaded: the move-out is entered during the walk. (`server/import.ts`)
+2. **Walk the apartment.** On a phone, press **Same as move-in** when an item hasn't changed. When it has, pick a rating, add a note and take a photo, with the move-in photo shown first to match the view. When an item got worse and has no move-out photo yet, **Take photo** is the main button, and it can be skipped. Photos already on the phone can be used too. An item that can't be reached gets **Couldn't check** and a reason. Changes are kept on the phone until they are sent. **Before you leave** lists what is missing and what deserves a closer look. (`web/src/walk/`)
+3. **Decide what changed.** Plain code compares the ratings. AI reads the notes and suggests normal wear, damage or maintenance, with its reason and the words it used. A person picks the label for every item, one at a time. (`web/src/pages/Review.tsx`)
+4. **Report.** A PDF and a web page with both dates, both ratings, both notes, the photos and a room map with the number of every marked item. It shows the labels the person chose. If they changed a suggestion, the report says so. The last page is a list of what to fix before the next tenant, unsafe items first. When it is finished, **Download PDF**, **Print** and **Fix list** are on the same screen. (`server/report/`)
+
+The **fix list** shows the room and the problem for each job. A person chooses the trade, then prints the list or downloads it for Excel.
 
 `npm run save-report` puts the newest finished report in `report/` and checks every rating and note in it against the Excel file. (`scripts/save-report.ts`)
 
@@ -21,9 +25,10 @@ The first screen is the apartment as a floor in 3D, with a mark on each thing th
 
 - **The layout is an example**, worked out from the names of the rooms, and the screen says so. Add a picture of the real floor plan and put a box on each room, and the 3D floor follows it. AI can find the rooms on the picture, and nothing is saved until a person has checked them.
 - **A mark stands on the thing its item names.** Drag it to where the problem really is.
-- **On a computer there is a dashboard** beside the same pages: every apartment, what needs attention, all photos side by side, a table of every item to search, sort and export, and charts. Every chart can be read as a table. (`web/src/dash/`)
+- **On a computer there is a dashboard** beside the same pages: every apartment, what needs attention, all photos side by side, a table of every item to search, sort and download for Excel, and charts. Every chart can be read as a table. (`web/src/dash/`)
 - **A QR code** opens the apartment on a phone.
-- **Read aloud** reads the move-in note during the walk, and the summary on the report page, with the voice the device already has.
+- **Large letters and small screens.** It was checked down to 320 px wide, sideways, and with the letters at twice the size. Every button has a word on it.
+- **Listen** reads the move-in note during the walk, and the summary on the report page, with the voice the device already has.
 
 ## Where AI is used, and why
 
@@ -41,8 +46,8 @@ Finding changes, counting, spotting missing ratings and building the report are 
 ## How AI answers are checked
 
 - **A second read.** Each label and each possible new mark is read twice with different instructions. The second read never sees the first answer. If they disagree, the tool shows both and doesn't pick. This happened on held-back case N13, a swollen cupboard door.
-- **Checks in code.** The quoted words must be in the notes, the label must be one of the three, and wording about money, the law or blame is refused. (`server/ai/checks.ts`)
-- **A person.** The report stays locked until someone has decided every change. If AI is off or fails, the tool says so and the person labels the item without a suggestion.
+- **Checks in code.** The quoted words must be in the notes, the label must be one of the three, and wording that goes beyond the condition of the item is refused. (`server/ai/checks.ts`)
+- **A person.** The report stays locked until someone has decided every change. If AI is off or fails, the tool says so and the person labels the item without a suggestion. The **AI accuracy** page in the app says whether AI is on, what is sent to it and how it did on the test notes.
 
 ## How well it does
 
@@ -70,11 +75,12 @@ How the test was made is in [`eval/README.md`](eval/README.md), the numbers are 
 
 ## What doesn't work yet
 
-- **Over plain Wi-Fi, phone browsers block some features:** the live camera overlay, the microphone button, and opening the page with no signal. The phone's own camera and the microphone on its keyboard still work, and a page that is already open keeps saving.
+- **Over plain Wi-Fi, phone browsers block some features:** the live camera overlay, the microphone button, and opening the page with no signal. The phone's own camera and the microphone on its keyboard still work, and a page that is already open keeps saving. The walk says so: "Keep this page open until you're back on Wi-Fi."
 - **There is no sign-in.** Anyone on the same Wi-Fi can open the tool.
 - **AI can be wrong without warning.** That is why a person decides every label.
 - **Photo comparison, spoken rooms, trades and floor plans haven't been measured.** They were tried on a few examples. On six computer-made pairs the photo comparison found every change that had been put in ([`eval/photo-pairs.md`](eval/photo-pairs.md)), but those are clean pictures.
-- It doesn't work out costs, decide who pays, give legal advice or connect to other property software.
+- **Most phone checks were done in a phone-sized browser window**, with the camera, keyboard and lost signal simulated.
+- It doesn't connect to other property software.
 
 ## What is made up
 
@@ -90,9 +96,9 @@ cp .env.example .env
 npm start
 ```
 
-Open http://localhost:4310 and load `sample/maple-court-210.xlsx`. To use a phone, join the same Wi-Fi and scan the code behind Open on a phone. A narrow browser window works too.
+Open http://localhost:4310 and press **Try the sample apartment**, which loads `sample/maple-court-210.xlsx`. To use a phone, join the same Wi-Fi and scan the code behind Open on a phone. A narrow browser window works too.
 
-The pictures are added by hand: move-in ones on the move-in page, move-out ones during the walk, or both on the photos page of the dashboard. Add or drop many files there at once: a name like `item-16-move-in.jpg` says the item number and the side, as the names in `sample/photos/` do. Any other name waits in a tray until you pick the item and the side.
+The pictures are added by hand: move-in ones in the move-in record, move-out ones during the walk, or both on the **Photos** page, on a phone or a computer. Add many files there at once. A name like `item-16-move-in.jpg` or `item-16-move-out-2.jpg` gives the item number and the date, as the names in `sample/photos/` do, and that photo is saved to its item. Any other photo is shown one at a time with "Which item is this?", and nothing is saved until a person has chosen.
 
 For AI suggestions, put an Anthropic API key in `.env`, or set `AI_PROVIDER=claude-code` if Claude Code is installed and signed in on the computer. Without either, everything else still works. With AI on, item details, notes, spoken text and photos are sent to Anthropic.
 
