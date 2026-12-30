@@ -28,8 +28,7 @@
   .viewer-in { padding: 12px; }
   .viewer-top { grid-template-columns: 1fr auto; }
   .viewer-top > .btn { grid-column: 2; grid-row: 1; }
-  .viewer-top > .seg { grid-column: 1 / -1; }
-  .viewer-top > .seg button { flex: 1; min-height: 48px; }
+  .viewer-top > .k-seg { grid-column: 1 / -1; }
   .viewer-pair { grid-template-columns: 1fr; }
   .viewer-pair figure img { max-height: calc((100dvh - 230px) / 2); }
 }

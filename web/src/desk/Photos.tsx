@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { Item, Photo, When } from "../../../shared/types.ts";
+import { Segmented } from "../kit/index.tsx";
 import { actions, photoUrl as src, shrinkPhoto } from "../store.ts";
 import { day } from "./format.ts";
 import { Problem, useAct } from "./Page.tsx";
@@ -77,10 +78,7 @@ export function PhotoViewer({ item, dates, start, onClose, onRemove }: {
             <p className="muted small">{item.room}</p>
           </div>
           {both && (
-            <div className="seg" role="group" aria-label="How to show the photos">
-              <button type="button" aria-pressed={view === "side"} onClick={() => setView("side")}>Side by side</button>
-              <button type="button" aria-pressed={view === "slide"} onClick={() => setView("slide")}>Slide</button>
-            </div>
+            <Segmented label="How to show the photos" value={view} onChange={setView} options={[{ value: "side", name: "Side by side" }, { value: "slide", name: "Slide" }]} />
           )}
           <button type="button" className="btn" onClick={() => dialog.current?.close()}>Close</button>
         </div>

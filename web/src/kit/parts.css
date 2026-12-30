@@ -1,6 +1,37 @@
 @layer parts {
 /* Shared parts, from kit/index.tsx. Shell owns this file. */
 
+.k-unsafe { display: inline-flex; align-items: center; gap: 0.35em; padding: 0.1em 0.5em 0.1em 0.4em; border-radius: var(--r-small); background: var(--unsafe-solid); color: var(--on-unsafe); font-weight: 600; white-space: nowrap; }
+.k-unsafe svg { flex: none; width: 1em; height: 1em; }
+.k-rating { white-space: nowrap; }
+.k-rating[data-big] { font: var(--t-name); }
+.k-rating[data-none] { color: var(--text-2); }
+
+.k-state { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--line-control); border-radius: 50%; }
+.k-state[data-done] { border-color: var(--chosen); background: var(--chosen); color: var(--on-chosen); }
+.k-state svg { width: 16px; height: 16px; }
+
+.k-seg { display: flex; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 8px; }
+.k-seg button { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.k-seg button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
+@media (hover: hover) {
+  .k-seg button:not([aria-pressed="true"]):hover { color: var(--text); background: var(--surface-3); }
+}
+@media screen and (max-width: 640px), (pointer: coarse) {
+  .k-seg button { min-height: 48px; }
+}
+@media screen and (max-width: 640px) {
+  .k-seg button { flex: 1; }
+}
+
+.k-figure b { display: block; font: var(--t-figure); font-variant-numeric: tabular-nums; }
+.k-figure span { color: var(--text-2); }
+
+.k-word { overflow-wrap: anywhere; }
+.k-word[data-by="ai"] { color: var(--pencil); font-weight: 400; }
+.k-word[data-by="person"] { color: var(--text); font-weight: 600; }
+.k-word[data-by="nobody"] { position: relative; display: inline-block; width: 6em; max-width: 100%; height: 1em; border-bottom: 1.5px solid var(--line-control); }
+
 /* One message. Heard only, unless it is shown. */
 .k-tell { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .k-tell[data-show] { position: fixed; left: 50%; bottom: 28px; z-index: 30; width: auto; height: auto; max-width: calc(100vw - 32px); padding: 12px 18px; clip-path: none; transform: translateX(-50%); border-radius: var(--radius); background: var(--surface-3); box-shadow: var(--shadow); }
