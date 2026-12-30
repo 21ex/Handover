@@ -40,7 +40,7 @@
   .rec-field label, .rec-ask { display: block; margin-bottom: 6px; font: var(--t-read); color: var(--ink-2); }
 
   .rec-side { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: var(--s-5); }
-  .rec-map { flex: 1; min-height: 260px; max-height: 460px; }
+  .rec-map { flex: 1; display: grid; min-height: 260px; max-height: 460px; }
   @media screen and (min-width: 900px) {
     .rec .g-column { max-width: 720px; margin-inline: auto; }
   }
