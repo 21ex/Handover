@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { changeOf, needsDecision, summarize } from "../../../shared/compare.ts";
 import { type Health, type Inspection, type Item, type Label } from "../../../shared/types.ts";
 import { fromTo } from "../desk/format.ts";
-import { Figure, Figures, Icon, Meter, Notice, SideList } from "../kit/index.tsx";
+import { Figure, Figures, Icon, Meter, Notice, Scroll, SideList } from "../kit/index.tsx";
 import { foldedGroups, needsLabelGroups, type Group } from "./order.ts";
 import { aiOffLine, figuresOf, labelOr, n, progressOf, restLine } from "./words.ts";
 
@@ -58,18 +58,12 @@ export function ListPane({ inspection, groups, openId, ai, choiceOf, onOpen, onS
   const nav = useRef<HTMLElement>(null);
   const { rest, todo, open, turn } = useFolds(groups, openId);
   const progress = progressOf(inspection.items);
-  const below = useBelow(nav, `${openId}${open.rest}${open.todo}${inspection.updatedAt}`);
   const nothingWalked = summarize(inspection.items).entered === 0;
   const finished = Boolean(inspection.finishedAt);
 
-  // The open row is always in view, and the page itself never moves for it.
-  useEffect(() => {
-    const box = nav.current, row = box?.querySelector<HTMLElement>("[aria-current]");
-    if (!box || !row) return;
-    const b = box.getBoundingClientRect(), r = row.getBoundingClientRect(), room = 44;
-    if (r.top - room < b.top) box.scrollTop += r.top - room - b.top;
-    else if (r.bottom + room > b.bottom) box.scrollTop += r.bottom + room - b.bottom;
-  }, [openId, open.rest, open.todo]);
+  // Scroll brings the open row into view before it knows whether "more below" takes room, so it looks once more after that.
+  const [turnOf, again] = useState(0);
+  useEffect(() => { const f = requestAnimationFrame(() => again((x) => x + 1)); return () => cancelAnimationFrame(f); }, [openId, open.rest, open.todo]);
 
   // One stop for the Tab key: the open row, or the first one.
   const first = openId || groups[0]?.items[0]?.id;
@@ -120,7 +114,8 @@ export function ListPane({ inspection, groups, openId, ai, choiceOf, onOpen, onS
         </div>
         {ai && !ai.ready && !nothingWalked && !finished && <Notice>{aiOffLine(inspection.items)}</Notice>}
       </div>
-      <nav className="k-scroll rv-scroll" aria-label="Changes" ref={nav} data-rv-list onKeyDown={onKey}>
+      <nav className="rv-nav" aria-label="Changes" ref={nav} data-rv-list onKeyDown={onKey}>
+        <Scroll className="rv-scroll" at={`${openId} ${turnOf}`}>
         {heads}
         {nothingWalked ? roomGroups(todo).map(group) : needsLabelGroups(groups).map(group)}
         {!nothingWalked && todo.length > 0 && <>
@@ -137,8 +132,8 @@ export function ListPane({ inspection, groups, openId, ai, choiceOf, onOpen, onS
           </div>
           {open.rest && rest.map(group)}
         </>}
+        </Scroll>
       </nav>
-      {below > 0 && <button type="button" className="k-more" tabIndex={-1} onClick={() => nav.current?.scrollBy({ top: nav.current.clientHeight * 0.8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}><span>{below} more below</span><Icon name="chevron-down" /></button>}
     </SideList>
   );
 }
@@ -148,27 +143,6 @@ const roomGroups = (todo: Group[]): Group[] => {
   const items = todo.flatMap((g) => g.items);
   return [...new Set(items.map((i) => i.room))].map((room) => ({ key: `todo ${room}`, place: "todo", name: room, items: items.filter((i) => i.room === room) }));
 };
-
-/** How many rows are below the edge of the list, and a line on top once it is scrolled. */
-function useBelow(nav: RefObject<HTMLElement | null>, about: string): number {
-  const [below, setBelow] = useState(0);
-  useEffect(() => {
-    const box = nav.current;
-    if (!box) return;
-    const look = () => {
-      const edge = box.getBoundingClientRect().bottom;
-      const all = [...box.querySelectorAll(".k-row")];
-      setBelow(box.scrollHeight > box.clientHeight + 2 ? all.filter((r) => r.getBoundingClientRect().bottom > edge + 2).length : 0);
-      box.toggleAttribute("data-scrolled", box.scrollTop > 4);
-    };
-    look();
-    const watch = new ResizeObserver(look);
-    watch.observe(box);
-    box.addEventListener("scroll", look, { passive: true });
-    return () => { watch.disconnect(); box.removeEventListener("scroll", look); };
-  }, [about]);
-  return below;
-}
 
 /** The same list as a page of its own, for a phone. */
 export function ListPage({ inspection, groups, openId, ai, choiceOf, onOpen }: Omit<Props, "onStep">) {
