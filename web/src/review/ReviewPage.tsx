@@ -3,12 +3,12 @@ import { factsOf, summarize } from "../../../shared/compare.ts";
 import { labelName, type Inspection, type Item, type Label, type When } from "../../../shared/types.ts";
 import { day, fromTo, plainError } from "../desk/format.ts";
 import { Header } from "../desk/Header.tsx";
-import { useHealth } from "../desk/Page.tsx";
+import { Lost, useHealth } from "../desk/Page.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
-import { Blank, Board, Frame, Go, Icon, Messages, Notice, tell, usePhone } from "../kit/index.tsx";
+import { Board, Frame, Go, Icon, Messages, tell, usePhone } from "../kit/index.tsx";
 import { go as goTo, reviewPath } from "../router.ts";
 import { actions, photoUrl, useInspection } from "../store.ts";
-import { Busy, Link } from "../ui.tsx";
+import { Busy } from "../ui.tsx";
 import { canBeNothing, goFor, keyMeans, savedWords, tooSoon, whereIs } from "./act.ts";
 import { ItemView } from "./Item.tsx";
 import { isUnsaved, keep, reasonShown } from "./kept.ts";
@@ -25,16 +25,21 @@ export function ReviewPage({ id, itemId }: { id: string; itemId: string }) {
   const { inspection, error } = useInspection(id);
   const phone = usePhone();
   if (inspection) return <Changes key={id} inspection={inspection} itemId={itemId} stale={error} phone={phone} />;
-  const body = error
-    ? <Blank title="This inspection didn’t open" action={<Link to="/" className="btn">See all inspections</Link>}>{error}</Blank>
-    : <p><Busy>Opening the inspection</Busy></p>;
-  return <Outside phone={phone} inspection={null}><div className="rv-start">{body}</div></Outside>;
+  return <Outside phone={phone} inspection={null} className="k-plain">{error ? <Lost why={error} /> : <p className="k-wait"><Busy>Opening the inspection</Busy></p>}</Outside>;
 }
 
-function Outside({ phone, inspection, list, children }: { phone: boolean; inspection: Inspection | null; list?: ReactNode; children: ReactNode }) {
-  const head = <Header inspection={inspection} current="review" />;
-  if (phone) return <>{head}<main id="main" className="rv-m" tabIndex={-1}>{children}</main><Messages /></>;
-  return <><Frame head={head} list={list}><Board className="rv-main">{children}</Board></Frame><Messages /></>;
+/** The frame around the page. It is DeskPage's, but here the list and the board share what is open, chosen and typed. */
+function Outside({ phone, inspection, list, alone, bar, stale, className, children }: { phone: boolean; inspection: Inspection | null; list?: ReactNode; alone?: boolean; bar?: ReactNode; stale?: string; className: string; children: ReactNode }) {
+  const old = stale && <p className="k-stale" role="status"><Icon name="info" />{stale} What you see here may be out of date.</p>;
+  return (
+    <>
+      <Frame head={<Header inspection={inspection} current="review" bar={bar} />} list={phone ? undefined : list}>
+        {alone ? <main id="main" className={`k-alone ${className}`} tabIndex={-1}>{old}{children}</main> : <Board className={className}>{phone && old}{children}</Board>}
+        {!phone && old}
+      </Frame>
+      <Messages />
+    </>
+  );
 }
 
 function Changes({ inspection, itemId, stale, phone }: { inspection: Inspection; itemId: string; stale: string; phone: boolean }) {
@@ -287,7 +292,6 @@ function Changes({ inspection, itemId, stale, phone }: { inspection: Inspection;
   const otherItem = items.find((i) => i.id === (failedId ?? others.findLast((x) => items.some((i) => i.id === x && i.decision))));
   const now = item && !finished ? saving.get(item.id) : undefined;
   const text = item ? reasonShown(typed[item.id], now?.want?.note ?? item.decision?.note) : "";
-  const old = stale && <Notice>{stale} What you see here may be out of date.</Notice>;
 
   const view = item && say && cell && (
     <ItemView
@@ -306,9 +310,10 @@ function Changes({ inspection, itemId, stale, phone }: { inspection: Inspection;
     const p = progressOf(items);
     return (
       <>
-        <Header inspection={inspection} current="review" bar={<><button type="button" className="k-back" onClick={toList}><Icon name="back" />All changes</button><p className="k-2">{p.text}</p></>} />
-        <main id="main" className="k-board rv-mi" tabIndex={-1} onPointerDown={touched}>{old}{view}</main>
-        {viewer}<Messages />
+        <Outside phone inspection={inspection} stale={stale} className="rv-mi" bar={<><button type="button" className="k-back" onClick={toList}><Icon name="back" />All changes</button><p className="k-2">{p.text}</p></>}>
+          <div onPointerDown={touched}>{view}</div>
+        </Outside>
+        {viewer}
       </>
     );
   }
@@ -317,8 +322,7 @@ function Changes({ inspection, itemId, stale, phone }: { inspection: Inspection;
     const next = nextUndecided(order, "");
     const cellNext = next && goFor({ inspection, order, item: next, say: { state: "none" }, chosen: true, failed: false, finished: false, aiReady: false, slow: false });
     return (
-      <Outside phone inspection={inspection}>
-        {old}
+      <Outside phone alone inspection={inspection} stale={stale} className="rv-m">
         <ListPage inspection={inspection} groups={groups} openId="" ai={ai} choiceOf={choiceOf} onOpen={open} />
         {whole}
         {next && cellNext && !finished ? <div className="k-foot rv-m-foot"><Go kind="next" name={`Next: ${next.name}`} about={<Plain>{`${next.room}, ${fromTo(next)}`}</Plain>} icon="next" onPress={() => open(next)} /></div>
@@ -328,8 +332,7 @@ function Changes({ inspection, itemId, stale, phone }: { inspection: Inspection;
   }
   return (
     <>
-      <Outside phone={false} inspection={inspection} list={<ListPane inspection={inspection} groups={groups} openId={openId} ai={ai} choiceOf={choiceOf} onOpen={open} onStep={(by) => { const to = stepFrom(order, openId, by); if (to) open(to); }} />}>
-        {old}
+      <Outside phone={false} inspection={inspection} stale={stale} className="rv-main" list={<ListPane inspection={inspection} groups={groups} openId={openId} ai={ai} choiceOf={choiceOf} onOpen={open} onStep={(by) => { const to = stepFrom(order, openId, by); if (to) open(to); }} />}>
         <div className="rv-board" onPointerDown={touched}>{view ?? whole}</div>
       </Outside>
       {viewer}
