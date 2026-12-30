@@ -416,7 +416,7 @@ describe("the room map", () => {
 it("says so when a photo’s own file names AI, and never calls one real", async () => {
   get(i, 4).moveOut.photos = [{ ...photo(1600, 1200), origin: { found: "ai", by: "ChatGPT" } }, { ...photo(1600, 1200), origin: { found: "none", by: "" } }];
   const page = words(await renderReport(i, readPhoto));
-  expect(page.match(/This file says it was made with AI \(ChatGPT\)/g)).toHaveLength(1);
+  expect(page.match(/AI watermark found \(ChatGPT\)/g)).toHaveLength(1);
 });
 
 describe("file names", () => {

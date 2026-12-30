@@ -78,7 +78,8 @@
   @media screen and (max-width: 374px) {
     [data-way="beside"] .rv-tag { left: 8px; top: 8px; max-width: calc(100% - 16px); }
   }
-  @media screen and (max-height: 660px) and (max-width: 899px) { .rv-see { min-height: 150px; } }
+  /* A short window: the picture gets smaller, and stays whole. */
+  @media screen and (max-height: 760px) { .rv-see { min-height: 150px; } .rv-see > .rv-room { margin-bottom: 0; } .rv-why-in + .rv-why-in { display: none; } }
 
   /* ---------------------------------------------------------------- the list */
   .rv-side h2 { font: var(--t-title); letter-spacing: -.022em; }

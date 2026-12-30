@@ -154,7 +154,7 @@ export function photoItems(items: Item[], f: PhotoFilter): Item[] {
   });
 }
 /** Only names like "item-16-move-in.jpg", or "item-16-move-in-2.jpg" for the next photo of the same side. Anything else around it, such as "copy", could mean something, so it doesn't count. */
-const PHOTO_NAME = /^item-(\d{1,6})-move-(in|out)(?:-\d{1,3})?\.[a-z0-9]+$/i;
+const PHOTO_NAME = /^item-(\d{1,6})-move-(in|out)(?:-(\d{1,3}))?\.[a-z0-9]+$/i;
 /** Some computers don't say what kind of file a photo from an iPhone is. */
 const isPicture = (f: File) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name);
 
@@ -169,6 +169,8 @@ export function sortPhotos(files: File[], items: Item[]): { placed: Placed[]; lo
     if (found.length === 1) placed.push({ file, itemId: found[0]!.id, when: side!.toLowerCase() === "in" ? "moveIn" : "moveOut" });
     else loose.push(file);
   }
-  return { placed, loose, other };
+  // The first photo of a side is the one shown everywhere, so "-2" is never saved before it.
+  const turn = ({ file }: Placed) => Number(PHOTO_NAME.exec(file.name)?.[3] ?? 1);
+  return { placed: placed.sort((a, b) => turn(a) - turn(b)), loose, other };
 }
 export const countPhotos = (items: Item[]) => items.reduce((n, i) => n + i.moveIn.photos.length + i.moveOut.photos.length, 0);

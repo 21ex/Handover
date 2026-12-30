@@ -1,6 +1,7 @@
 import { useMemo, useState, type DragEvent } from "react";
 import { changeOf, plural } from "../../../shared/compare.ts";
 import { markOf } from "../../../shared/map.ts";
+import { hasAiMark } from "../../../shared/origin.ts";
 import type { Inspection, Item, When } from "../../../shared/types.ts";
 import { fromTo } from "../desk/format.ts";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
@@ -99,9 +100,10 @@ function Pair({ inspectionId, item, done, onOpen }: { inspectionId: string; item
           const photos = item[when].photos, first = photos[0];
           return (
             <div key={when} className="d-shot" data-over={over === when || undefined} aria-busy={busy || undefined} {...drop(when)}>
-              {first ? <button type="button" aria-label={`Open the ${name.toLowerCase()} photo of ${item.name}`} onClick={() => onOpen(when)}><img src={photoUrl(first)} alt="" loading="lazy" width={first.width} height={first.height} /></button>
+              {first ? <button type="button" aria-label={`Open the ${name.toLowerCase()} photo of ${item.name}${hasAiMark(first) ? ", AI watermark found" : ""}`} onClick={() => onOpen(when)}><img src={photoUrl(first)} alt="" loading="lazy" width={first.width} height={first.height} /></button>
                 : done ? null : <AddPhoto inspectionId={inspectionId} item={item} when={when} className="d-add"><Glyph name="camera" /><span>Add photo</span></AddPhoto>}
               <span className="g-tag">{name}{photos.length > 1 && ` · ${photos.length}`}</span>
+              {hasAiMark(first) && <span className="g-tag g-aimark" aria-hidden>AI watermark found</span>}
             </div>
           );
         })}

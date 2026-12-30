@@ -72,7 +72,7 @@ function Changes({ inspection, itemId, stale }: { inspection: Inspection; itemId
   );
   return (
     <Screen
-      className="rv-screen" top={top} light={shot ? photoUrl(shot) : item ? lightOf(item.room, true) : lightOfAll(roomsOf(inspection))} sideName="Changes"
+      className="rv-screen" floor={!item} top={top} light={shot ? photoUrl(shot) : item ? lightOf(item.room, true) : lightOfAll(roomsOf(inspection))} sideName="Changes"
       side={<div className="rv-side"><h2>{listTitle(inspection)}</h2><List {...list} onOpen={(i) => r.open(i)} /></div>}
     >
       {stale && <p className="rv-alert" role="status">{stale} This may be out of date.</p>}
