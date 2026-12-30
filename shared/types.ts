@@ -131,6 +131,8 @@ export interface Inspection {
   items: Item[];
   /** Things the import noticed: an odd rating, a missing column. Shown, never hidden. */
   importNotes: string[];
+  /** For the person who loaded the file, on the Record screen. The report doesn't print these. Missing on older inspections. */
+  recordOnlyNotes?: string[];
   createdAt: string;
   updatedAt: string;
   finishedAt: string | null;

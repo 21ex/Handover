@@ -3,6 +3,7 @@ import { mkdir, open, readFile, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { canFinish } from "../shared/compare.ts";
 import type { Inspection } from "../shared/types.ts";
+import { splitOldNotes } from "./notes.ts";
 
 /** Something a person can understand and act on. The message goes straight to the screen. */
 export class Problem extends Error {
@@ -71,7 +72,7 @@ export class Store {
       try {
         const kept = JSON.parse(await readFile(file, "utf8")) as Kept;
         if (`${kept.inspection.id}.json` !== name || !Array.isArray(kept.inspection.items)) throw new Error("unexpected contents");
-        store.kept.set(kept.inspection.id, { inspection: kept.inspection, recentChanges: kept.recentChanges ?? [] });
+        store.kept.set(kept.inspection.id, { inspection: splitOldNotes(kept.inspection), recentChanges: kept.recentChanges ?? [] });
       } catch (error) {
         // Left where it is, so nothing is lost and someone can look at it.
         console.warn(`Skipped ${name} because it can’t be read: ${(error as Error).message}`);

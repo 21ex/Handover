@@ -105,6 +105,18 @@ describe("loading and listing", () => {
     expect(await readFile(broken, "utf8")).toBe("{ half a fi");
   });
 
+  it("opens an inspection saved before the note about the move-out sheet was split in two", async () => {
+    const made = await importSample();
+    const file = path.join(dataDir, "inspections", `${made.id}.json`);
+    const kept = JSON.parse(await readFile(file, "utf8"));
+    const fuller = kept.inspection.recordOnlyNotes[0];
+    kept.inspection.importNotes = ["The file has no item numbers.", fuller];
+    delete kept.inspection.recordOnlyNotes;
+    await writeFile(file, JSON.stringify(kept));
+    await start();
+    expect(await current(made)).toEqual({ ...made, importNotes: ["The file has no item numbers.", ...made.importNotes], recordOnlyNotes: [fuller] });
+  });
+
   it("answers with a plain sentence when something is wrong", async () => {
     const form = new FormData();
     form.append("file", new File(["hello"], "notes.txt"));

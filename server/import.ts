@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { plural } from "../shared/compare.ts";
 import type { Inspection, Item, Rating } from "../shared/types.ts";
+import { MOVE_OUT_IS_WALKED, MOVE_OUT_SHEET_LEFT } from "./notes.ts";
 import { Problem, newId } from "./store.ts";
 
 /**
@@ -27,20 +28,22 @@ interface Table {
   notUsed: Column[];
 }
 
-export type Imported = Pick<Inspection, "unit" | "building" | "moveInDate" | "moveOutDate" | "sourceFile" | "rooms" | "items" | "importNotes">;
+export type Imported = Pick<Inspection, "unit" | "building" | "moveInDate" | "moveOutDate" | "sourceFile" | "rooms" | "items" | "importNotes" | "recordOnlyNotes">;
 
 export async function readInspectionFile(data: Buffer, fileName: string): Promise<Imported> {
   const book = await openBook(data);
   const { table, notes } = findMoveIn(book);
   const { items, rooms, notes: rowNotes } = readItems(table);
   const first = book.worksheets[0]!;
+  const moveOut = moveOutLeft(book, table);
   const about = readCover(first, first === table.sheet ? table.headingRow : (readHeadings(first)?.headingRow ?? Infinity));
   return {
     ...about.facts,
     sourceFile: fileName.split(/[\\/]/).pop()!.trim().slice(0, 200),
     rooms,
     items,
-    importNotes: [...notes, ...rowNotes, ...about.notes, ...moveOutNote(book)],
+    importNotes: [...notes, ...rowNotes, ...about.notes, ...(moveOut.length ? [MOVE_OUT_IS_WALKED] : [])],
+    recordOnlyNotes: moveOut,
   };
 }
 
@@ -183,19 +186,26 @@ function findMoveIn(book: ExcelJS.Workbook): { table: Table; notes: string[] } {
   const absent = [!table.columns.age && "the age at move-in", !table.columns.note && "notes"].filter((x): x is string => Boolean(x));
   if (absent.length) notes.push(`The file has no column for ${list(absent)}, so ${absent.length === 1 && absent[0] !== "notes" ? "that is" : "those are"} blank.`);
   if (!table.columns.number) notes.push("The file has no item numbers, so the items were numbered in order.");
-  const extra = table.notUsed.filter((c) => columnHasData(table, c.col));
+  const extra = table.notUsed.filter((c) => !isMoveOutColumn(c) && columnHasData(table, c.col));
   if (extra.length) notes.push(`${extra.length === 1 ? "One column wasn’t" : "Some columns weren’t"} loaded: ${list(extra.map((c) => `“${c.heading}”`))}.`);
   return { table, notes };
 }
 
 const columnHasData = (table: Table, col: number) => rowsAfter(table.sheet, table.headingRow).some((row) => valueAt(table.sheet, row, col));
 
-function moveOutNote(book: ExcelJS.Workbook): string[] {
+const isMoveOutColumn = (c: Column) => MOVE_OUT.test(words(c.heading));
+
+/** Everything about the move-out that the file has and this tool doesn't read. */
+function moveOutLeft(book: ExcelJS.Workbook, used: Table): string[] {
   const filled = book.worksheets.filter(isMoveOut).some((sheet) => {
     const table = readHeadings(sheet);
     return table?.columns.rating && columnHasData(table, table.columns.rating.col);
   });
-  return filled ? ["The file also has a move-out sheet. It wasn’t loaded, because the move-out is entered during the walk."] : [];
+  const columns = used.notUsed.filter((c) => isMoveOutColumn(c) && columnHasData(used, c.col)).map((c) => `“${c.heading}”`);
+  return [
+    ...(filled ? [MOVE_OUT_SHEET_LEFT] : []),
+    ...(columns.length ? [`The file also has ${columns.length === 1 ? "a move-out column" : "move-out columns"}: ${list(columns)}. ${columns.length === 1 ? "It wasn’t" : "They weren’t"} loaded, because the move-out is entered during the walk.`] : []),
+  ];
 }
 
 // ---- Reading the rows ----

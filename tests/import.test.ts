@@ -39,7 +39,8 @@ describe("the sample file", () => {
   it("doesn't load the move-out sheet, and says so", async () => {
     const r = await readInspectionFile(sample, "a.xlsx");
     expect(r.items.every((i) => i.moveOut.status === "todo" && i.moveOut.rating === null && i.moveOut.note === "")).toBe(true);
-    expect(r.importNotes).toEqual([expect.stringContaining("move-out sheet")]);
+    expect(r.importNotes).toEqual(["Move-out ratings and notes are entered during the walk, not taken from the file."]);
+    expect(r.recordOnlyNotes).toEqual(["The file also has a move-out sheet. It wasn’t loaded, because the move-out is entered during the walk."]);
   });
 });
 
@@ -74,7 +75,9 @@ describe("other files", () => {
     const r = await read({ Inspection: [["Item", "Room", "What to check", "Move-in rating", "Move-out rating", "Move-in note", "Move-out note"], [1, "Den", "Lamp", 5, 1, "Fine", "Smashed"]] });
     expect(r.items[0]).toMatchObject({ moveIn: { rating: 5, note: "Fine" }, moveOut: { rating: null, note: "", status: "todo" } });
     expect(JSON.stringify(r)).not.toContain("Smashed");
-    expect(r.importNotes.join(" ")).toContain("“Move-out rating”");
+    expect(r.importNotes.join(" ")).toContain("Move-out ratings and notes are entered during the walk");
+    expect(r.importNotes.join(" ")).not.toMatch(/loaded|“Move-out/);
+    expect(r.recordOnlyNotes).toEqual(["The file also has move-out columns: “Move-out rating” and “Move-out note”. They weren’t loaded, because the move-out is entered during the walk."]);
   });
 
   it("finds the move-in sheet by its headings when no sheet has that name", async () => {
