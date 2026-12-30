@@ -57,7 +57,7 @@ function ApartmentRows({ inspection, view }: { inspection: Inspection; view: str
       <Row to={`${at}/report`} icon="file" on={view === "report"}>{STEPS.report}</Row>
       <Row to={`${at}/photos`} icon="picture" on={view === "photos"} n={countPhotos(inspection.items)}>Photos</Row>
       <Row to={`${at}/items`} icon="table" on={view === "items"} n={s.total}>All items</Row>
-      <Row to={`${at}/fix`} icon="maintenance" on={view === "fix"} n={fixList(inspection.items).length}>Fix list</Row>
+      <Row to={`${at}/fix`} icon="maintenance" on={view === "fix" || view === "orders"} n={fixList(inspection.items).length}>Fix list</Row>
     </div>
   );
 }

@@ -89,11 +89,11 @@ How the test was made is in [`eval/README.md`](eval/README.md), the numbers are 
 - **AI can be wrong without warning.** That is why a person decides every label.
 - **Photo comparison, spoken rooms, trades and floor plans haven't been measured.** They were tried on a few examples. On six computer-made pairs the photo comparison found every change that had been put in ([`eval/photo-pairs.md`](eval/photo-pairs.md)), but those are clean pictures.
 - **Most phone checks were done in a phone-sized browser window**, with the camera, keyboard and lost signal simulated.
-- It doesn't connect to other property software.
+- **It doesn't connect to property software**, such as Yardi. The **Work orders** page, opened from the fix list, is a mock-up of how the jobs could arrive there. It uses the real fix list, says it is a mock-up, and sends nothing. (`web/src/pages/Orders.tsx`)
 
 ## What is made up
 
-The apartment, the ratings, the notes and the test notes are made up. The photos in [`sample/photos/`](sample/photos/) are real, taken by the team for this project. They show what the notes are about. There is no real Apartment 210. The pictures in [`eval/photo-pairs/`](eval/photo-pairs/), used to try out the photo comparison, are computer-made in Blender. The scripts that made them are in its `source/` folder.
+The apartment, the ratings, the notes and the test notes are made up. The photos in [`sample/photos/`](sample/photos/) are real, taken by the team for this project. They show what the notes are about. There is no real Apartment 210. Sending work orders is mocked: the jobs are the inspection's own, but the page isn't connected to anything. The pictures in [`eval/photo-pairs/`](eval/photo-pairs/), used to try out the photo comparison, are computer-made in Blender. The scripts that made them are in its `source/` folder.
 
 ## Start it
 
