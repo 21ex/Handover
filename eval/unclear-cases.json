@@ -1,0 +1,85 @@
+{
+  "about": "Made-up notes that are too vague for one label. Written by a teammate before this tool was run on them.",
+  "cases": [
+    {
+      "id": "U01",
+      "room": "Kitchen",
+      "item": "Drawer",
+      "ageAtMoveIn": "9 years",
+      "moveInRating": 4,
+      "moveOutRating": 2,
+      "moveOutNote": "Broken",
+      "why": "Could be worn out or forced"
+    },
+    {
+      "id": "U02",
+      "room": "Bedroom",
+      "item": "Window latch",
+      "ageAtMoveIn": "10 years",
+      "moveInRating": 4,
+      "moveOutRating": 2,
+      "moveOutNote": "Does not close properly",
+      "why": "Could be bent or worn"
+    },
+    {
+      "id": "U03",
+      "room": "Bathroom",
+      "item": "Wall",
+      "ageAtMoveIn": "8 years",
+      "moveInRating": 4,
+      "moveOutRating": 2,
+      "moveOutNote": "Dark patch near the floor",
+      "why": "Could be a leak or a spill"
+    },
+    {
+      "id": "U04",
+      "room": "Living room",
+      "item": "Flooring, laminate",
+      "ageAtMoveIn": "6 years",
+      "moveInRating": 4,
+      "moveOutRating": 3,
+      "moveOutNote": "Mark by the door",
+      "why": "Could be a scuff or a gouge"
+    },
+    {
+      "id": "U05",
+      "room": "Hallway",
+      "item": "Light fixture",
+      "ageAtMoveIn": "7 years",
+      "moveInRating": 4,
+      "moveOutRating": 2,
+      "moveOutNote": "Not right",
+      "why": "Says almost nothing"
+    },
+    {
+      "id": "U06",
+      "room": "Kitchen",
+      "item": "Countertop",
+      "ageAtMoveIn": "10 years",
+      "moveInRating": 4,
+      "moveOutRating": 2,
+      "moveOutNote": "Crack",
+      "why": "Could be an impact or age"
+    },
+    {
+      "id": "U07",
+      "room": "Bedroom",
+      "item": "Blinds",
+      "ageAtMoveIn": "5 years",
+      "moveInRating": 4,
+      "moveOutRating": 2,
+      "moveOutNote": "Stuck halfway",
+      "why": "Could be a failed cord or rough use"
+    },
+    {
+      "id": "U08",
+      "room": "Balcony",
+      "item": "Door glass",
+      "ageAtMoveIn": "9 years",
+      "moveInRating": 4,
+      "moveOutRating": 2,
+      "moveOutNote": "Crack in the corner",
+      "why": "Could be an impact or the frame moving"
+    }
+  ]
+}

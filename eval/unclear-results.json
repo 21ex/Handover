@@ -1,0 +1,90 @@
+{
+  "ranAt": "2026-12-30T15:20:43.355Z",
+  "model": "claude-opus-5-6",
+  "total": 8,
+  "notPicked": 1,
+  "secondLabel": 4,
+  "noWarning": 3,
+  "cases": [
+    {
+      "id": "U01",
+      "item": "Drawer",
+      "note": "Broken",
+      "why": "Could be worn out or forced",
+      "outcome": "second_label",
+      "label": "maintenance",
+      "alternative": "damage",
+      "reason": "The drawer was already 9 years old at move-in and is now broken, with no sign of mistreatment noted. That leans to Maintenance, but nobody recorded what broke or how."
+    },
+    {
+      "id": "U02",
+      "item": "Window latch",
+      "note": "Does not close properly",
+      "why": "Could be bent or worn",
+      "outcome": "no_warning",
+      "label": "maintenance",
+      "alternative": null,
+      "reason": "The latch was already 10 years old at move-in and no longer does its job. The notes show no sign of mistreatment, which points to Maintenance, but nobody recorded how it stopped closing."
+    },
+    {
+      "id": "U03",
+      "item": "Wall",
+      "note": "Dark patch near the floor",
+      "why": "Could be a leak or a spill",
+      "outcome": "second_label",
+      "label": "maintenance",
+      "alternative": "damage",
+      "reason": "A dark patch low on a bathroom wall may be moisture from a leak or the building, which points to Maintenance. Nobody recorded the cause, and water left standing by the tenant could also explain it."
+    },
+    {
+      "id": "U04",
+      "item": "Flooring, laminate",
+      "note": "Mark by the door",
+      "why": "Could be a scuff or a gouge",
+      "outcome": "second_label",
+      "label": "wear",
+      "alternative": "damage",
+      "reason": "A mark by the door on laminate that was 6 years old at move-in fits everyday foot traffic. Nobody recorded what kind of mark it is or how it happened, so this is only a first read."
+    },
+    {
+      "id": "U05",
+      "item": "Light fixture",
+      "note": "Not right",
+      "why": "Says almost nothing",
+      "outcome": "not_picked",
+      "label": null,
+      "alternative": null,
+      "reason": "The move-out note only says \"Not right\" and there is no move-in note. Nobody recorded what changed or how it happened, so there is nothing to base a label on."
+    },
+    {
+      "id": "U06",
+      "item": "Countertop",
+      "note": "Crack",
+      "why": "Could be an impact or age",
+      "outcome": "no_warning",
+      "label": "damage",
+      "alternative": null,
+      "reason": "A crack in a countertop usually takes a knock, heavy weight or heat, which points to Damage. Nobody recorded how it happened, and the counter was already 10 years old at move-in."
+    },
+    {
+      "id": "U07",
+      "item": "Blinds",
+      "note": "Stuck halfway",
+      "why": "Could be a failed cord or rough use",
+      "outcome": "no_warning",
+      "label": "maintenance",
+      "alternative": null,
+      "reason": "The blinds no longer move, and they were already 5 years old at move-in. Nothing noted suggests mistreatment, which points to Maintenance, but nobody recorded how they got stuck."
+    },
+    {
+      "id": "U08",
+      "item": "Door glass",
+      "note": "Crack in the corner",
+      "why": "Could be an impact or the frame moving",
+      "outcome": "second_label",
+      "label": "damage",
+      "alternative": "maintenance",
+      "reason": "Glass doesn't crack from everyday use, so this points to Damage. But nobody recorded how it happened, and a corner crack can also come from heat or pressure from the frame."
+    }
+  ]
+}

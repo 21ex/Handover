@@ -29,6 +29,7 @@ const { app, assistant } = createApp({
   ai,
   distDir: path.join(root, "dist"),
   accuracyFile: path.join(root, "eval", "results.json"),
+  unclearFile: path.join(root, "eval", "unclear-results.json"),
   sampleFile: path.join(root, "sample", "maple-court-210.xlsx"),
   phoneUrl: () => (wifiAddress() ? `http://${wifiAddress()}:${port}` : undefined),
 });

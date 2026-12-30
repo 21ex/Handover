@@ -30,6 +30,7 @@ const PATHS = {
   info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11.2V16M12 8v.1" /></>,
   file: <path d="M6 3.5h8l4.5 4.5v12.5H6zM14 3.5V8h4.5" />,
   record: <path d="M6 3.5h12v17H6zM9.5 8h5M9.5 12h5M9.5 16h2.5" />,
+  copy: <><rect x="8.5" y="8.5" width="11" height="11" rx="2" /><path d="M15.5 8.5v-4h-11v11h4" /></>,
   compare: <><rect x="3.5" y="5" width="7.5" height="14" rx="2" /><rect x="13" y="5" width="7.5" height="14" rx="2" /></>,
   lock: <path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />,
   sound: <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />,

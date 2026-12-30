@@ -36,6 +36,7 @@ export interface Parts {
   /** The built screens and the test results, both optional. */
   distDir?: string;
   accuracyFile?: string;
+  unclearFile?: string;
   /** The made-up apartment for trying the tool. */
   sampleFile?: string;
   phoneUrl?: () => string | undefined;
@@ -936,7 +937,8 @@ export function createApp(parts: Parts) {
   app.get("/api/accuracy", async (c) => {
     const results = parts.accuracyFile && (await readFile(parts.accuracyFile, "utf8").catch(() => null));
     if (!results) throw new Problem("The AI hasn’t been tested yet, so there is no result to show. You can still choose every label yourself.", 404);
-    return c.body(results, 200, { "content-type": "application/json" });
+    const unclear = parts.unclearFile && (await readFile(parts.unclearFile, "utf8").catch(() => null));
+    return c.json({ ...JSON.parse(results), unclear: unclear ? JSON.parse(unclear) : null });
   });
 
   app.get("/photos/:file", async (c) => {

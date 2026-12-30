@@ -106,7 +106,7 @@ export function Glass({ as: Tag = "div", flat, className, children, ...rest }: {
 }
 
 /** The word under an icon, so nobody has to know what a picture means. */
-const WORDS: Partial<Record<GlyphName, string>> = { back: "Back", more: "Menu", camera: "Photo", picture: "Photo", print: "Print", filter: "Filter", close: "Close", plus: "Add", info: "Menu", mic: "Talk", pencil: "Note", undo: "Undo", again: "Again", share: "Share", sound: "Listen", stop: "Stop", trash: "Delete" };
+const WORDS: Partial<Record<GlyphName, string>> = { back: "Back", more: "Menu", camera: "Photo", picture: "Photo", print: "Print", copy: "Copy", filter: "Filter", close: "Close", plus: "Add", info: "Menu", mic: "Talk", pencil: "Note", undo: "Undo", again: "Again", share: "Share", sound: "Listen", stop: "Stop", trash: "Delete" };
 
 /** One icon with its word under it. `on` puts a dot on it: something is set behind it. `name` is what it says to a screen reader, and `word` what everyone sees. */
 export function RoundButton({ name, icon, word = WORDS[icon], onPress, to, big, on, pressed, busy, disabled, ref }: {

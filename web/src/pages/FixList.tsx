@@ -7,9 +7,10 @@ import { PhotoViewer } from "../desk/Photos.tsx";
 import { lightOfAll } from "../art/index.tsx";
 import { drawnOf } from "../floor/layout.ts";
 import { FloorMap } from "../floor/FloorMap.tsx";
-import { Dock, Glass, Glyph, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, WaitScreen } from "../kit/index.tsx";
+import { Dock, Glass, Glyph, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, tell, TopBar, UnsafeTag, WaitScreen } from "../kit/index.tsx";
 import { actions, photoUrl, useInspection } from "../store.ts";
 import { STEPS } from "../steps.tsx";
+import { asText, tradeName } from "./fixText.ts";
 import { nameOf, roomsOf } from "./Home.tsx";
 import { Locked } from "./Record.tsx";
 
@@ -32,7 +33,6 @@ const DRAWN: Record<Trade, ReactNode> = {
   cleaner: <path d="M14.5 3.5 11 11M7.5 10.5l7.2 3.3-2.2 6.7H4c2-2.5 3.2-5.5 3.5-10zM8 20.5l1.2-3.5" />,
 };
 const TradeIcon = ({ trade }: { trade: Trade }) => <svg className="g-i" viewBox="0 0 24 24" aria-hidden>{DRAWN[trade]}</svg>;
-const tradeName = (trade: Trade | null) => TRADES.find((t) => t.value === trade)?.name ?? "Nobody yet";
 
 /* The record keeps the trade but not who chose it. So this device remembers what was chosen on it, and the rest is AI's. */
 const key = (id: string, item: Item) => `trade/${id}/${item.id}`;
@@ -83,6 +83,12 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
       })}
     </div>
   );
+  // A phone on plain Wi-Fi isn't allowed to copy, so the button isn't there. With one trade on show, only that trade's jobs are copied.
+  const copy = navigator.clipboard && (
+    <RoundButton big name="Copy the list" icon="copy" onPress={() => void navigator.clipboard.writeText(asText(inspection, shown)).then(
+      () => tell(`Copied ${shown.length} ${plural(shown.length, "job")}`, { show: true }), () => tell("This browser wouldn’t copy it", { show: true }),
+    )} />
+  );
   const head = (
     <header className="g-head">
       <h1>{all.length === 0 ? (missed.length || left ? "Nothing so far" : "Nothing to fix") : "Fix list"}</h1>
@@ -94,7 +100,7 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
   return (
     <Screen
       className="fix" title={title} top={top} light={lightOfAll(roomsOf(inspection))}
-      dock={all.length > 0 ? <Dock>{filter && <RoundButton big name="Show one trade" icon="filter" on={only !== null} onPress={() => setOpen({ what: "trades" })} />}<RoundButton big name="Print" icon="print" onPress={() => print()} /><GoButton icon={null} href={`/api/inspections/${inspection.id}/fix-list.csv`}>Download for Excel</GoButton></Dock> : undefined}
+      dock={all.length > 0 ? <Dock>{filter && <RoundButton big name="Show one trade" icon="filter" on={only !== null} onPress={() => setOpen({ what: "trades" })} />}{copy}<RoundButton big name="Print" icon="print" onPress={() => print()} /><GoButton icon={null} href={`/api/inspections/${inspection.id}/fix-list.csv`}>Download for Excel</GoButton></Dock> : undefined}
     >
       {head}
       {stale && <p className="fix-line" role="status">{stale} What you see here may be out of date.</p>}

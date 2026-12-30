@@ -13,6 +13,7 @@
     "test": "vitest run",
     "check": "tsc --noEmit",
     "eval": "tsx eval/run.ts",
+    "eval:unclear": "tsx eval/unclear.ts",
     "save-report": "tsx scripts/save-report.ts"
   },
   "dependencies": {

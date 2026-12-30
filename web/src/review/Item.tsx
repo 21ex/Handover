@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
+import { ageAtMoveOut } from "../../../shared/age.ts";
 import { needsDecision } from "../../../shared/compare.ts";
 import { LABELS, labelName, type Inspection, type Item, type Label, type When } from "../../../shared/types.ts";
 import { RoomArt } from "../art/index.tsx";
@@ -74,7 +75,7 @@ function Words({ inspection, item, say, chosen, slow, cleared, wide, onAi, onNot
   const said = written || (before ? `Was: ${before}` : ratingsLine(item));
   return (
     <div className="rv-words">
-      <p className="rv-where">{item.room}</p>
+      <p className="rv-where">{[item.room, ageAtMoveOut(item.ageAtMoveIn, inspection.moveInDate, inspection.moveOutDate)].filter(Boolean).join(" · ")}</p>
       <header>
         <h1 id="rv-name" tabIndex={-1} title={item.name.length > 40 ? item.name : undefined} dir="auto">{item.name}{twins && <small> item {item.number}</small>}</h1>
         {!none && line && <span className="rv-ai" data-busy={say.state === "waiting" && !slow && !chosen ? true : undefined}><AiTag onPress={onAi}>{line.live || line.under ? <><span className="sr-only">{line.text} {line.under}</span><span aria-hidden>Why?</span></> : line.text}</AiTag></span>}

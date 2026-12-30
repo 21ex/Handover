@@ -1,9 +1,15 @@
 /* AI accuracy: one window for each item in the order it was tested, lit where the answer was right. */
 @layer screens {
   .acc-stage { margin: 0 var(--side) var(--s-4); }
-  .acc-tower { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: min(56cqw, 46cqh, 260px); }
+  .acc-tower { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; width: min(78cqw, 340px); }
   .acc-tower i { aspect-ratio: 1; border-radius: 9px; background: var(--glass-press); }
   .acc-tower i[data-on] { background: var(--pick); animation: acc-on 420ms ease-out backwards; }
   @keyframes acc-on { from { opacity: .12; } }
+  .acc-table { width: 100%; margin-top: var(--s-4); border-collapse: collapse; font: var(--t-read); }
+  .acc-table :is(th, td) { padding: 10px 0; text-align: left; font-weight: 400; }
+  .acc-table :is(th, td):not(:first-child) { padding-left: var(--s-3); text-align: right; white-space: nowrap; }
+  .acc-table thead { color: var(--ink-2); font: var(--t-small); }
+  .acc-table tbody tr { border-top: 1px solid var(--glass-line); }
+  .acc-table td:nth-child(2) { color: var(--pick); font-weight: 600; }
   .acc-more { margin-top: var(--s-3); color: var(--ink); font: var(--t-read); }
 }

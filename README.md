@@ -19,7 +19,7 @@ The job is four steps, with the same names on every screen. The next one is alwa
 
 **Edit details** changes the apartment, the building and the two dates until the report is finished.
 
-The **fix list** shows the room and the problem for each job. A person chooses the trade, then prints the list or downloads it for Excel.
+The **fix list** shows the room and the problem for each job. A person chooses the trade, then prints the list, downloads it for Excel, or copies it into a message on a computer. With one trade on show, only that trade's jobs are copied.
 
 `npm run save-report` puts the newest finished report in `report/` and checks every rating and note in it against the Excel file. (`scripts/save-report.ts`)
 
@@ -70,6 +70,7 @@ Finding changes, counting, spotting missing ratings and building the report are 
 - The same AI model wrote the test notes and their answers in a separate session, so real notes may be harder.
 - Every first read matched the right answer on the held-back notes, so they don't show how well the second read catches a mistake.
 - One of the 16 marks counts as right through a second accepted answer (N24).
+- **Vague notes, to test the warnings.** A teammate wrote 8 notes that could mean more than one thing, such as "Broken". Run once, the tool warned about 5: it named a second label for 4 and picked no label for 1. It gave no warning on "Does not close properly", "Crack" and "Stuck halfway". ([`eval/unclear-results.json`](eval/unclear-results.json), run again with `npm run eval:unclear`)
 
 How the test was made is in [`eval/README.md`](eval/README.md), the numbers are in [`eval/results.md`](eval/results.md), and every answer is in `eval/results.json`. Ask everything again with `npm run eval -- --fresh`.
 
