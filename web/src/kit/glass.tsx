@@ -62,7 +62,7 @@ export function Panel({ title, line, aside, className, live, children }: { title
 }
 
 /** One big number, and what it counts. */
-export const Figure = ({ n, children }: { n: number; children: ReactNode }) => <p className="g-figure"><b>{n}</b>{children}</p>;
+export const Figure = ({ n, children }: { n: number; children: ReactNode }) => <p className="g-figure"><b>{n}</b> {children}</p>;
 
 /** How far something is, as one thin line. The words beside it say the same. */
 export const Bar = ({ done, total }: { done: number; total: number }) => <i className="g-bar" aria-hidden><i style={{ scale: `${total ? done / total : 0} 1` }} /></i>;
