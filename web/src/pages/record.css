@@ -1,6 +1,6 @@
 @layer legacy {
 .record { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
-.record-side { grid-column: 2; grid-row: 1; position: sticky; top: 88px; display: grid; gap: 16px; }
+.record-side { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--head-h) + 24px); display: grid; gap: 16px; }
 .rooms { grid-column: 1; grid-row: 1; display: grid; gap: 16px; }
 .phone { margin-top: 16px; }
 .address { margin: 8px 0 2px; padding: 10px 12px; background: var(--bg); border-radius: var(--radius-s); font-weight: 600; font-size: 0.9375rem; overflow-wrap: anywhere; user-select: all; }

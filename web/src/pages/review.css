@@ -3,7 +3,7 @@
 .need { flex: none; padding: 12px 18px; background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); color: var(--text-2); white-space: nowrap; }
 .need b { color: var(--text); font-size: 1.625rem; line-height: 1.2; font-weight: 700; margin-right: 4px; font-variant-numeric: tabular-nums; }
 .review { display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 24px; align-items: start; }
-.rail { position: sticky; top: 88px; display: flex; flex-direction: column; max-height: calc(100dvh - 112px); background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); overflow: hidden; }
+.rail { position: sticky; top: calc(var(--head-h) + 24px); display: flex; flex-direction: column; max-height: calc(100dvh - var(--head-h) - 48px); background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); overflow: hidden; }
 .progress { display: grid; gap: 10px; padding: 16px; border-bottom: 1px solid var(--line-soft); }
 .progress p { color: var(--text-2); white-space: nowrap; }
 .progress b { color: var(--text); }
@@ -22,7 +22,7 @@
 .stream { display: grid; gap: 36px; min-width: 0; }
 .keys { margin-bottom: -16px; }
 .keys span { margin: 0 6px; }
-.item { scroll-margin-top: 88px; background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); }
+.item { scroll-margin-top: calc(var(--head-h) + 24px); background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); }
 .item + .item { margin-top: 16px; }
 .item:focus { outline: none; }
 .item[data-current] { border-color: var(--blue-line); }
@@ -89,11 +89,11 @@ p.say { padding-bottom: 18px; }
 .next > div:last-child { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 1160px) {
   .review { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .rail { top: 64px; z-index: 10; margin: 0 -20px; border-radius: 0; border-width: 0 0 1px; background: var(--bg); }
+  .rail { top: var(--head-h); z-index: 10; margin: 0 -20px; border-radius: 0; border-width: 0 0 1px; background: var(--bg); }
   .rail-list { display: none; }
   .progress { grid-template-columns: auto minmax(60px, 1fr) auto; align-items: center; gap: 16px; padding: 10px 20px; border: 0; }
   .progress .btn { min-height: 40px; white-space: nowrap; }
-  .item { scroll-margin-top: 136px; }
+  .item { scroll-margin-top: calc(var(--head-h) + 72px); }
 }
 @media (max-width: 860px) {
   .rail { top: 0; margin: 0 -16px; }
