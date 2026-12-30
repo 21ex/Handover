@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { plural } from "../../../shared/compare.ts";
 import type { Health, Inspection } from "../../../shared/types.ts";
-import { AiTag, Dock, Glass, Glyph, GoldButton, RatingBar, RoundButton, Select } from "../kit/index.tsx";
+import { AiTag, Dock, Glass, Glyph, GoldButton, RatingBar, RoundButton } from "../kit/index.tsx";
 import { actions, useSignal } from "../store.ts";
 import { ratingWord } from "../ui.tsx";
 import { TextBox, WalkScreen } from "./parts.tsx";
@@ -121,10 +121,10 @@ function Proposed({ inspection, room, talk, rows }: { inspection: Inspection; ro
           {talk.leftover.map((text) => (
             <div key={text} className="w-left">
               <p>“{text}”</p>
-              <Select value="" aria-label={`Put “${text}” in a note`} onChange={(e) => place(text, e.target.value)}>
+              <select className="w-select" value="" aria-label={`Put “${text}” in a note`} onChange={(e) => place(text, e.target.value)}>
                 <option value="" disabled>Add to</option>
                 {room.items.map((i) => <option key={i.id} value={i.id}>{names.get(i.id)}</option>)}
-              </Select>
+              </select>
             </div>
           ))}
         </Glass>

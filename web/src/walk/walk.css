@@ -1,6 +1,5 @@
 /* The walk: the building, a room, an item, the camera. Phone first. Glass, gold and type come from kit/glass.css. */
 @layer screens {
-  .w-screen { overflow-x: clip; } /* the light round a room reaches past the edge */
   /* ---------------------------------------------------------------- whether it is saved, under the title in the top bar */
   .w-status { position: sticky; z-index: 11; top: calc(43px + env(safe-area-inset-top)); height: 0; margin: -25px 0 25px; pointer-events: none; font: var(--t-tag); font-weight: 500; text-align: center; transition: opacity var(--slide); }
   .w-status > span { display: inline-flex; align-items: center; justify-content: center; gap: 5px; max-width: calc(100% - 140px); color: var(--ink-2); line-height: 1.0625rem; }
@@ -151,6 +150,8 @@
   .w-draft .g-glass, .w-card .g-rates { background: var(--glass-press); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .w-use { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 48px; font: var(--t-name); }
   .w-use input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: var(--gold-flat); }
+  .w-select { width: 100%; min-height: 52px; padding: 0 18px; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--wash); color: var(--ink); font: var(--t-body); }
+  .w-select option { color: var(--ink); background: var(--night-base); }
   .w-left { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-3); }
   .w-quiet { padding: var(--s-2) var(--s-4); }
   .w-card > .w-field, .w-card > .g-rates { margin-top: var(--s-3); }
@@ -175,8 +176,8 @@
   /* ---------------------------------------------------------------- from 900 px: the picture beside its list */
   @media screen and (min-width: 900px) {
     .w-room { flex-direction: row; align-items: stretch; margin-top: calc(0px - var(--round)); }
-    .w-room > .w-hero { flex: 1; align-self: flex-start; top: 0; width: auto; height: calc(100dvh - 40px); margin: 0 -4px 0 -8px; translate: none; }
-    .w-room[data-small] > .w-hero { width: auto; margin-top: 0; padding: 0 10%; }
+    .w-room > .w-hero { flex: 1; align-self: flex-start; top: 0; width: auto; height: calc(100dvh - 40px); margin: 0; padding: 0 12px 0 0; translate: none; }
+    .w-room[data-small] > .w-hero { width: auto; margin-top: 0; padding: 0 12%; }
     .w-card { flex: 0 0 400px; min-height: calc(100dvh - 40px); margin: 0 0 20px; }
     .g-screen:has(.w-card) .g-dock { align-self: flex-end; width: 400px; padding: 0 20px 40px; }
     .g-screen:has(.w-card) .g-dock::before { inset: -22px 0 20px; border-radius: 0 0 var(--r-sheet) var(--r-sheet); }
@@ -186,6 +187,7 @@
     .w-home .g-column { max-width: 1080px; }
     .w-home .g-main { display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: 1fr auto auto; column-gap: var(--s-7); }
     .w-home .g-main > .w-building { --free: calc(100dvh - 60px); --building-w: min(100%, var(--whole)); grid-area: 1 / 1 / 4 / 2; margin: -48px 0 -112px; align-self: center; padding: 0; }
+    .w-home .g-main > .w-building[data-tall] { --building-w: min(100%, 340px); height: calc(100dvh - 24px); padding: 24px 0; overflow: hidden auto; scrollbar-width: none; }   /* too many rooms to see at once: they scroll beside the words */
     .w-home .w-title { grid-area: 2 / 2; padding: 0; }
     .w-home .w-asks { grid-area: 3 / 2; margin: var(--s-4) 0 0 -4px; }
     .w-home .g-dock { align-self: flex-end; width: calc((100% - 48px) / 2.1); padding-inline: 0 var(--side); pointer-events: none; }

@@ -115,7 +115,7 @@ export function Lights({ inspection, rooms, current, beside }: { inspection: Ins
     if (room && room.getBoundingClientRect().bottom > innerHeight - 110) room.scrollIntoView({ block: "center", behavior: "instant" });
   }, []);
   return (
-    <div ref={box} className="w-building" style={{ "--rows": rows } as CSSProperties}>
+    <div ref={box} className="w-building" data-tall={rows > 7 || undefined} style={{ "--rows": rows } as CSSProperties}>
       <Building rooms={forBuilding(rooms).map((r) => ({ ...r, lit: shown.includes(r.name) }))} current={current} names={names} onOpen={(name) => go(paths.room(id, name))} />
       {fresh && <i key={fresh} ref={bloom} className="w-bloom" aria-hidden />}
     </div>
