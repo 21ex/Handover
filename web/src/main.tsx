@@ -2,7 +2,10 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles/index.css";
 import { useHeadingFocus } from "./kit/focus.ts";
-import { usePath } from "./router.ts";
+import { Board, Frame } from "./kit/index.tsx";
+import { isBroken, usePath } from "./router.ts";
+import { Header } from "./desk/Header.tsx";
+import { Lost } from "./desk/Page.tsx";
 import Accuracy from "./pages/Accuracy.tsx";
 import FixList from "./pages/FixList.tsx";
 import Home from "./pages/Home.tsx";
@@ -19,6 +22,11 @@ function App() {
   // The room or item in the address is part of the page, so it isn't in the name.
   const page = first === "i" && id ? `${id}/${view}` : first === "accuracy" ? first : "home";
   useHeadingFocus(page);
+  if (isBroken(location.pathname)) return (
+    <Frame head={<Header inspection={null} />}>
+      <Board className="k-plain"><Lost title="This link doesn’t work" why="Part of the address can’t be read. It may have been cut off when it was copied." /></Board>
+    </Frame>
+  );
   if (page === "accuracy") return <Accuracy id="" />;
   if (page === "home") return <Home id="" />;
   const Page = pages[view as keyof typeof pages] ?? Record;

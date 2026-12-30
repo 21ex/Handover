@@ -16,7 +16,13 @@ export function go(path: string, opts: { replace?: boolean; keepScroll?: boolean
 /** One item on What changed. The address names it, so a reload or a shared link opens the same one. */
 export const reviewPath = (id: string, itemId = "") => `/i/${id}/review${itemId && `/${itemId}`}`;
 
+/** A cut-off link can end in half a letter, such as %E2, which can't be read. That part stays as it was typed. */
+const read = (part: string) => {
+  try { return decodeURIComponent(part); } catch { return part; }
+};
+export const isBroken = (path: string) => path.split("/").some((part) => { try { decodeURIComponent(part); return false; } catch { return true; } });
+
 export function usePath(): string[] {
   const path = useSyncExternalStore(subscribe, () => location.pathname);
-  return path.split("/").filter(Boolean).map(decodeURIComponent);
+  return path.split("/").filter(Boolean).map(read);
 }
