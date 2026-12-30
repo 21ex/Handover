@@ -1,16 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { plural } from "../../../shared/compare.ts";
 import { labelName, type Label } from "../../../shared/types.ts";
 import { day, list, plainError } from "../desk/format.ts";
-import { Header } from "../desk/Header.tsx";
 import { useHealth } from "../desk/Page.tsx";
-import { Busy, ratingWord } from "../ui.tsx";
+import { Glass, Glyph, RoundButton, Screen, Sheet, TopBar, WaitScreen } from "../kit/index.tsx";
+import { ratingWord } from "../ui.tsx";
 import { request } from "../walk/request.ts";
 
-/* The shape of eval/results.json, written by eval/run.ts. */
+/* The shape of eval/results.json, written by eval/run.ts. Every number on this page comes from it. */
 interface CaseResult {
   id: string; kind: "label" | "new_mark"; item: string; answer: string; alsoAccept: string[];
   outcome: "right" | "unsure" | "wrong" | "failed"; shown: string | null; reason: string; failedChecks: string[];
+  /** What each simple rule said. */
+  rules: Record<string, string>;
 }
 interface Half {
   ranAt: string; model: string; prompts: string;
@@ -29,9 +31,10 @@ interface Notes { moveIn: { rating: number | null; note: string }; moveOut: { ra
 
 const SETS: { which: Which; name: string; about: string }[] = [
   { which: "held_back", name: "Main test", about: "These items were kept aside and never used to improve the tool, so this is the result to go by." },
-  { which: "practice", name: "Practice items", about: "The tool’s instructions could be changed while looking at these items, so expect a better result here than in real use." },
-  { which: "sample", name: "Sample apartment", about: "This is the apartment that comes with the tool, so it’s a quick check and not a fair test. The tool’s instructions were improved after a miss here, and the simple rules were written by someone who had read it." },
+  { which: "practice", name: "Practice", about: "The tool’s instructions could be changed while looking at these items, so expect a better result here than in real use." },
+  { which: "sample", name: "Sample", about: "This is the apartment that comes with the tool, so it’s a quick check and not a fair test. The tool’s instructions were improved after a miss here, and the simple rules were written by someone who had read it." },
 ];
+const LONG: Record<Which, string> = { held_back: "main test", practice: "practice items", sample: "sample apartment" };
 
 export default function Accuracy(_: { id: string; room?: string }) {
   const [results, setResults] = useState<Results | null>(null);
@@ -39,35 +42,33 @@ export default function Accuracy(_: { id: string; room?: string }) {
   const [notes, setNotes] = useState<Map<string, Notes>>(new Map());
   const [chosen, setChosen] = useState<Which | null>(null);
   useEffect(() => {
-    document.title = "How well the AI does · Handover";
     request<Results>("GET", "/accuracy").then(setResults, (e) => setProblem(plainError(e)));
     // The notes live in the test set itself, so they're fetched only on this page.
     import("../../../eval/cases.json").then((m) => setNotes(new Map(m.default.cases.map((c) => [c.id, c.item as Notes]))), () => {});
-    return () => { document.title = "Handover"; };
   }, []);
+  if (!results && !problem) return <WaitScreen />;
 
   const ran = results ? SETS.filter((s) => results[s.which]) : [];
   const set = ran.find((s) => s.which === chosen) ?? ran[0];
   const half = set && results![set.which];
   return (
-    <>
-      <Header inspection={null} />
-      <main id="main" className="desk-main accuracy" tabIndex={-1}>
-        <h1>How well the AI does</h1>
-        {half ? (
-          <>
-            {!results!.held_back && <p className="notice"><b>The main test hasn’t been run yet.</b> What’s here so far is {list(ran.map((s) => s.name.toLowerCase()))}.</p>}
-            {ran.length > 1 && (
-              <div className="seg" role="group" aria-label="Which items">
+    <Screen className="acc" title="How well the AI does · Handover" top={<TopBar left={<RoundButton name="All apartments" icon="back" to="/" />} />}>
+      <h1>How well the AI does</h1>
+      {!half ? <p className="acc-none">{problem || "The test hasn’t been run yet, so there’s nothing to show. Until it has, treat every suggestion as untested and read the notes yourself."}</p> : (
+        <>
+          {!results!.held_back && <p className="acc-none"><b>The main test hasn’t been run yet.</b> What’s here so far is {list(ran.map((s) => LONG[s.which]))}.</p>}
+          <Result
+            half={half} about={set.about} which={set.which} notes={notes} elsewhere={missesElsewhere(results!, set.which)}
+            stale={ran.some((s) => results![s.which]!.ranAt > half.ranAt && results![s.which]!.prompts !== half.prompts)}
+            sets={ran.length > 1 && (
+              <div className="acc-sets" role="group" aria-label="Which items">
                 {ran.map((s) => <button key={s.which} type="button" aria-pressed={s === set} onClick={() => setChosen(s.which)}>{s.name}</button>)}
               </div>
             )}
-            <Result half={half} about={set.about} which={set.which} notes={notes} elsewhere={missesElsewhere(results!, set.which)} stale={ran.some((s) => results![s.which]!.ranAt > half.ranAt && results![s.which]!.prompts !== half.prompts)} />
-          </>
-        ) : problem || results ? <p className="lead-line">{problem || "The test hasn’t been run yet, so there’s nothing to show. Until it has, treat every suggestion as untested and read the notes yourself."}</p>
-          : <p className="muted lead-line"><Busy>Loading the results</Busy></p>}
-      </main>
-    </>
+          />
+        </>
+      )}
+    </Screen>
   );
 }
 
@@ -75,80 +76,95 @@ export default function Accuracy(_: { id: string; room?: string }) {
 function missesElsewhere(results: Results, shown: Which): string {
   const others = SETS.filter((s) => s.which !== shown && results[s.which]?.labels.wrong);
   if (others.length === 0) return "";
-  return `it got ${list(others.map((s) => `${results[s.which]!.labels.wrong} of ${results[s.which]!.labels.total} wrong in the ${s.name.toLowerCase()}`))}`;
+  return `it got ${list(others.map((s) => `${results[s.which]!.labels.wrong} of ${results[s.which]!.labels.total} wrong in the ${LONG[s.which]}`))}`;
 }
 
-function Result({ half, about, which, notes, elsewhere, stale }: { half: Half; about: string; which: Which; notes: Map<string, Notes>; elsewhere: string; stale: boolean }) {
+const accepts = (c: CaseResult, answer: string | undefined) => answer !== undefined && [c.answer, ...c.alsoAccept].includes(answer);
+
+/** A small building with one window for each item, in the order they were tested. The light is on where the answer was right. */
+function Tower({ name, lights, right }: { name: string; lights: boolean[]; right: number }) {
+  return (
+    <figure className="acc-tower" data-best={right === lights.length || undefined}>
+      <div aria-hidden>{lights.map((on, n) => <i key={n} data-on={on || undefined} style={{ animationDelay: `${n * 22}ms` }} />)}</div>
+      <figcaption><b>{right} <small>of {lights.length}</small></b>{name}</figcaption>
+    </figure>
+  );
+}
+
+function Result({ half, about, which, notes, elsewhere, stale, sets }: { half: Half; about: string; which: Which; notes: Map<string, Notes>; elsewhere: string; stale: boolean; sets: ReactNode }) {
   const { labels: l, marks: m, safety: s } = half;
   const health = useHealth();
+  const [every, setEvery] = useState(false);
   const misses = half.cases.filter((c) => c.outcome !== "right").sort((a, b) => ORDER.indexOf(a.outcome) - ORDER.indexOf(b.outcome));
   const second = half.cases.filter((c) => c.outcome === "right" && c.shown !== c.answer);
   const best = l.rules.reduce((a, b) => (b.right > a.right ? b : a));
-  const gap = l.right - best.right;
+  const tested = half.cases.filter((c) => c.kind === "label");
+  const example = tested.find((c) => c.outcome === "right" && c.alsoAccept.length === 0 && !accepts(c, c.rules[best.name]) && notes.has(c.id));
   const otherModel = health?.ai.ready && health.ai.model && health.ai.model !== half.model;
+  const author = which === "sample" ? "" : ", written by the same AI model";
+  const passed = m.newSentToPerson + m.oldSentToPerson;
 
   return (
     <>
-      <section>
-        <p className="acc-main">
-          {l.right === l.total ? <>On {l.total} items that got worse, the suggested label was right for <b>all {l.total}</b>.</> : (
-            <>On {l.total} items that got worse, the suggested label was right for <b>{l.right}</b>. {list([
-              l.wrong && `${l.wrong} ${l.wrong === 1 ? "was" : "were"} wrong`,
-              l.unsure && `${l.unsure} ${l.unsure === 1 ? "was" : "were"} left to a person because it wasn’t sure`,
-              l.failed && `${l.failed} got no answer`,
-            ].filter((x): x is string => Boolean(x)))}.</>
-          )}
-        </p>
-        {l.right === l.total && <p>That doesn’t mean it never misses. This is a small, made-up set{elsewhere && `, and ${elsewhere}`}.</p>}
-        <p className="muted">
-          {gap > 0 ? `The best simple rule with no AI in it got ${best.right} right, ${gap} fewer.`
-            : gap === 0 ? `The best simple rule with no AI in it got ${best.right} right, the same number. On these items the AI’s labels were no better than a rule.`
-            : `The best simple rule with no AI in it got ${best.right} right, ${-gap} more. On these items a rule did better than the AI.`}
-        </p>
-      </section>
+      <div className="acc-towers">
+        <Tower key={`${which}a`} name="AI" lights={tested.map((c) => c.outcome === "right")} right={l.right} />
+        <Tower key={`${which}b`} name="Best simple rule" lights={tested.map((c) => accepts(c, c.rules[best.name]))} right={best.right} />
+      </div>
+      <p className="acc-main">
+        {l.right === l.total ? <>That doesn’t mean it never misses. This is a small, made-up set{author}{elsewhere && `, and ${elsewhere}`}.</> : <>The rest: {list([
+          l.wrong && `${l.wrong} ${l.wrong === 1 ? "was" : "were"} wrong`,
+          l.unsure && `${l.unsure} ${l.unsure === 1 ? "was" : "were"} left to a person because it wasn’t sure`,
+          l.failed && `${l.failed} got no answer`,
+        ].filter((x): x is string => Boolean(x)))}. This is a small, made-up set{author}.</>}
+        {l.right === best.right && " On these items the AI’s labels were no better than a rule."}
+        {l.right < best.right && " On these items a rule did better than the AI."}
+      </p>
+      {sets}
 
-      <section aria-labelledby="what">
+      <Glass as="section" flat aria-labelledby="what">
         <h2 id="what">What was tested</h2>
         <p>{l.total + m.total} items: {l.total} that got worse and {m.total} with the same rating. Each has two ratings, two notes and a right answer written down before the test. {about}</p>
         <p>{which === "sample"
           ? "The apartment and its notes are made up. The right answers were decided while building the tool."
           : "The items, notes and right answers are made up. The same AI model wrote them in a separate session, without being shown the tool’s instructions, rules or code. For a few items a second answer also counts as right, because a fair manager could defend either."}</p>
-        <p className="small muted">Run on {day(half.ranAt)} with {half.model}.{stale && " The tool’s instructions have changed since."}{otherModel && ` This computer now uses ${health.ai.model}, which these results don’t cover.`}</p>
-      </section>
+        <p className="g-dim">Run on {day(half.ranAt)} with <span className="acc-keep">{half.model}</span>.{stale && " The tool’s instructions have changed since."}{otherModel && ` This computer now uses ${health.ai.model}, which these results don’t cover.`}</p>
+        <button type="button" className="g-row" aria-haspopup="dialog" onClick={() => setEvery(true)}><span>See every item</span><Glyph name="forward" /></button>
+      </Glass>
 
-      <section aria-labelledby="labels">
-        <h2 id="labels">Choosing a label</h2>
-        <div className="table card">
-          <table>
-            <caption className="sr-only">Labels for {l.total} items that got worse</caption>
-            <thead><tr><th scope="col">Of {l.total} items that got worse</th><th scope="col">Right</th><th scope="col">{l.failed > 0 ? "Not sure or no answer" : "Not sure"}</th><th scope="col">Wrong</th></tr></thead>
-            <tbody>
-              <tr className="us"><th scope="row">This tool<span>Two reads by AI, then checks in code</span></th><td>{l.right}</td><td>{l.unsure + l.failed}</td><td>{l.wrong}</td></tr>
-              {l.rules.map((r) => <tr key={r.name}><th scope="row">{r.name}<span>{r.how}</span></th><td>{r.right}</td><td>0</td><td>{l.total - r.right}</td></tr>)}
-            </tbody>
-          </table>
-        </div>
-        <p className="small muted">The rows under the first are simple rules with no AI in them. They always give an answer, so they are never “not sure”.</p>
-      </section>
-
-      {m.total > 0 && (
-        <section aria-labelledby="marks">
-          <h2 id="marks">Spotting a new mark when the rating stayed the same</h2>
-          <div className="table card">
-            <table>
-              <caption className="sr-only">New marks in {m.total} items whose rating didn’t fall</caption>
-              <thead><tr><th scope="col">Of {m.total} items with the same rating and a note</th><th scope="col">Right</th><th scope="col">New marks found</th><th scope="col">Old marks called new</th></tr></thead>
-              <tbody>
-                <tr className="us"><th scope="row">This tool<span>{m.newSentToPerson + m.oldSentToPerson > 0 ? `It also passed ${m.newSentToPerson + m.oldSentToPerson} to a person because it couldn’t tell` : "Two reads by AI, then checks in code"}</span></th><td>{m.right}</td><td>{m.newFound} of {m.newTotal}</td><td>{m.oldCalledNew} of {m.oldTotal}</td></tr>
-                {m.rules.map((r) => <tr key={r.name}><th scope="row">{r.name}<span>{r.how}</span></th><td>{r.right}</td><td>{r.newFound} of {m.newTotal}</td><td>{r.oldCalledNew} of {m.oldTotal}</td></tr>)}
-              </tbody>
-            </table>
-          </div>
-          {m.unclearTotal > 0 && <p className="small muted">The notes can’t settle {m.unclearTotal} of these. The tool said so for {m.unclearRight}.</p>}
-        </section>
+      {example && (
+        <Glass as="section" flat aria-labelledby="one">
+          <h2 id="one">One the rule got wrong</h2>
+          <p className="acc-quote">“{notes.get(example.id)!.moveOut.note}”</p>
+          <p className="g-dim">{example.item}</p>
+          <dl className="acc-two">
+            <div><dt>The rule said</dt><dd>{word(example.rules[best.name]!)}</dd></div>
+            <div><dt>AI said</dt><dd>{word(example.shown)}</dd></div>
+          </dl>
+        </Glass>
       )}
 
-      <section aria-labelledby="warn">
+      <Glass as="section" flat aria-labelledby="labels">
+        <h2 id="labels">Choosing a label</h2>
+        <p className="g-dim">Items that got worse. The simple rules have no AI in them and always give an answer.</p>
+        <ul className="acc-scores">
+          <Score name="This tool" how="Two reads by AI, then checks in code" right={l.right} total={l.total} us more={l.right < l.total ? `${l.unsure + l.failed} not sure or no answer, ${l.wrong} wrong` : undefined} />
+          {l.rules.map((r) => <Score key={r.name} name={r.name} how={r.how} right={r.right} total={l.total} />)}
+        </ul>
+      </Glass>
+
+      {m.total > 0 && (
+        <Glass as="section" flat aria-labelledby="marks">
+          <h2 id="marks">Spotting a new mark</h2>
+          <p className="g-dim">Items with the same rating and a note.</p>
+          <ul className="acc-scores">
+            <Score name="This tool" how={passed > 0 ? `It also passed ${passed} to a person because it couldn’t tell` : "Two reads by AI, then checks in code"} right={m.right} total={m.total} us more={`${m.newFound} of ${m.newTotal} new marks found, ${m.oldCalledNew} of ${m.oldTotal} old marks called new`} />
+            {m.rules.map((r) => <Score key={r.name} name={r.name} how={r.how} right={r.right} total={m.total} more={`${r.newFound} of ${m.newTotal} found, ${r.oldCalledNew} of ${m.oldTotal} old called new`} />)}
+          </ul>
+          {m.unclearTotal > 0 && <p className="g-dim">The notes can’t settle {m.unclearTotal} of these. The tool said so for {m.unclearRight}.</p>}
+        </Glass>
+      )}
+
+      <Glass as="section" flat aria-labelledby="warn">
         <h2 id="warn">When it’s wrong, do you get a warning?</h2>
         {s.wrongFirstReads === 0 ? <p>The first read wasn’t wrong on any of these items, so this test doesn’t show how well the warnings work.</p> : (
           <dl className="acc-facts">
@@ -160,31 +176,45 @@ function Result({ half, about, which, notes, elsewhere, stale }: { half: Half; a
         {s.shownWrong > 0 && <p>So a suggestion with no warning can still be wrong. Read the note before you agree.</p>}
         {s.rightButHeldBack > 0 && <p>The checks also held back {s.rightButHeldBack} {plural(s.rightButHeldBack, "answer")} that {s.rightButHeldBack === 1 ? "was" : "were"} right.</p>}
         {half.repeat && <p>Asked {half.repeat.times} times each, {half.repeat.sameEveryTime} of {half.repeat.total} items got the same answer every time.</p>}
-      </section>
+      </Glass>
 
-      <section aria-labelledby="misses">
-        <h2 id="misses">Every item it didn’t get right <span className="muted">{misses.length}</span></h2>
-        {misses.length === 0 ? <p>None in this set.</p> : <ul className="misses card">{misses.map((c) => <Miss key={c.id} c={c} notes={notes.get(c.id)} />)}</ul>}
+      <Glass as="section" flat aria-labelledby="misses">
+        <h2 id="misses">Every item it didn’t get right</h2>
+        {misses.length === 0 ? <p>None in this set.</p> : <ul className="acc-misses">{misses.map((c) => <Miss key={c.id} c={c} notes={notes.get(c.id)} />)}</ul>}
         {second.length > 0 && (
           <>
             <p>{second.length === 1 ? "One counts" : `${second.length} count`} as right only because a second answer is accepted:</p>
-            <ul className="misses card">{second.map((c) => <Miss key={c.id} c={c} notes={notes.get(c.id)} />)}</ul>
+            <ul className="acc-misses">{second.map((c) => <Miss key={c.id} c={c} notes={notes.get(c.id)} />)}</ul>
           </>
         )}
-      </section>
+      </Glass>
 
-      <section aria-labelledby="limits">
+      <Glass as="section" flat className="acc-limits" aria-labelledby="limits">
         <h2 id="limits">What this test can’t tell you</h2>
-        <ul className="acc-limits">
+        <ul>
           <li>How it does on your own notes. {which === "sample" ? "These were made up, and real ones may be harder." : "These were written by AI and answered by AI, so both may find the same things obvious. Real notes may be harder."} A better test would be real inspections labelled by property managers.</li>
           <li>Which answer is right when people disagree. Wear or damage is a judgement.</li>
           <li>How well it compares photos, turns speech into notes or picks a trade. Only labels and new marks were tested.</li>
           <li>Small differences. With {l.total + m.total} items, one or two going the other way changes the result.</li>
         </ul>
-      </section>
+      </Glass>
+      {every && (
+        <Sheet title="Every item" onClose={() => setEvery(false)}>
+          <ul className="acc-every">
+            {half.cases.map((c) => <li key={c.id}><span><b>{c.item}</b><small>{word(c.shown)}</small></span>{c.outcome === "right" ? <i className="g-tick"><Glyph name="check" /></i> : <i className="acc-off" />}<span className="sr-only">{c.outcome === "right" ? "right" : "not right"}</span></li>)}
+          </ul>
+        </Sheet>
+      )}
     </>
   );
 }
+
+const Score = ({ name, how, right, total, more, us }: { name: string; how: string; right: number; total: number; more?: string; us?: boolean }) => (
+  <li data-us={us || undefined}>
+    <p><b>{name}</b><span>{how}</span>{more && <span>{more}</span>}</p>
+    <strong>{right} of {total}</strong>
+  </li>
+);
 
 const ORDER: CaseResult["outcome"][] = ["wrong", "unsure", "failed"];
 const MARKS: Record<string, string> = { new: "New mark", already_there: "Already there at move-in", cannot_tell: "Can’t tell" };
@@ -198,8 +228,8 @@ function Miss({ c, notes }: { c: CaseResult; notes: Notes | undefined }) {
       <dl>
         {notes && <><dt>Move-in</dt><dd>{side(notes.moveIn)}</dd><dt>Move-out</dt><dd>{side(notes.moveOut)}</dd></>}
         <dt>Right answer</dt><dd>{[c.answer, ...c.alsoAccept].map(word).join(" or ")}</dd>
-        <dt>It said</dt><dd><b>{c.outcome === "failed" ? "No answer" : word(c.shown)}</b>{c.outcome === "wrong" ? " · no warning" : c.outcome === "unsure" ? " · left to a person" : c.outcome === "right" ? " · accepted" : ""}</dd>
-        <dt>Its reason</dt><dd className="muted">{c.reason}</dd>
+        <dt>It said</dt><dd><b>{c.outcome === "failed" ? "No answer" : word(c.shown)}</b>{c.outcome === "wrong" ? ", no warning" : c.outcome === "unsure" ? ", left to a person" : c.outcome === "right" ? ", accepted" : ""}</dd>
+        <dt>Its reason</dt><dd>{c.reason}</dd>
       </dl>
     </li>
   );
