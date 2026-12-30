@@ -68,7 +68,7 @@ export function get(id: string): Inspection | null {
   if (!copy) return null;
   const had = views.get(id);
   if (had?.copy === copy && had.queue === current) return had.view;
-  const view = overlay(copy, current.changes);
+  const view = overlay(copy, current.changes.filter((c) => !cameSecond(c))); // the answer that was kept is the one to show
   views.set(id, { copy, queue: current, view });
   return view;
 }
@@ -213,6 +213,14 @@ type Guarded = MoveOutEdit & { ifEnteredAt?: string | null };
 /** Answers from this phone that may have reached the server with no reply, so they aren't taken for someone else's. */
 type Sent = Change & { mine?: MoveOutEdit[] };
 
+/** Refused, because someone had answered first. */
+const cameSecond = (c: Change) => c.kind === "moveOut" && c.problem !== "" && (c.edit as Guarded).ifEnteredAt !== undefined;
+/** This person has seen the answer that was kept, and enters something new. Of what was refused only the note goes along. */
+const letGo = (queue: Queue, itemId: string): Queue => ({
+  ...queue,
+  changes: queue.changes.flatMap((c) => (c.kind !== "moveOut" || c.itemId !== itemId || !cameSecond(c) ? [c] : c.edit.note === undefined ? [] : [{ ...c, edit: { note: c.edit.note } }])),
+});
+
 type Entry =
   | { kind: "moveOut"; itemId: string; edit: MoveOutEdit }
   | { kind: "addItem"; itemId: string; entry: NewItem }
@@ -224,10 +232,11 @@ export const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((
 
 function add(inspectionId: string, entry: Entry, more: Omit<Write, "edit"> = {}): string {
   const change = { key: newId(), inspectionId, at: new Date().toISOString(), attempted: false, tries: 0, problem: "", ...entry } as Change;
-  const joins = editToJoin(current, change) as Sent | undefined;
+  const fresh = (q: Queue) => (entry.kind === "moveOut" ? letGo(q, realId(q, entry.itemId)) : q);
+  const joins = editToJoin(fresh(current), change) as Sent | undefined;
   if (joins?.kind === "moveOut") (change as Sent).mine = [...(joins.mine ?? []), ...(joins.attempted && joins.edit.status ? [joins.edit] : [])];
   if (joins) waiting.forEach((w) => w.key === joins.key && (w.key = change.key));
-  void write({ ...more, edit: (q) => append(q, change) });
+  void write({ ...more, edit: (q) => append(fresh(q), change) });
   // Typing pauses for a moment before it is sent, so half a word doesn't travel.
   send(entry.kind === "moveOut" ? 1000 : 0);
   return change.key;
