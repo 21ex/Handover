@@ -50,7 +50,7 @@
     .rep-panel .g-edge, .rep-panel .g-end { display: none; }
     .rep-panel .g-top::before, .rep-panel .g-dock::before { content: none; }
     .rep-panel .g-dock { position: static; margin: 0; padding: 14px 18px 18px; }
-    .rep-panel .rep-words { flex: 1; min-height: 0; padding-block: 12px 16px; overflow: hidden auto; -webkit-mask: linear-gradient(#000 calc(100% - 28px), transparent); mask: linear-gradient(#000 calc(100% - 28px), transparent); }
+    .rep-panel .rep-words { flex: 1; min-height: 0; padding-block: 12px 16px; overflow: hidden auto; -webkit-mask: linear-gradient(black calc(100% - 28px), transparent); mask: linear-gradient(black calc(100% - 28px), transparent); }
     .rep-panel .rep-left { margin-inline: 0; padding: 0; background: none; box-shadow: none; }
     .rep-parts { display: block; margin-top: 14px; }
     .rep-parts .g-row { min-height: 48px; font: var(--t-read); }

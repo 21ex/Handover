@@ -92,7 +92,7 @@ function NotReady({ inspection, stale }: Says) {
   ];
   const line = [unseen > 0 && `${unseen} to check`, toDecide.length > 0 && `${toDecide.length} to decide`].filter(Boolean).join(", ");
   const most = left.length <= SHOWN + 1 ? left.length : SHOWN;
-  const row = (x: Left) => <SheetRow key={x.key} to={x.to} state={x.does}>{x.name}</SheetRow>;
+  const row = (x: Left, full: boolean) => <SheetRow key={x.key} to={x.to} state={x.does}>{x.name}{full && x.about && <small className="rep-about">{x.about}</small>}</SheetRow>;
   const first = left[0];
   return (
     <>
@@ -101,11 +101,11 @@ function NotReady({ inspection, stale }: Says) {
         dock={<Dock>{first && <GoldButton to={first.to}>{toWalk.length ? first.name : toDecide.length === 1 ? "Decide the last one" : "Decide the next one"}</GoldButton>}</Dock>}
       >
         <nav className="rep-left g-glass flat" aria-label="Still to do">
-          {(wide ? left : left.slice(0, most)).map(row)}
+          {(wide ? left : left.slice(0, most)).map((x) => row(x, wide))}
           {!wide && most < left.length && <SheetRow onPress={() => setAll(true)} state={`${left.length - most}`}>More</SheetRow>}
         </nav>
       </Shell>
-      {all && <Sheet title="Still to do" onClose={() => setAll(false)}><nav className="g-rows" aria-label="Still to do">{left.map((x) => <SheetRow key={x.key} to={x.to} state={x.does}>{x.name}{x.about && <small className="rep-about">{x.about}</small>}</SheetRow>)}</nav></Sheet>}
+      {all && <Sheet title="Still to do" onClose={() => setAll(false)}><nav className="g-rows" aria-label="Still to do">{left.map((x) => row(x, true))}</nav></Sheet>}
     </>
   );
 }
