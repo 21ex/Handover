@@ -1,0 +1,18 @@
+/* The work-order mock-up. Its rows are the fix list's. Its tag stays on screen while they scroll under it. */
+@layer screens {
+  .wo-tag { position: sticky; z-index: 8; top: calc(env(safe-area-inset-top) + 74px); display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0 var(--side) var(--s-3); padding: 7px 14px 7px 10px; border-radius: var(--r-full); background: var(--pick); color: var(--on-pick); font: var(--t-tag); }
+  .wo-tag .g-i { width: 20px; height: 20px; }
+  .wo-job[data-off] :is(.fix-what, .fix-photo, .fix-trade) { opacity: .5; }
+  .wo-job .wo-tick { flex: none; width: 36px; min-width: 0; min-height: 48px; }
+  /* The fix list's trade, without its pill: here it is only read. */
+  .wo-trade { padding-inline: 0; background: none; box-shadow: none; }
+  .wo-trade small { color: var(--ink-2); }
+  .wo-trade small[data-urgent] { color: var(--unsafe); }
+  @media screen and (min-width: 641px) { .wo-trade { flex: 0 0 200px; } }
+  @media screen and (max-width: 640px) { .wo-job .fix-what { flex: 1 1 40%; } .wo-job .wo-trade { min-height: 40px; padding-block: 0; } .wo-job:has(.wo-tick) .wo-trade { padding-left: 48px; } }
+  .wo-said { margin: 0 var(--inset); padding: var(--s-4) var(--pad); border-radius: var(--r-card); font: var(--t-body); }
+  .wo-said b { display: block; font: var(--t-name); }
+  .wo-said span { color: var(--ink-2); }
+  .wo-said:focus { outline: none; }
+  .fix-orders { margin: 0 var(--inset); padding: 4px var(--pad); border-radius: var(--r-card); }
+}

@@ -7,7 +7,7 @@ import { PhotoViewer } from "../desk/Photos.tsx";
 import { lightOfAll } from "../art/index.tsx";
 import { drawnOf } from "../floor/layout.ts";
 import { FloorMap } from "../floor/FloorMap.tsx";
-import { Dock, Glass, Glyph, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, tell, TopBar, UnsafeTag, WaitScreen } from "../kit/index.tsx";
+import { Dock, Glass, Glyph, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, tell, TopBar, UnsafeTag, useWide, WaitScreen } from "../kit/index.tsx";
 import { actions, photoUrl, useInspection } from "../store.ts";
 import { STEPS } from "../steps.tsx";
 import { asText, tradeName } from "./fixText.ts";
@@ -32,7 +32,7 @@ const DRAWN: Record<Trade, ReactNode> = {
   windows: <path d="M5 3.5h14v17H5zM12 3.5v17M5 12h14" />,
   cleaner: <path d="M14.5 3.5 11 11M7.5 10.5l7.2 3.3-2.2 6.7H4c2-2.5 3.2-5.5 3.5-10zM8 20.5l1.2-3.5" />,
 };
-const TradeIcon = ({ trade }: { trade: Trade }) => <svg className="g-i" viewBox="0 0 24 24" aria-hidden>{DRAWN[trade]}</svg>;
+export const TradeIcon = ({ trade }: { trade: Trade }) => <svg className="g-i" viewBox="0 0 24 24" aria-hidden>{DRAWN[trade]}</svg>;
 
 /* The record keeps the trade but not who chose it. So this device remembers what was chosen on it, and the rest is AI's. */
 const key = (id: string, item: Item) => `trade/${id}/${item.id}`;
@@ -48,6 +48,7 @@ type Open = { what: "menu" | "trades" } | { what: "trade" | "photo"; id: string 
 function Fixes({ inspection, stale }: { inspection: Inspection; stale: string }) {
   const [open, setOpen] = useState<Open>(null);
   const [only, setOnly] = useState<Trade | null>(null);
+  const wide = useWide();
   const s = summarize(inspection.items);
   const all = fixList(inspection.items);
   const unsafe = all.filter(isUnsafe).length;
@@ -83,8 +84,8 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
       })}
     </div>
   );
-  // A phone on plain Wi-Fi isn't allowed to copy, so the button isn't there. With one trade on show, only that trade's jobs are copied.
-  const copy = navigator.clipboard && (
+  // Only where there is room for it. A phone on plain Wi-Fi isn't allowed to copy anyway. With one trade on show, only that trade's jobs are copied.
+  const copy = wide && navigator.clipboard && (
     <RoundButton big name="Copy the list" icon="copy" onPress={() => void navigator.clipboard.writeText(asText(inspection, shown)).then(
       () => tell(`Copied ${shown.length} ${plural(shown.length, "job")}`, { show: true }), () => tell("This browser wouldn’t copy it", { show: true }),
     )} />
@@ -103,6 +104,7 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
       dock={all.length > 0 ? <Dock>{filter && <RoundButton big name="Show one trade" icon="filter" on={only !== null} onPress={() => setOpen({ what: "trades" })} />}{copy}<RoundButton big name="Print" icon="print" onPress={() => print()} /><GoButton icon={null} href={`/api/inspections/${inspection.id}/fix-list.csv`}>Download for Excel</GoButton></Dock> : undefined}
     >
       {head}
+      {all.length > 0 && <div className="fix-orders g-glass flat"><SheetRow to={`${at}/orders`} icon="share" state="Mock-up">See as work orders</SheetRow></div>}
       {stale && <p className="fix-line" role="status">{stale} What you see here may be out of date.</p>}
       {[shown.filter(isUnsafe), shown.filter((i) => !isUnsafe(i))].map((jobs, n) => jobs.length > 0 && <ul key={n} className="g-group">
         {jobs.map((i) => <Job key={i.id} item={i} ai={byAi(inspection.id, i)} onTrade={() => setOpen({ what: "trade", id: i.id })} onPhoto={() => setOpen({ what: "photo", id: i.id })} />)}

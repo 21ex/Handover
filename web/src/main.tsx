@@ -13,6 +13,7 @@ import Layout from "./pages/Layout.tsx";
 import FloorPicture from "./pages/FloorPicture.tsx";
 import Home from "./pages/Home.tsx";
 import MoveIn from "./pages/MoveIn.tsx";
+import Orders from "./pages/Orders.tsx";
 import Record from "./pages/Record.tsx";
 import Report from "./pages/Report.tsx";
 import Review from "./pages/Review.tsx";
@@ -31,7 +32,7 @@ const Overview = lazy(() => import("./dash/Overview.tsx"));
 const Photos = lazy(() => import("./dash/Photos.tsx"));
 const Items = lazy(() => import("./dash/Items.tsx"));
 
-const pages = { walk: Walk, review: Review, fix: FixList, report: Report, record: Record, layout: Layout, movein: MoveIn, map: Overview, photos: Photos, items: Items } as const;
+const pages = { walk: Walk, review: Review, fix: FixList, orders: Orders, report: Report, record: Record, layout: Layout, movein: MoveIn, map: Overview, photos: Photos, items: Items } as const;
 
 function App() {
   const [first, id = "", view = "", room] = usePath();
