@@ -1,5 +1,6 @@
 import type { Inspection, Item, Photo, PhotoOrigin, Rating, When } from "../../../shared/types.ts";
-import type { MoveOutEdit, NewItem } from "../store.ts";
+import { canEditMoveIn } from "../../../shared/byhand.ts";
+import type { MoveInEdit, MoveOutEdit, NewItem } from "../store.ts";
 
 /**
  * The ordered list of changes made on this phone that the server doesn't have yet.
@@ -19,6 +20,8 @@ export type Change = {
   problem: string;
 } & (
   | { kind: "moveOut"; edit: MoveOutEdit }
+  /** Only on an apartment entered by hand, before the move-out starts. */
+  | { kind: "moveIn"; edit: MoveInEdit }
   | { kind: "addItem"; entry: NewItem }
   /** "raw" is the camera's own file, kept until it has been shrunk. A raw photo is never sent. */
   | { kind: "addPhoto"; photoId: string; when: When; width: number; height: number; raw: boolean; origin?: PhotoOrigin }
@@ -46,9 +49,9 @@ export function complete(edit: MoveOutEdit): MoveOutEdit {
 
 /** The waiting edit a new one can join, so typing a sentence sends one change and not forty. */
 export function editToJoin(queue: Queue, next: Change): Change | undefined {
-  if (next.kind !== "moveOut") return undefined;
+  if (next.kind !== "moveOut" && next.kind !== "moveIn") return undefined;
   const itemId = realId(queue, next.itemId);
-  return queue.changes.find((c) => c.kind === "moveOut" && c.itemId === itemId && c.inspectionId === next.inspectionId);
+  return queue.changes.find((c) => c.kind === next.kind && c.itemId === itemId && c.inspectionId === next.inspectionId);
 }
 
 export function append(queue: Queue, added: Change): Queue {
@@ -58,6 +61,14 @@ export function append(queue: Queue, added: Change): Queue {
     const earlier = editToJoin(queue, next);
     if (earlier?.kind === "moveOut") {
       // The joined edit takes the new key. The server may already have applied the old one, and would skip it as a repeat.
+      const joined: Change = { ...next, at: earlier.at, edit: { ...earlier.edit, ...next.edit } };
+      return { ...queue, changes: queue.changes.map((c) => (c === earlier ? joined : c)) };
+    }
+  }
+
+  if (next.kind === "moveIn") {
+    const earlier = editToJoin(queue, next);
+    if (earlier?.kind === "moveIn") {
       const joined: Change = { ...next, at: earlier.at, edit: { ...earlier.edit, ...next.edit } };
       return { ...queue, changes: queue.changes.map((c) => (c === earlier ? joined : c)) };
     }
@@ -144,7 +155,7 @@ export function idOfAdded(entry: NewItem, before: Inspection | null, after: Insp
   const known = new Set(before?.items.map((i) => i.id));
   const fresh = after.items.filter((i) => !known.has(i.id));
   // If an earlier answer was lost, the item may already be in our copy, so fall back to the newest one with this name.
-  return (fresh.filter(same).at(-1) ?? after.items.filter((i) => i.addedLater && same(i)).at(-1) ?? fresh.at(-1))?.id ?? null;
+  return (fresh.filter(same).at(-1) ?? after.items.filter((i) => (i.addedLater || after.byHand) && same(i)).at(-1) ?? fresh.at(-1))?.id ?? null;
 }
 
 /** Finds the photo the server made from one this phone sent. */
@@ -166,13 +177,17 @@ function withChange(inspection: Inspection, c: Change): Inspection {
       ageAtMoveIn: c.entry.ageAtMoveIn,
       moveIn: { rating: c.entry.rating as Rating | null, note: c.entry.note, photos: [] },
       moveOut: { rating: null, note: "", photos: [], status: "todo", notCheckedReason: "", via: null, enteredAt: null },
-      addedLater: true, suggestion: null, photoCheck: null, decision: null, trade: null, updatedAt: c.at,
+      addedLater: !canEditMoveIn(inspection), suggestion: null, photoCheck: null, decision: null, trade: null, updatedAt: c.at,
     };
     const rooms = inspection.rooms.includes(item.room) ? inspection.rooms : [...inspection.rooms, item.room];
     return { ...inspection, rooms, items: [...inspection.items, item] };
   }
   const change = (item: Item): Item => {
     if (c.kind === "moveOut") return { ...item, moveOut: { ...item.moveOut, ...c.edit, enteredAt: c.at } };
+    if (c.kind === "moveIn") {
+      const { rating = item.moveIn.rating, note = item.moveIn.note, name = item.name, ageAtMoveIn = item.ageAtMoveIn } = c.edit;
+      return { ...item, name, ageAtMoveIn, moveIn: { ...item.moveIn, rating, note } };
+    }
     if (c.kind === "addPhoto") {
       const photo: Photo = { id: c.photoId, file: c.photoId, width: c.width, height: c.height, addedAt: c.at, origin: c.origin };
       return { ...item, [c.when]: { ...item[c.when], photos: [...item[c.when].photos, photo] } };

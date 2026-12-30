@@ -12,8 +12,8 @@ const AT: Record<When, string> = { moveIn: "move-in", moveOut: "move-out" };
  * With one photo it has the whole place, and a quiet tag says which one is missing. With none, `children` carry it (the notes, say) or the picture of the room.
  * `missing` puts something, such as a camera button, where the missing photo would be. `now` is the second tag's words, "Move-out" unless it is being walked.
  */
-export function PhotoPair({ item, dates = { moveIn: "", moveOut: "" }, now = "Move-out", lit = true, unsafe, missing, onOpen, onRemove, children }: {
-  item: Item; dates?: { moveIn: string; moveOut: string }; now?: "Move-out" | "Now"; lit?: boolean; unsafe?: boolean; missing?: Partial<Record<When, ReactNode>>;
+export function PhotoPair({ item, dates = { moveIn: "", moveOut: "" }, now = "Move-out", lit = true, unsafe, missing, alone, onOpen, onRemove, children }: {
+  item: Item; dates?: { moveIn: string; moveOut: string }; now?: "Move-out" | "Now"; lit?: boolean; unsafe?: boolean; /** Only one side is being filled in, so the other one isn’t missing. */ alone?: boolean; missing?: Partial<Record<When, ReactNode>>;
   onOpen?: (when: When) => void; onRemove?: (when: When, photo: Photo) => Promise<unknown>; children?: ReactNode;
 }) {
   const [open, setOpen] = useState<When | null>(null);
@@ -34,7 +34,7 @@ export function PhotoPair({ item, dates = { moveIn: "", moveOut: "" }, now = "Mo
           </button>
         );
       })}
-      {photos.length === 1 && places.length === 1 && <span className="g-tag g-missing">No {AT[photos[0] === "moveIn" ? "moveOut" : "moveIn"]} photo</span>}
+      {!alone && photos.length === 1 && places.length === 1 && <span className="g-tag g-missing">No {AT[photos[0] === "moveIn" ? "moveOut" : "moveIn"]} photo</span>}
       {open && <PhotoViewer item={item} dates={dates} start={{ when: open }} onClose={() => setOpen(null)} onRemove={onRemove} />}
     </div>
   );

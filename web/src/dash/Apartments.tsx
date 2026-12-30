@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { summarize } from "../../../shared/compare.ts";
 import { countTones, legendOf, markOf, marksOf } from "../../../shared/map.ts";
 import type { Inspection } from "../../../shared/types.ts";
+import { AddWays } from "../desk/AddWays.tsx";
 import { day } from "../desk/format.ts";
 import { Dot, FloorMap } from "../floor/FloorMap.tsx";
 import { Key } from "../floor/Key.tsx";
@@ -27,20 +28,21 @@ export default function Apartments() {
   const [text, setText] = useState("");
   const [stage, setStage] = useState<Stage | "">("");
   const [shownId, setShownId] = useState("");
+  const [adding, setAdding] = useState(false);
   const [gone, setGone] = useState<Inspection | null>(null);
   const list = all ?? [];
   const main = list.find((i) => i.id === shownId) ?? list[0];
   const needs = useMemo(() => attention(list), [all]);
   const t = totals(list);
   const found = list.filter((i) => (!stage || stageOf(i) === stage) && [i.unit, i.building, i.sourceFile].join(" ").toLowerCase().includes(text.trim().toLowerCase()));
-  const load1 = <button type="button" className="d-btn main" aria-busy={Boolean(file.loading) || undefined} onClick={file.choose}><Glyph name="plus" />{file.loading ? `Reading ${file.loading}` : "Load an Excel file"}</button>;
+  const load1 = <button type="button" className="d-btn main" aria-busy={Boolean(file.loading) || undefined} aria-haspopup="dialog" onClick={() => setAdding(true)}><Glyph name="plus" />{file.loading ? `Reading ${file.loading}` : "Add an apartment"}</button>;
   const trouble = file.problem || problem;
 
   return (
     <div {...file.drop}>
-      <DashPage title={all && !all.length ? "What changed since move-in?" : "Apartments"} name="Handover" todo={all && !all.length ? "Load your move-in record, or try the sample first." : "Open an apartment to carry on, or add a new one."} actions={all?.length ? load1 : undefined} className="d-home">
+      <DashPage title={all && !all.length ? "What changed since move-in?" : "Apartments"} name="Handover" todo={all && !all.length ? "Add an apartment, or try the sample first." : "Open an apartment to carry on, or add a new one."} actions={all?.length ? load1 : undefined} className="d-home">
         {trouble && <p className="d-line" role="alert"><Glyph name="info" />{trouble}</p>}
-        {all && !main && <section className="d-card d-first"><div className="d-map-stage"><FloorMap mini rooms={EMPTY} /></div><p>Drag a file here, or</p><div className="d-actions">{load1}<button type="button" className="d-btn" aria-busy={Boolean(file.loading) || undefined} onClick={() => void file.sample()}>Try the sample apartment</button></div></section>}
+        {all && !main && <section className="d-card d-first"><div className="d-map-stage"><FloorMap mini rooms={EMPTY} /></div><p>Drag an Excel file here, or</p><div className="d-actions">{load1}<button type="button" className="d-btn" aria-busy={Boolean(file.loading) || undefined} onClick={() => void file.sample()}>Try the sample apartment</button></div></section>}
         {main && (
           <>
             <ul className="d-tiles">
@@ -85,6 +87,7 @@ export default function Apartments() {
         <input ref={file.input} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onChange={(e) => { const box = e.target; void file.load(box.files).then(() => { box.value = ""; }); }} />
         {file.over && <div className="home-over"><p>Let go to load it</p></div>}
       </DashPage>
+      {adding && <AddWays onLoad={file.choose} onClose={() => setAdding(false)} />}
       {gone && <DeleteSheet inspection={gone} onClose={() => setGone(null)} onGone={load} />}
     </div>
   );

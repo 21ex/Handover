@@ -1,5 +1,5 @@
 import type { Inspection, Photo, PhotoOrigin, When } from "../../../shared/types.ts";
-import type { MoveOutEdit, NewItem } from "../store.ts";
+import type { MoveInEdit, MoveOutEdit, NewItem } from "../store.ts";
 import { db } from "./db.ts";
 import {
   append, complete, discard, editToJoin, emptyQueue, idOfAdded, isStuck, markSending, markShrunk, nextToSend, overlay, photoOfAdded, realId, refuse, retry,
@@ -223,6 +223,7 @@ const letGo = (queue: Queue, itemId: string): Queue => ({
 
 type Entry =
   | { kind: "moveOut"; itemId: string; edit: MoveOutEdit }
+  | { kind: "moveIn"; itemId: string; edit: MoveInEdit }
   | { kind: "addItem"; itemId: string; entry: NewItem }
   | { kind: "addPhoto"; itemId: string; photoId: string; when: When; width: number; height: number; raw: boolean; origin?: PhotoOrigin }
   | { kind: "removePhoto"; itemId: string; photoId: string };
@@ -238,7 +239,7 @@ function add(inspectionId: string, entry: Entry, more: Omit<Write, "edit"> = {})
   if (joins) waiting.forEach((w) => w.key === joins.key && (w.key = change.key));
   void write({ ...more, edit: (q) => append(fresh(q), change) });
   // Typing pauses for a moment before it is sent, so half a word doesn't travel.
-  send(entry.kind === "moveOut" ? 1000 : 0);
+  send(entry.kind === "moveOut" || entry.kind === "moveIn" ? 1000 : 0);
   return change.key;
 }
 
@@ -254,6 +255,8 @@ export const enter = {
     else if (full.status) full.ifEnteredAt = undefined;
     return add(id, { kind: "moveOut", itemId, edit: full });
   },
+  /** The move-in side of an apartment entered by hand. */
+  moveIn: (id: string, itemId: string, edit: MoveInEdit) => add(id, { kind: "moveIn", itemId, edit }),
   item: (id: string, entry: NewItem) => {
     const itemId = `local-${newId()}`;
     return { itemId, key: add(id, { kind: "addItem", itemId, entry }) };
@@ -404,6 +407,8 @@ async function deliver(c: Change) {
 
   if (c.kind === "moveOut") {
     await done(await request<Inspection>("PATCH", `${base}/${c.itemId}/move-out`, await guarded(c), { changeId: c.key }));
+  } else if (c.kind === "moveIn") {
+    await done(await request<Inspection>("PATCH", `${base}/${c.itemId}/move-in`, c.edit, { changeId: c.key }));
   } else if (c.kind === "addItem") {
     const after = await request<Inspection>("POST", base, c.entry, { changeId: c.key });
     const id = idOfAdded(c.entry, before, after, taken);

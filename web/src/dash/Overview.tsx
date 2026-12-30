@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { summarize } from "../../../shared/compare.ts";
 import { legendOf, marksOf, nameOfMark } from "../../../shared/map.ts";
 import type { Inspection } from "../../../shared/types.ts";
+import { DetailsSheet } from "../desk/Details.tsx";
 import { day } from "../desk/format.ts";
 import { LostScreen, Problem, useAct, useHealth } from "../desk/Page.tsx";
 import { Dot, FloorMap } from "../floor/FloorMap.tsx";
@@ -36,6 +37,7 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
   const [kind, setKind] = useState("");
   const [room, setRoom] = useState("");
   const [planning, setPlanning] = useState(false);
+  const [editing, setEditing] = useState(false);
   const { act, problem } = useAct();
   const rooms = roomsOf(inspection);
   const all = useMemo(() => marksOf(items), [items]);
@@ -57,6 +59,7 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
     <DashPage
       title={nameOf(inspection)} inspection={inspection} line={dates} todo={inspection.finishedAt ? "All four steps are done." : "Follow the four steps. The bright one is next."}
       actions={<>
+        {!inspection.finishedAt && <button type="button" className="d-btn" aria-haspopup="dialog" onClick={() => setEditing(true)}><Glyph name="pencil" />Edit details</button>}
         <button type="button" className="d-btn" aria-haspopup="dialog" onClick={() => setPlanning(true)}><Glyph name="map" />{plan ? "Floor plan" : "Add a floor plan"}</button>
         <NextStep inspection={inspection} />
       </>}
@@ -107,6 +110,7 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
           <Bars bars={tradeBars} />
         </ChartCard>
       </div>
+      {editing && <DetailsSheet inspection={inspection} onClose={() => setEditing(false)} />}
       {planning && <PlanSheet inspection={inspection} ai={ai} onClose={() => setPlanning(false)} />}
     </DashPage>
   );

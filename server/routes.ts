@@ -7,8 +7,10 @@ import { bodyLimit } from "hono/body-limit";
 import { compress } from "hono/compress";
 import { streamSSE } from "hono/streaming";
 import { z } from "zod";
+import { canEditMoveIn } from "../shared/byhand.ts";
 import { canFinish, changeOf, factsOf, fingerprint, fixList, isCurrent, questionFor } from "../shared/compare.ts";
 import { RATINGS, TRADES, type Box, type Health, type Inspection, type Item, type Photo, type PhotoCheck, type PhotoOrigin, type Rating, type RoomDraft, type Suggestion, type Trade, type When } from "../shared/types.ts";
+import { blankFile } from "./blank.ts";
 import { MAX_FILE_BYTES, readInspectionFile } from "./import.ts";
 import { MAX_PHOTO_BYTES, type PhotoFiles } from "./photos.ts";
 import { contentDisposition, everythingCsv, fixListCsv, renderPdf, renderReport, reportFileName } from "./report.ts";
@@ -58,6 +60,30 @@ const photoFacts = (item: Item) =>
   JSON.stringify([item.moveIn.photos.map((p) => p.id), item.moveOut.photos.map((p) => p.id), item.moveIn.note.trim(), item.moveOut.note.trim()]);
 const hasBothPhotos = (item: Item) => item.moveIn.photos.length > 0 && item.moveOut.photos.length > 0;
 const photoCheckIsCurrent = (item: Item) => item.photoCheck?.basedOn === photoFacts(item);
+
+/** What was in a file stays as it was in the file. What was typed in here can be put right until the move-out starts. */
+function mustTakeMoveIn(inspection: Inspection) {
+  mustBeOpen(inspection);
+  if (!inspection.byHand) throw new Problem("This move-in record came from an Excel file, so it stays as it was in the file.", 409);
+  if (!canEditMoveIn(inspection)) throw new Problem("The move-in record can’t be changed any more, because the move-out has started.", 409);
+}
+
+/** A new item, with nothing said about it at move-out yet. */
+const newItem = (entry: { number: number; room: string; name: string } & Partial<Pick<Item, "ageAtMoveIn" | "addedLater">> & { rating?: Rating | null; note?: string }): Item => ({
+  id: newId(),
+  number: entry.number,
+  room: entry.room,
+  name: entry.name,
+  ageAtMoveIn: entry.ageAtMoveIn ?? "",
+  moveIn: { rating: entry.rating ?? null, note: entry.note ?? "", photos: [] },
+  moveOut: { rating: null, note: "", photos: [], status: "todo", notCheckedReason: "", via: null, enteredAt: null },
+  addedLater: entry.addedLater ?? false,
+  suggestion: null,
+  photoCheck: null,
+  decision: null,
+  trade: null,
+  updatedAt: "",
+});
 
 type MoveOutEdit = z.infer<typeof MoveOutBody>;
 
@@ -358,6 +384,28 @@ const NewItemBody = z.object({
   rating: ratingOrNone.default(null),
   note: text("The note", 2000).trim().default(""),
 });
+const MoveInBody = z.object({
+  rating: ratingOrNone.optional(),
+  note: text("The note", 2000).optional(),
+  name: needed("What to check", 120).optional(),
+  ageAtMoveIn: text("The age", 80).trim().optional(),
+});
+const isDate = (day: string) => /^(?:19|20|21)\d\d-\d\d-\d\d$/.test(day) && new Date(`${day}T00:00:00Z`).toJSON()?.startsWith(day);
+const date = (what: string) => text(what, 10).trim().refine((day) => !day || isDate(day), { error: `${what} isn’t a real date. Choose it again.` });
+const inOrder = (d: { moveInDate: string; moveOutDate: string }) => !d.moveInDate || !d.moveOutDate || d.moveInDate <= d.moveOutDate;
+const OUT_OF_ORDER = { error: "The move-out date is before the move-in date. Change one of them." };
+const Details = z.object({ unit: needed("The apartment", 80), building: text("The building", 120).trim(), moveInDate: date("The move-in date"), moveOutDate: date("The move-out date").default("") });
+const DetailsBody = Details.refine(inOrder, OUT_OF_ORDER);
+const NewApartmentBody = Details.extend({
+  building: needed("The building", 120),
+  moveInDate: date("The move-in date").min(1, { error: "The move-in date is missing. Fill it in and try again." }),
+  rooms: z.array(z.object({
+    name: needed("The name of a room", 80),
+    items: z.array(needed("What to check", 120)).min(1, { error: "Every room needs at least one thing to check." }),
+  })).min(1, { error: "Choose at least one room." }).max(60, { error: "That is more than 60 rooms. Leave some out." }),
+}).refine(inOrder, OUT_OF_ORDER)
+  .refine((a) => new Set(a.rooms.map((r) => r.name.toLowerCase())).size === a.rooms.length, { error: "Two rooms have the same name. Give one of them another name." })
+  .refine((a) => a.rooms.reduce((sum, r) => sum + r.items.length, 0) <= 1000, { error: "That is more than 1000 items. Leave some out." });
 const DecisionBody = z.object({ label: label.nullable(), note: text("The note", 2000).trim().default("") });
 const TradeBody = z.object({ trade: z.enum(TRADES.map((t) => t.value) as [Trade, ...Trade[]], { error: "That isn’t one of the trades on the list. Pick one from the list." }) });
 const share = z.number({ error: "A place on the plan has to be a number." }).min(0, { error: "That place is outside the plan. Pick a place on the plan." }).max(1, { error: "That place is outside the plan. Pick a place on the plan." });
@@ -475,6 +523,7 @@ export function createApp(parts: Parts) {
           return;
         }
         dropWhatIsOutOfDate(item, facts);
+        if (inspection.byHand && item.moveOut.rating !== null) inspection.moveInLockedAt ??= stamp;
       },
       changeIdOf(c),
     );
@@ -504,6 +553,24 @@ export function createApp(parts: Parts) {
     const file = parts.sampleFile && (await readFile(parts.sampleFile).catch(() => null));
     if (!file) throw new Problem("The sample file isn’t on this computer. Load your own Excel file instead.", 404);
     return c.json(await store.create(await readInspectionFile(file, path.basename(parts.sampleFile!)), changeId));
+  });
+
+  /** An apartment typed in here instead of loaded from a file. Nothing is rated yet. */
+  app.post("/api/inspections", textLimit, async (c) => {
+    const { rooms, ...details } = await bodyOf(c, NewApartmentBody);
+    const items = rooms.flatMap((r) => r.items.map((name) => ({ room: r.name, name }))).map((item, n) => newItem({ ...item, number: n + 1 }));
+    return c.json(await store.create({ ...details, sourceFile: "", rooms: rooms.map((r) => r.name), items, importNotes: [], byHand: true }, changeIdOf(c)));
+  });
+
+  app.get("/api/blank.xlsx", async (c) =>
+    c.body(new Uint8Array(await blankFile()), 200, {
+      "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "content-disposition": contentDisposition("Move-in record.xlsx", "attachment"),
+    }));
+
+  app.put("/api/inspections/:id/details", textLimit, async (c) => {
+    const details = await bodyOf(c, DetailsBody);
+    return c.json(await store.update(c.req.param("id"), (inspection) => void Object.assign(mustBeOpen(inspection), details), changeIdOf(c)));
   });
 
   app.get("/api/inspections/:id", (c) => {
@@ -552,6 +619,32 @@ export function createApp(parts: Parts) {
     });
   });
 
+  /** Only for a record entered by hand, and only until the move-out starts. */
+  app.patch("/api/inspections/:id/items/:itemId/move-in", textLimit, async (c) => {
+    const { rating, note, name, ageAtMoveIn } = await bodyOf(c, MoveInBody);
+    return c.json(await store.update(c.req.param("id"), (inspection) => {
+      mustTakeMoveIn(inspection);
+      const item = itemOf(inspection, c.req.param("itemId"));
+      if (rating !== undefined) item.moveIn.rating = rating;
+      if (note !== undefined) item.moveIn.note = note;
+      if (name !== undefined) item.name = name;
+      if (ageAtMoveIn !== undefined) item.ageAtMoveIn = ageAtMoveIn;
+    }, changeIdOf(c)));
+  });
+
+  app.delete("/api/inspections/:id/items/:itemId", async (c) => {
+    let gone: Item | undefined;
+    const saved = await store.update(c.req.param("id"), (inspection) => {
+      mustTakeMoveIn(inspection);
+      gone = itemOf(inspection, c.req.param("itemId"));
+      if (inspection.items.length === 1) throw new Problem("This is the only item. Add another one first, then remove this one.", 409);
+      inspection.items = inspection.items.filter((i) => i !== gone);
+      inspection.rooms = inspection.rooms.filter((r) => inspection.items.some((i) => i.room === r));
+    }, changeIdOf(c));
+    if (gone) await photos.remove([...gone.moveIn.photos, ...gone.moveOut.photos].map((p) => p.file));
+    return c.json(saved);
+  });
+
   app.patch("/api/inspections/:id/items/:itemId/move-out", textLimit, async (c) => {
     const edit = await bodyOf(c, MoveOutBody);
     if (Object.entries(edit).every(([name, v]) => name === "ifEnteredAt" || v === undefined)) throw new Problem("There was nothing to save. Change something first, then save.");
@@ -564,24 +657,17 @@ export function createApp(parts: Parts) {
     const saved = await store.update(
       c.req.param("id"),
       (inspection) => {
+        const addedLater = !canEditMoveIn(inspection);
         const known = inspection.rooms.find((r) => r.toLowerCase() === entry.room.toLowerCase());
         if (!known) inspection.rooms.push(entry.room);
         inspection.finishedAt = null; // the new item hasn't been looked at yet
-        inspection.items.push({
-          id: newId(),
+        inspection.items.push(newItem({
+          ...entry,
           number: Math.max(0, ...inspection.items.map((i) => i.number)) + 1,
           room: known ?? entry.room,
-          name: entry.name,
-          ageAtMoveIn: entry.ageAtMoveIn,
-          moveIn: { rating: entry.rating, note: entry.note, photos: [] },
-          moveOut: { rating: null, note: "", photos: [], status: "todo", notCheckedReason: "", via: null, enteredAt: null },
-          addedLater: true,
-          suggestion: null,
-          photoCheck: null,
-          decision: null,
-          trade: null,
-          updatedAt: "",
-        });
+          // While a record is still being typed in, this is part of it.
+          addedLater,
+        }));
       },
       changeIdOf(c),
     );

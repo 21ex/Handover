@@ -1,4 +1,5 @@
 import { canFinish, summarize } from "../../shared/compare.ts";
+import { canEditMoveIn, ratedAtMoveIn } from "../../shared/byhand.ts";
 import type { Inspection, Item } from "../../shared/types.ts";
 import { Glyph } from "./kit/glyphs.tsx";
 import { Link } from "./ui.tsx";
@@ -22,10 +23,12 @@ export interface Step { key: StepKey; name: string; to: string; how: string; don
 export function stepsOf(inspection: Inspection): Step[] {
   const s = summarize(inspection.items);
   const walked = s.total > 0 && s.entered === s.total, finished = Boolean(inspection.finishedAt), ready = canFinish(inspection).ok;
-  const now: StepKey = finished || ready ? "report" : walked ? "review" : "walk";
+  // A record typed in here is only done once its items are rated. After the first move-out entry nobody is sent back to it.
+  const rated = ratedAtMoveIn(inspection), typing = canEditMoveIn(inspection) && rated < s.total;
+  const now: StepKey = typing && s.entered === 0 ? "record" : finished || ready ? "report" : walked ? "review" : "walk";
   const step = (key: StepKey, how: string, done: boolean): Step => ({ key, name: STEPS[key], to: `/i/${inspection.id}/${key}`, how, done, current: key === now });
   return [
-    step("record", `${s.total} ${s.total === 1 ? "item" : "items"}`, s.total > 0),
+    step("record", typing ? `${rated} of ${s.total} rated` : `${s.total} ${s.total === 1 ? "item" : "items"}`, s.total > 0 && !typing),
     step("walk", checkedWords(inspection.items), walked),
     step("review", s.toDecide ? `${s.decided} of ${s.toDecide} decided` : walked ? "Nothing to decide" : "Nothing yet", walked && s.decided === s.toDecide),
     step("report", finished ? "Finished" : ready ? "Ready to finish" : "Not ready yet", finished),

@@ -54,6 +54,7 @@ function describe(c: Change): string {
   if (c.kind === "addItem") return "New item";
   if (c.kind === "addPhoto") return "A photo";
   if (c.kind === "removePhoto") return "Removing a photo";
+  if (c.kind === "moveIn") return [c.edit.name, c.edit.rating && `Move-in: ${c.edit.rating} ${ratingWord(c.edit.rating)}`, c.edit.note && `“${c.edit.note}”`].filter(Boolean).join(" · ") || "A cleared move-in entry";
   const { rating, note, notCheckedReason } = c.edit;
   return [rating && `${rating} ${ratingWord(rating)}`, notCheckedReason && `Couldn’t check: ${notCheckedReason}`, note && `“${note}”`].filter(Boolean).join(" · ") || "A cleared entry";
 }

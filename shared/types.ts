@@ -158,6 +158,10 @@ export interface Inspection {
   updatedAt: string;
   finishedAt: string | null;
   floorPlan?: FloorPlan | null;
+  /** The move-in record was typed in here, not loaded from a file. */
+  byHand?: boolean;
+  /** When the first move-out rating was saved. From then on a move-in record entered by hand stays as it is. */
+  moveInLockedAt?: string;
 }
 
 /** What voice or typed room notes turn into. Nothing is saved until a person says so. */

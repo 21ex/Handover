@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { BY_HAND } from "../../shared/byhand.ts";
 import { canFinish, fixList, isCurrent, isUnsafe, needsDecision, nextStepForGap } from "../../shared/compare.ts";
 import { originWords } from "../../shared/origin.ts";
 import { LABELS, labelName, type Inspection, type Item, type Label, type Photo, type Rating, type When } from "../../shared/types.ts";
@@ -199,7 +200,7 @@ ${trusted(`<svg class="bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-
 ${rooms.length > shown.length && html`<p class="more">and ${count(rooms.length - shown.length, "more room")}</p>`}
 </div>
 <dl class="facts">
-<div><dt>Move-in</dt><dd>${dates.moveIn}</dd></div>
+<div><dt>Move-in</dt><dd>${dates.moveIn}</dd>${i.byHand && html`<dd class="by">${BY_HAND}</dd>`}</div>
 <div><dt>Move-out</dt><dd>${dates.moveOut}</dd></div>
 <div><dt>Ratings entered</dt><dd>${entered.length ? daysText(entered) : "None"}</dd></div>
 </dl>
@@ -279,8 +280,11 @@ ${s.note.trim() ? html`<p class="said">${s.note.trim()}</p>` : !reason && html`<
 </div>`;
 }
 
-const whereOf = (item: Item) =>
-  [item.room, ageText(item.ageAtMoveIn), item.addedLater && "Added by hand, not in the move-in file", item.moveIn.photos.length + item.moveOut.photos.length === 0 && "No photos"].filter((x): x is string => Boolean(x));
+/** What an item says that wasn’t in the move-in record. */
+const addedWords = (i: Inspection) => (i.byHand ? "Added after the move-in record" : "Added by hand, not in the move-in file");
+
+const whereOf = (c: Ctx, item: Item) =>
+  [item.room, ageText(item.ageAtMoveIn), item.addedLater && addedWords(c.i), item.moveIn.photos.length + item.moveOut.photos.length === 0 && "No photos"].filter((x): x is string => Boolean(x));
 
 /** One item in full: both ratings, both notes, both photos, and whatever was decided. */
 function itemBlock(c: Ctx, item: Item): Markup {
@@ -291,7 +295,7 @@ function itemBlock(c: Ctx, item: Item): Markup {
   const why = kind === "gap" || kind === "todo" ? gapWords(item) : verdict(item);
   return html`<article class="item ${(written > 1400 || shots > 6) && "long"}" id="item-${item.number}">
 <header><div class="name"><h3 class="${item.name.length > 44 && "longname"}">${item.name}</h3>${isUnsafe(item) && unsafeTag}${label ? labelTag(label) : html`<span class="tag none">${kind === "gap" ? "Can’t be compared" : kind === "todo" ? "Not walked yet" : item.decision || !needsDecision(item) ? "No label needed" : "Not decided yet"}</span>`}</div>${scale(item, "large")}</header>
-<div class="where">${whereOf(item).map((line) => html`<p>${line}</p>`)}</div>
+<div class="where">${whereOf(c, item).map((line) => html`<p>${line}</p>`)}</div>
 <div class="proof">
 <div class="sides ${Math.max(item.moveIn.note.length, item.moveOut.note.length) > 700 && "stack"}">${sideOf(item, "moveIn", c.dates.moveIn)}${sideOf(item, "moveOut", c.dates.moveOut)}</div>
 ${!isSpread(item) && photoPair(c, item)}
@@ -390,13 +394,13 @@ ${here.map((x) => itemBlock(c, x))}
 function pair(c: Ctx, item: Item, foot: Part): Markup {
   const written = item.moveIn.note.length + item.moveOut.note.length;
   return html`<article class="pair ${written > 1400 && "long"}" id="item-${item.number}">
-<div><h3>${item.name}</h3><p class="where">${item.room}${item.addedLater && ". Added by hand, not in the move-in file"}</p></div>${sideOf(item, "moveIn", null)}${sideOf(item, "moveOut", null)}
+<div><h3>${item.name}</h3><p class="where">${item.room}${item.addedLater && `. ${addedWords(c.i)}`}</p></div>${sideOf(item, "moveIn", null)}${sideOf(item, "moveOut", null)}
 ${foot && html`<div class="foot">${foot}</div>`}
 ${photoPair(c, item)}
 </article>`;
 }
 /** Items with nothing more to say than their rating, three to a line. */
-const still = (items: Item[], says: (x: Item) => string) => html`<div class="still">${items.map((x) => html`<article id="item-${x.number}"><h3>${x.name}</h3><p>${x.room}${x.addedLater && ". Added by hand, not in the move-in file"}</p><p>${says(x)}</p></article>`)}</div>`;
+const still = (c: Ctx, items: Item[], says: (x: Item) => string) => html`<div class="still">${items.map((x) => html`<article id="item-${x.number}"><h3>${x.name}</h3><p>${x.room}${x.addedLater && `. ${addedWords(c.i)}`}</p><p>${says(x)}</p></article>`)}</div>`;
 const bare = (x: Item) => !x.moveIn.note.trim() && !x.moveOut.note.trim() && x.moveIn.photos.length + x.moveOut.photos.length === 0;
 
 /** The two dates over a list, printed again at the top of every page the list runs over. */
@@ -416,7 +420,7 @@ function rest(c: Ctx): Markup {
   return html`${gap.length > 0 && html`<section>
 <h2 class="small" id="gaps">Can’t be compared <span>${gap.length}</span></h2>
 <p class="lead">A rating is missing, so there is no label.${steps.length === 1 && ` ${steps[0]}`}</p>
-${oneReason ? html`<p class="lead"><b>The same reason for all ${gap.length}:</b> ${oneReason}</p>${still(gap, (x) => `${ratingText(x.moveIn.rating)} at move-in`)}`
+${oneReason ? html`<p class="lead"><b>The same reason for all ${gap.length}:</b> ${oneReason}</p>${still(c, gap, (x) => `${ratingText(x.moveIn.rating)} at move-in`)}`
     : steps.length > 1 ? steps.map((step) => html`<p class="lead step">${step}</p>${pairs(c, gap.filter((x) => stepOf(x) === step), () => null)}`)
     : pairs(c, gap, (x) => !steps.length && (kindOf(x) === "todo" ? gapWords(x) : nextStepForGap(x)))}
 </section>`}
@@ -427,7 +431,7 @@ ${pairs(c, better, (x) => undecided(x) || (x.decision?.note.trim() && html`<b>No
 ${same.length > 0 && html`<section>
 <h2 class="small">Unchanged <span>${same.length}</span></h2>
 ${noted.length > 0 && pairs(c, noted, (x) => undecided(x) || (x.decision && `A person found no new mark.${x.decision.note.trim() ? ` ${x.decision.note.trim()}` : ""}`))}
-${plain.length > 0 && html`${still(plain, (x) => `${ratingText(x.moveOut.rating)} on both dates`)}`}
+${plain.length > 0 && html`${still(c, plain, (x) => `${ratingText(x.moveOut.rating)} on both dates`)}`}
 </section>`}`;
 }
 

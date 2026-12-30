@@ -4,6 +4,7 @@ import type { Health, Inspection } from "../../../shared/types.ts";
 import { marksOf } from "../../../shared/map.ts";
 import { lightOfAll, type BuildingRoom } from "../art/index.tsx";
 import { FloorMap } from "../floor/FloorMap.tsx";
+import { AddWays } from "../desk/AddWays.tsx";
 import { plainError } from "../desk/format.ts";
 import { Problem, useAct, useHealth } from "../desk/Page.tsx";
 import { Dock, Glyph, GoButton, MenuSheet, Panel, Qr, RoundButton, Screen, Sheet, SheetRow, TopBar, useWide } from "../kit/index.tsx";
@@ -39,28 +40,29 @@ export default function Home(_: { id: string; room?: string }) {
   const wide = useWide();
   const [all, setAll] = useState<Inspection[] | null>(null);
   const [listProblem, setListProblem] = useState("");
-  const [open, setOpen] = useState<{ what: "menu" | "card" | "delete"; inspection?: Inspection } | null>(null);
+  const [open, setOpen] = useState<{ what: "menu" | "card" | "delete" | "add"; inspection?: Inspection } | null>(null);
   const file = useLoadFile();
   const load = () => actions.list().then((l) => { setAll([...l].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))); setListProblem(""); }, (e) => setListProblem(plainError(e)));
   useEffect(() => { void load(); }, []);
 
   const first = all?.length === 0;
   const more = <RoundButton name="Menu" icon="info" onPress={() => setOpen({ what: "menu" })} />;
-  const pick = <GoButton icon={null} busy={Boolean(file.loading)} onPress={file.choose}>{file.loading ? `Reading ${file.loading}` : "Load an Excel file"}</GoButton>;
+  const add = () => setOpen({ what: "add" });
+  const pick = <GoButton icon={null} busy={Boolean(file.loading)} onPress={add}>{file.loading ? `Reading ${file.loading}` : "Add an apartment"}</GoButton>;
   const trouble = <Trouble>{file.problem || listProblem}</Trouble>;
 
   return (
     <div {...file.drop}>
       <Screen
         className={first ? "home home-first" : "home"}
-        top={<TopBar left={more} title={first ? undefined : "Apartments"} right={!first && <RoundButton name="Load an Excel file" icon="plus" busy={Boolean(file.loading)} onPress={file.choose} />} />}
+        top={<TopBar left={more} title={first ? undefined : "Apartments"} right={!first && <RoundButton name="Add an apartment" icon="plus" busy={Boolean(file.loading)} onPress={add} />} />}
         light={all?.length ? lightOfAll(roomsOf(all[0]!)) : undefined}
         dock={first ? <Dock>{pick}</Dock> : undefined}
       >
         {first ? (
           <>
             <div className="g-stage home-dark"><FloorMap mini rooms={EMPTY} /></div>
-            <Panel title="What changed since move-in?" line="Load your move-in record, or try the sample first.">{trouble}<GoButton quiet icon={null} busy={Boolean(file.loading)} onPress={() => void file.sample()}>Try the sample apartment</GoButton></Panel>
+            <Panel title="What changed since move-in?" line="Add an apartment, or try the sample first.">{trouble}<GoButton quiet icon={null} busy={Boolean(file.loading)} onPress={() => void file.sample()}>Try the sample apartment</GoButton></Panel>
           </>
         ) : (
           <>
@@ -73,6 +75,7 @@ export default function Home(_: { id: string; room?: string }) {
         {file.over && <div className="home-over"><p>Let go to load it</p></div>}
       </Screen>
       {open?.what === "menu" && <AppSheet health={health} onClose={() => setOpen(null)} />}
+      {open?.what === "add" && <AddWays onLoad={file.choose} onClose={() => setOpen((now) => (now?.what === "add" ? null : now))} />}
       {open?.what === "card" && (
         <MenuSheet inspection={open.inspection!} onClose={() => setOpen((now) => (now?.what === "card" ? null : now))}>
           <SheetRow icon="trash" onPress={() => setOpen({ what: "delete", inspection: open.inspection })}>{`Delete ${nameOf(open.inspection!)}`}</SheetRow>

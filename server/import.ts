@@ -535,7 +535,7 @@ function readCover(sheet: Sheet, beforeRow: number): { facts: Facts; notes: stri
   return { facts, notes };
 }
 
-const UNIT = /\b(apartment|apt|unit|suite|flat)\b[\s.:|#]*(?:(?:no|number)\b[\s.:|#]*)?([a-z0-9]+(?:-[a-z0-9]+)?)\b/giu;
+const UNIT = /\b(apartment|apt|unit|suite|flat)\b[\s.:|#]*(?:(?:no|number)\b[\s.:|#]*)?(?!(?:apartment|apt|unit|suite|flat)\b)([a-z0-9]+(?:-[a-z0-9]+)?)\b/giu;
 const UNIT_WORD: Record<string, string> = { apt: "Apartment" };
 const CAPITAL_WORD = String.raw`(?:(?:St|Ste|Mt)\.|[\p{Lu}\d][\p{L}\d'’&-]*)`;
 const PLACE = new RegExp(String.raw`^\s*(?:at|,)\s+(${CAPITAL_WORD}(?:\s+(?:(?:of|on|the|de|la|du|des)\s+)*${CAPITAL_WORD})*)`, "u");

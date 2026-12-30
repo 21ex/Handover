@@ -113,6 +113,7 @@ b { font-weight: 650; }
 .cover .facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14pt; padding-top: 12pt; border-top: 0.75pt solid #24405c; }
 .cover .facts dt { font-size: 9pt; line-height: 12pt; color: #b4cbdd; }
 .cover .facts dd { font-size: 12pt; line-height: 16pt; font-weight: 600; }
+.cover .facts dd.by { font-size: 9pt; line-height: 12pt; font-weight: 400; color: #b4cbdd; }
 
 /* ---- Inside */
 section { margin-top: 21pt; }

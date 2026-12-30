@@ -38,7 +38,7 @@ export function Rooms({ inspection }: { inspection: Inspection }) {
   );
 }
 
-const nameOf = (i: Inspection) => i.unit || i.sourceFile || "This apartment";
+const nameOf = (i: Inspection) => i.unit || i.building || i.sourceFile || "This apartment";
 /** What nobody could check has an answer, so its room is lit, but it is never counted as checked. */
 function checked({ items }: Inspection) {
   const missed = items.filter((i) => i.moveOut.status === "not_checked").length;

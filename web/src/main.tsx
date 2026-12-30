@@ -8,7 +8,9 @@ import { Shell } from "./dash/Shell.tsx";
 import { useDesk, WaitScreen } from "./kit/index.tsx";
 import Accuracy from "./pages/Accuracy.tsx";
 import FixList from "./pages/FixList.tsx";
+import AddApartment from "./pages/AddApartment.tsx";
 import Home from "./pages/Home.tsx";
+import MoveIn from "./pages/MoveIn.tsx";
 import Record from "./pages/Record.tsx";
 import Report from "./pages/Report.tsx";
 import Review from "./pages/Review.tsx";
@@ -27,19 +29,19 @@ const Overview = lazy(() => import("./dash/Overview.tsx"));
 const Photos = lazy(() => import("./dash/Photos.tsx"));
 const Items = lazy(() => import("./dash/Items.tsx"));
 
-const pages = { walk: Walk, review: Review, fix: FixList, report: Report, record: Record, map: Overview, photos: Photos, items: Items } as const;
+const pages = { walk: Walk, review: Review, fix: FixList, report: Report, record: Record, movein: MoveIn, map: Overview, photos: Photos, items: Items } as const;
 
 function App() {
   const [first, id = "", view = "", room] = usePath();
   // The room or item in the address is part of the page, so it isn't in the name.
   const at = view === "map" ? "" : view;
-  const page = first === "i" && id ? `${id}/${at}` : first === "accuracy" || first === "insights" ? first : "home";
+  const page = first === "i" && id ? `${id}/${at}` : first === "accuracy" || first === "insights" || first === "new" ? first : "home";
   const desk = useDesk();
   useHeadingFocus(page);
   if (isBroken(location.pathname)) return <LostScreen title="This link doesn’t work" why="Part of the address can’t be read. It may have been cut off when it was copied." />;
   if (Parts && first === "parts") return <Suspense><Parts /></Suspense>;
   // An apartment opens on its floor when there is room for it, and on its move-in record on a phone.
-  const Page = page === "accuracy" ? Accuracy : page === "insights" ? Insights : page === "home" ? (desk ? Apartments : Home) : pages[view as keyof typeof pages] ?? (desk ? Overview : Record);
+  const Page = page === "accuracy" ? Accuracy : page === "insights" ? Insights : page === "new" ? AddApartment : page === "home" ? (desk ? Apartments : Home) : pages[view as keyof typeof pages] ?? (desk ? Overview : Record);
   return <Shell id={first === "i" ? id : ""} view={first === "i" && id ? at : page}><Suspense fallback={<WaitScreen />}><Page id={id} room={room} key={page} /></Suspense></Shell>;
 }
 

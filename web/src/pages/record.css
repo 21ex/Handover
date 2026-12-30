@@ -44,4 +44,32 @@
   @media screen and (min-width: 900px) {
     .rec .g-column { max-width: 720px; margin-inline: auto; }
   }
+
+  .rec-hint { margin-top: 6px; color: var(--ink-2); font: var(--t-small); }
+  .rec-hint[data-wrong] { color: var(--ink); font: var(--t-small-name); }   /* not red: red is Unsafe */
+  .rec-field input[aria-invalid] { border: 2px solid var(--ink); }
+  .rec-room-add { width: auto; margin: var(--s-4) var(--inset) 0; }
+
+  /* Adding an apartment without a file */
+  .add-ways .g-row small { display: block; margin-top: 2px; color: var(--ink-2); font: var(--t-small); }
+  .add-form { display: grid; gap: var(--s-5); padding-block: var(--s-5); }
+  .add-rooms li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-3); padding: 6px 0; }
+  .add-rooms li + li, .add-own { border-top: 1px solid var(--glass-line); }
+  .add-tick { flex: 1 1 150px; display: flex; align-items: center; gap: var(--s-3); min-height: 52px; min-width: 0; font: var(--t-row); overflow-wrap: anywhere; }
+  .add-tick > i { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--line-control); border-radius: 9px; }
+  .add-tick[aria-checked="true"] > i { border-color: var(--pick); background: var(--pick); color: var(--on-pick); }
+  .add-tick .g-i { width: 20px; height: 20px; }
+  .add-count { flex: none; display: flex; align-items: center; gap: 4px; }
+  .add-count > b { min-width: 2ch; text-align: center; font: var(--t-row); }
+  .add-count > button { width: 48px; height: 48px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-control); font-size: 1.5rem; line-height: 1; text-align: center; }
+  .add-count > button[aria-disabled] { opacity: .4; }
+  .add-own { display: grid; gap: var(--s-3); padding: var(--s-4) 0; }
+  .add-items { padding-block: var(--s-4); }
+  .add-items h2 { font: var(--t-name); overflow-wrap: anywhere; }
+  .add-items ul { display: grid; gap: var(--s-2); margin: var(--s-3) 0; }
+  .add-items li { display: flex; align-items: center; gap: var(--s-2); }
+  .add-items li > input { flex: 1; min-width: 0; min-height: 52px; padding: 8px 16px; border: 1px solid var(--line-control); border-radius: var(--r-field); background: var(--field); color: var(--ink); font: var(--t-body); }
+  .add-remove { flex: none; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 8px; color: var(--ink-2); font: var(--t-small-press); }
+  .add-remove .g-i { width: 20px; height: 20px; }
+  .add > .g-column .k-problem { margin: var(--s-3) var(--side-words) 0; }
 }

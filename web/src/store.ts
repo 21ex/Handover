@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import type { RoomPlan } from "../../shared/byhand.ts";
 import type { Box, Health, Inspection, Item, Label, PhotoOrigin, RoomDraft, Trade, When } from "../../shared/types.ts";
 import * as local from "./walk/local.ts";
 import { shrinkPhoto } from "./walk/shrink.ts";
@@ -12,6 +13,9 @@ import { hasSignal, NoSignal, onSignal, request as call } from "./walk/request.t
  * reload and a dead spot. On the desk the promise waits for the server's answer. With no signal it comes back at once.
  */
 export type MoveOutEdit = Partial<Pick<Item["moveOut"], "rating" | "note" | "status" | "notCheckedReason" | "via">>;
+/** Only for an apartment entered by hand, until the move-out starts. */
+export type MoveInEdit = Partial<Pick<Item, "name" | "ageAtMoveIn"> & Pick<Item["moveIn"], "rating" | "note">>;
+export type Details = Pick<Inspection, "unit" | "building" | "moveInDate" | "moveOutDate">;
 export type NewItem = { room: string; name: string; ageAtMoveIn: string; rating: number | null; note: string };
 
 export { shrinkPhoto } from "./walk/shrink.ts";
@@ -47,6 +51,13 @@ export const actions = {
     return put(await call<Inspection>("POST", "/inspections/import", form, { seconds: 60 }));
   },
   loadSample: async () => put(await call<Inspection>("POST", "/inspections/sample", undefined, { seconds: 60 })),
+  /** An apartment typed in here. `changeId` makes a second try safe when the first answer never came back. */
+  create: async (apartment: Details & { rooms: RoomPlan[] }, changeId: string) => put(await call<Inspection>("POST", "/inspections", apartment, { changeId })),
+  saveDetails: async (id: string, details: Details) => put(await call<Inspection>("PUT", `${at(id)}/details`, details)),
+  removeItem: async (id: string, itemId: string) => {
+    await local.sendFirst(id, { photos: true });
+    return put(await call<Inspection>("DELETE", item(id, itemId)));
+  },
   remove: async (id: string) => {
     const done = await call<{ ok: true }>("DELETE", at(id));
     await local.forget(id);

@@ -20,7 +20,7 @@ export function Shell({ id, view, children }: { id: string; view: string; childr
     <div className={desk ? "d-app" : "d-none"} data-view={view}>
       {desk && <nav className="d-nav" aria-label="Handover">
         <Link to="/" className="d-brand" aria-label="Handover, all apartments"><Mark /><b>Handover</b></Link>
-        <Row to="/" icon="home" on={view === "home"}>Apartments</Row>
+        <Row to="/" icon="home" on={view === "home" || view === "new"}>Apartments</Row>
         <Row to="/insights" icon="score" on={view === "insights"}>Insights</Row>
         {inspection && <ApartmentRows inspection={inspection} view={view} />}
         <div className="d-nav-end">
@@ -51,7 +51,7 @@ function ApartmentRows({ inspection, view }: { inspection: Inspection; view: str
     <div className="d-group" role="group" aria-label={nameOf(inspection)}>
       <p title={nameOf(inspection)}>{nameOf(inspection)}</p>
       <Row to={at} icon="map" on={view === "" || view === "map"}>Overview</Row>
-      <Row to={`${at}/record`} icon="record" on={view === "record"}>{STEPS.record}</Row>
+      <Row to={`${at}/record`} icon="record" on={view === "record" || view === "movein"}>{STEPS.record}</Row>
       <Row to={`${at}/walk`} icon="walk" on={view === "walk"} n={s.total - s.entered}>{STEPS.walk}</Row>
       <Row to={`${at}/review`} icon="compare" on={view === "review"} n={s.toDecide - s.decided}>{STEPS.review}</Row>
       <Row to={`${at}/report`} icon="file" on={view === "report"}>{STEPS.report}</Row>
