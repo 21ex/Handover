@@ -95,6 +95,8 @@ describe("the order of the list", () => {
   it("opens the first undecided item, or none, which is when the last screen shows", () => {
     const a = item(5, 2), b = item(5, 3);
     expect(firstToOpen([decided(a, "wear"), b])).toBe(b);
+    const seen = item(4, 3, { outPhotos: 1 });
+    expect(firstToOpen([a, seen])).toBe(seen); // one with a real photo comes first
     expect(firstToOpen([decided(a, "wear"), decided(b, "wear")])).toBeNull();
     expect(firstToOpen([item(4, 4), item(null, 2)])).toBeNull();
   });
