@@ -1,4 +1,4 @@
-import type { Inspection, Item, Photo, Rating, When } from "../../../shared/types.ts";
+import type { Inspection, Item, Photo, PhotoOrigin, Rating, When } from "../../../shared/types.ts";
 import type { MoveOutEdit, NewItem } from "../store.ts";
 
 /**
@@ -21,7 +21,7 @@ export type Change = {
   | { kind: "moveOut"; edit: MoveOutEdit }
   | { kind: "addItem"; entry: NewItem }
   /** "raw" is the camera's own file, kept until it has been shrunk. A raw photo is never sent. */
-  | { kind: "addPhoto"; photoId: string; when: When; width: number; height: number; raw: boolean }
+  | { kind: "addPhoto"; photoId: string; when: When; width: number; height: number; raw: boolean; origin?: PhotoOrigin }
   | { kind: "removePhoto"; photoId: string }
 );
 
@@ -84,8 +84,8 @@ export const markSending = (queue: Queue, key: string) => {
   return patch(queue, key, { attempted: true, tries: (change?.tries ?? 0) + 1 });
 };
 
-export const markShrunk = (queue: Queue, key: string, size: { width: number; height: number }) =>
-  patch(queue, key, { ...size, raw: false } as Partial<Change>);
+export const markShrunk = (queue: Queue, key: string, { width, height, origin }: { width: number; height: number; origin?: PhotoOrigin }) =>
+  patch(queue, key, { width, height, origin, raw: false } as Partial<Change>);
 
 /** The server has it. If the change was edited while it was on its way, its key moved on and the newer words stay in line. */
 export function settle(queue: Queue, key: string, newIds: Record<string, string> = {}): Queue {
@@ -174,7 +174,7 @@ function withChange(inspection: Inspection, c: Change): Inspection {
   const change = (item: Item): Item => {
     if (c.kind === "moveOut") return { ...item, moveOut: { ...item.moveOut, ...c.edit, enteredAt: c.at } };
     if (c.kind === "addPhoto") {
-      const photo: Photo = { id: c.photoId, file: c.photoId, width: c.width, height: c.height, addedAt: c.at };
+      const photo: Photo = { id: c.photoId, file: c.photoId, width: c.width, height: c.height, addedAt: c.at, origin: c.origin };
       return { ...item, [c.when]: { ...item[c.when], photos: [...item[c.when].photos, photo] } };
     }
     const without = <S extends { photos: Photo[] }>(side: S): S => ({ ...side, photos: side.photos.filter((p) => p.id !== c.photoId) });

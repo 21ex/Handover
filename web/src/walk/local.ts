@@ -1,4 +1,4 @@
-import type { Inspection, Photo, When } from "../../../shared/types.ts";
+import type { Inspection, Photo, PhotoOrigin, When } from "../../../shared/types.ts";
 import type { MoveOutEdit, NewItem } from "../store.ts";
 import { db } from "./db.ts";
 import {
@@ -224,7 +224,7 @@ const letGo = (queue: Queue, itemId: string): Queue => ({
 type Entry =
   | { kind: "moveOut"; itemId: string; edit: MoveOutEdit }
   | { kind: "addItem"; itemId: string; entry: NewItem }
-  | { kind: "addPhoto"; itemId: string; photoId: string; when: When; width: number; height: number; raw: boolean }
+  | { kind: "addPhoto"; itemId: string; photoId: string; when: When; width: number; height: number; raw: boolean; origin?: PhotoOrigin }
   | { kind: "removePhoto"; itemId: string; photoId: string };
 
 /** crypto.randomUUID is missing on plain http pages, which is how a phone on the office Wi-Fi may open this. */
@@ -259,10 +259,10 @@ export const enter = {
     return { itemId, key: add(id, { kind: "addItem", itemId, entry }) };
   },
   /** Leave the size out for a photo straight from the camera. It is kept now and shrunk in the background. */
-  photo: (id: string, itemId: string, when: When, blob: Blob, size?: { width: number; height: number }) => {
+  photo: (id: string, itemId: string, when: When, blob: Blob, size?: { width: number; height: number; origin?: PhotoOrigin }) => {
     const photoId = `local-${newId()}`;
     remember(photoId, blob);
-    const key = add(id, { kind: "addPhoto", itemId, photoId, when, width: size?.width ?? 0, height: size?.height ?? 0, raw: !size }, { keepPhoto: { id: photoId, blob } });
+    const key = add(id, { kind: "addPhoto", itemId, photoId, when, width: size?.width ?? 0, height: size?.height ?? 0, raw: !size, origin: size?.origin }, { keepPhoto: { id: photoId, blob } });
     if (!size) void shrinkWaiting();
     return key;
   },
@@ -416,6 +416,7 @@ async function deliver(c: Change) {
     form.append("photo", blob, "photo.jpg");
     form.append("width", String(c.width));
     form.append("height", String(c.height));
+    if (c.origin) form.append("origin", JSON.stringify(c.origin));
     const after = await request<Inspection>("POST", `${base}/${c.itemId}/photos/${c.when}`, form, { changeId: c.key, seconds: 90 });
     const photo = photoOfAdded(c, before, after, taken);
     if (photo) {

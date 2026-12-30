@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { Health, Inspection, Item, Label, RoomDraft, Trade, When } from "../../shared/types.ts";
+import type { Box, Health, Inspection, Item, Label, PhotoOrigin, RoomDraft, Trade, When } from "../../shared/types.ts";
 import * as local from "./walk/local.ts";
 import { hasSignal, NoSignal, onSignal, request as call } from "./walk/request.ts";
 
@@ -44,7 +44,7 @@ export const actions = {
   },
   saveMoveOut: (id: string, itemId: string, edit: MoveOutEdit) => local.answered(id, local.enter.moveOut(id, itemId, edit)),
   addItem: (id: string, entry: NewItem) => local.answered(id, local.enter.item(id, entry).key),
-  addPhoto: (id: string, itemId: string, when: When, photo: { blob: Blob; width: number; height: number }) =>
+  addPhoto: (id: string, itemId: string, when: When, photo: { blob: Blob; width: number; height: number; origin?: PhotoOrigin }) =>
     local.answered(id, local.enter.photo(id, itemId, when, photo.blob, photo)),
   removePhoto: (id: string, itemId: string, photoId: string) => local.answered(id, local.enter.removePhoto(id, itemId, photoId)),
   /** Ask again. The server already asks by itself after each save. */
@@ -67,6 +67,22 @@ export const actions = {
   },
   undecide: async (id: string, itemId: string) => put(await call<Inspection>("DELETE", `${item(id, itemId)}/decision`)),
   setTrade: async (id: string, itemId: string, trade: Trade) => put(await call<Inspection>("PUT", `${item(id, itemId)}/trade`, { trade })),
+  /** Where in its room the mark belongs. Null goes back to the item's own place. */
+  setSpot: async (id: string, itemId: string, spot: { x: number; y: number } | null) => {
+    await local.sendFirst(id);
+    return put(await call<Inspection>("PUT", `${item(id, itemId)}/spot`, { spot }));
+  },
+  addFloorPlan: async (id: string, photo: { blob: Blob; width: number; height: number }) => {
+    const form = new FormData();
+    form.append("photo", photo.blob, "plan.jpg");
+    form.append("width", String(photo.width));
+    form.append("height", String(photo.height));
+    return put(await call<Inspection>("POST", `${at(id)}/floor-plan`, form, { seconds: 60 }));
+  },
+  /** AI looks for the rooms. Saves nothing. */
+  readFloorPlan: (id: string) => call<{ rooms: Record<string, Box> }>("POST", `${at(id)}/floor-plan/read`, undefined, SLOW),
+  placeRooms: async (id: string, rooms: Record<string, Box>) => put(await call<Inspection>("PUT", `${at(id)}/floor-plan/rooms`, { rooms })),
+  removeFloorPlan: async (id: string) => put(await call<Inspection>("DELETE", `${at(id)}/floor-plan`)),
   finish: async (id: string, finished: boolean) => {
     await local.sendFirst(id, { photos: true });
     return put(await call<Inspection>("PUT", `${at(id)}/finished`, { finished }));

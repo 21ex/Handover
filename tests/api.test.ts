@@ -22,6 +22,7 @@ function pretendAi(over: Partial<Ai> = {}) {
       over.draftRoom ?? (async (room, items, transcript) => ({ room, transcript, entries: [], leftover: [transcript], notMentioned: items.map((i) => i.id) })),
     ),
     suggestTrades: vi.fn<Ai["suggestTrades"]>(over.suggestTrades ?? (async (items) => plumberFor(items))),
+    readPlan: vi.fn<Ai["readPlan"]>(over.readPlan ?? (async (_, rooms) => ({ [rooms[0]!]: { x: 0, y: 0, w: 0.5, h: 0.5 } }))),
   };
 }
 const suggestion = (item: Item, over: Partial<Suggestion> = {}): Suggestion => ({
@@ -772,3 +773,72 @@ function listen(res: Response) {
   })();
   return { versions, stop: () => reader.cancel().then(() => reading) };
 }
+
+describe("the room map", () => {
+  it("keeps where a person put a mark, and goes back when they take it away", async () => {
+    const made = await importSample();
+    const i = await ok("PUT", at(made, 11, "spot"), { spot: { x: 0.25, y: 0.5 } });
+    expect(numbered(i, 11).spot).toEqual({ x: 0.25, y: 0.5 });
+    await refused(400, "outside the plan", "PUT", at(made, 11, "spot"), { spot: { x: 1.2, y: 0 } });
+    expect(numbered(await ok("PUT", at(made, 11, "spot"), { spot: null }), 11).spot).toBeNull();
+  });
+
+  it("moving a mark never clears a decision", async () => {
+    const made = await importSample();
+    await ok("PATCH", at(made, 11, "move-out"), { rating: 2, note: "Slow drip" });
+    await ok("PUT", at(made, 11, "decision"), { label: "maintenance" });
+    expect(numbered(await ok("PUT", at(made, 11, "spot"), { spot: { x: 0, y: 0 } }), 11).decision!.label).toBe("maintenance");
+  });
+
+  it("keeps one floor plan, with rooms a person placed, and deletes the old picture", async () => {
+    const made = await importSample();
+    const url = `/api/inspections/${made.id}/floor-plan`;
+    await refused(409, "Add a floor plan first", "PUT", `${url}/rooms`, { rooms: {} });
+    await ok("POST", url, photoForm());
+    await ok("PUT", `${url}/rooms`, { rooms: { Kitchen: { x: 0, y: 0, w: 0.4, h: 0.4 } } });
+    expect((await current(made)).floorPlan!.rooms).toEqual({ Kitchen: { x: 0, y: 0, w: 0.4, h: 0.4 } });
+    await refused(404, "no room called “Cellar”", "PUT", `${url}/rooms`, { rooms: { Cellar: { x: 0, y: 0, w: 0.4, h: 0.4 } } });
+    await refused(400, "doesn’t fit", "PUT", `${url}/rooms`, { rooms: { Kitchen: { x: 0.8, y: 0, w: 0.4, h: 0.4 } } });
+    expect((await ok("POST", url, photoForm())).floorPlan!.rooms).toEqual({}); // a new picture starts again
+    expect(await readdir(path.join(dataDir, "photos"))).toHaveLength(1);
+    expect((await ok("DELETE", url)).floorPlan).toBeNull();
+    expect(await readdir(path.join(dataDir, "photos"))).toEqual([]);
+  });
+
+  it("shows what AI found on a plan and saves none of it", async () => {
+    const made = await importSample();
+    await ok("POST", `/api/inspections/${made.id}/floor-plan`, photoForm());
+    const read = await send("POST", `/api/inspections/${made.id}/floor-plan/read`);
+    expect(read.body.rooms).toEqual({ Entrance: { x: 0, y: 0, w: 0.5, h: 0.5 } });
+    expect((await current(made)).floorPlan!.rooms).toEqual({});
+  });
+});
+
+describe("what a photo's file said about itself", () => {
+  const sendPhoto = async (origin: string) => {
+    const made = await importSample();
+    const form = photoForm();
+    form.append("origin", origin);
+    return numbered(await ok("POST", at(made, 2, "photos/moveOut"), form), 2).moveOut.photos[0]!;
+  };
+  it("is kept with the photo", async () => {
+    expect((await sendPhoto('{"found":"ai","by":"ChatGPT"}')).origin).toEqual({ found: "ai", by: "ChatGPT" });
+  });
+  it("is left out when it makes no sense, and the photo is still saved", async () => {
+    expect((await sendPhoto('{"found":"real"}')).origin).toBeUndefined();
+    expect((await sendPhoto("half a")).origin).toBeUndefined();
+  });
+});
+
+it("exports every item for a spreadsheet", async () => {
+  const made = await importSample();
+  await ok("PATCH", at(made, 11, "move-out"), { rating: 2, note: "=SUM(1)" });
+  await ok("PUT", at(made, 11, "decision"), { label: "maintenance" });
+  const res = await running.app.request(`/api/inspections/${made.id}/items.csv`);
+  expect(res.headers.get("content-disposition")).toContain("all items");
+  const rows = (await res.text()).trim().split("\r\n");
+  expect(rows).toHaveLength(27);
+  expect(rows[11]).toContain('"\'=SUM(1)"'); // never a formula
+  expect(rows[11]).toContain('"Worse","Maintenance"');
+  expect(rows[1]).toContain('"Not walked yet"');
+});

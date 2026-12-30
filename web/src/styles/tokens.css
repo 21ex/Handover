@@ -112,7 +112,7 @@
   --unsafe: #ffb4a2; --unsafe-solid: #ff8a75; --on-unsafe: #2b0704;
 
   /* The room map: what a person decided about a thing, and grey where there was nothing to compare. */
-  --tone-damage: #f0483e; --tone-maintenance: #ff9a2e; --tone-wear: #ffd43b; --tone-gap: #aeb8c1; --tone-open: #ffffff; --tone-halo: #0b1825b3; --on-tone: #1c0503; --room-lit: #ffc56a2e;
+  --tone-damage: #ee3f46; --tone-maintenance: #f98a1c; --tone-wear: #ffd83d; --tone-gap: #aeb8c1; --tone-open: #ffffff; --tone-halo: #0b1825b3; --on-tone: #1c0503; --room-lit: #ffc56a2e;
 
   --mark: #7fb2dc4d; --focus: #ffffff; --focus-gap: #0b1825;
   --scrim: #050c1473;

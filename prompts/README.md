@@ -10,6 +10,7 @@ Each file here is the full prompt for one job. The server reads them when it nee
 | `mark-second-read.md` | The second read for that question. |
 | `photo-check.md` | Compare the two photos and point at differences. No label, no rating. |
 | `room-draft.md` | Turn one spoken walk through a room into entries to approve. |
+| `floor-plan.md` | Find the rooms on an uploaded floor plan. A person moves or accepts every box. |
 | `trades.md` | Suggest who should do each repair. |
 
 The three label meanings are copied word for word from the inspection file. A test checks they stay the same as in `shared/types.ts`.

@@ -8,10 +8,10 @@ import { compress } from "hono/compress";
 import { streamSSE } from "hono/streaming";
 import { z } from "zod";
 import { canFinish, changeOf, factsOf, fingerprint, fixList, isCurrent, questionFor } from "../shared/compare.ts";
-import { RATINGS, TRADES, type Health, type Inspection, type Item, type Photo, type PhotoCheck, type Rating, type RoomDraft, type Suggestion, type Trade, type When } from "../shared/types.ts";
+import { RATINGS, TRADES, type Box, type Health, type Inspection, type Item, type Photo, type PhotoCheck, type PhotoOrigin, type Rating, type RoomDraft, type Suggestion, type Trade, type When } from "../shared/types.ts";
 import { MAX_FILE_BYTES, readInspectionFile } from "./import.ts";
 import { MAX_PHOTO_BYTES, type PhotoFiles } from "./photos.ts";
-import { contentDisposition, fixListCsv, renderPdf, renderReport, reportFileName } from "./report.ts";
+import { contentDisposition, everythingCsv, fixListCsv, renderPdf, renderReport, reportFileName } from "./report.ts";
 import { Problem, newId, type Store } from "./store.ts";
 
 /** What the server needs from the AI. Tests pass a stand-in. */
@@ -21,6 +21,7 @@ export interface Ai {
   checkPhotos(item: Item, read: (p: Photo) => Promise<Buffer>): Promise<PhotoCheck>;
   draftRoom(room: string, items: Item[], transcript: string): Promise<RoomDraft>;
   suggestTrades(items: Item[]): Promise<Record<string, Trade>>;
+  readPlan(photo: Photo, rooms: string[], read: (p: Photo) => Promise<Buffer>): Promise<Record<string, Box>>;
 }
 
 export interface Parts {
@@ -357,6 +358,10 @@ const NewItemBody = z.object({
 });
 const DecisionBody = z.object({ label: label.nullable(), note: text("The note", 2000).trim().default("") });
 const TradeBody = z.object({ trade: z.enum(TRADES.map((t) => t.value) as [Trade, ...Trade[]], { error: "That isn’t one of the trades on the list." }) });
+const share = z.number({ error: "A place on the plan has to be a number." }).min(0, { error: "That place is outside the plan." }).max(1, { error: "That place is outside the plan." });
+const SpotBody = z.object({ spot: z.object({ x: share, y: share }).nullable() });
+const PlanRoomsBody = z.object({ rooms: z.record(z.string().max(80), z.object({ x: share, y: share, w: share, h: share })) });
+const OriginField = z.object({ found: z.enum(["ai", "record", "none"]), by: z.string().max(60) });
 const FinishedBody = z.object({ finished: z.boolean({ error: "Say whether the report is finished or not." }) });
 const DraftBody = z.object({ room: needed("The room", 80), transcript: needed("What was said about the room", 10_000) });
 
@@ -366,6 +371,12 @@ async function bodyOf<T>(c: Context, shape: z.ZodType<T>): Promise<T> {
   const result = shape.safeParse(sent);
   if (!result.success) throw new Problem(result.error.issues[0]!.message);
   return result.data;
+}
+
+/** What the phone read in the original file. It is only kept when it makes sense, and a photo is never refused over it. */
+function originOf(sent: FormDataEntryValue | null): PhotoOrigin | undefined {
+  if (typeof sent !== "string") return undefined;
+  try { return OriginField.safeParse(JSON.parse(sent)).data; } catch { return undefined; }
 }
 
 async function formOf(c: Context): Promise<FormData> {
@@ -491,7 +502,7 @@ export function createApp(parts: Parts) {
 
   app.delete("/api/inspections/:id", async (c) => {
     const gone = await store.remove(c.req.param("id"));
-    await photos.remove(gone.items.flatMap((i) => [...i.moveIn.photos, ...i.moveOut.photos]).map((p) => p.file));
+    await photos.remove([...gone.items.flatMap((i) => [...i.moveIn.photos, ...i.moveOut.photos]), ...(gone.floorPlan ? [gone.floorPlan.photo] : [])].map((p) => p.file));
     return c.json({ ok: true });
   });
 
@@ -580,6 +591,8 @@ export function createApp(parts: Parts) {
     if (![width, height].every((n) => Number.isInteger(n) && n! > 0 && n! <= 20_000)) throw new Problem("The size of the photo is missing. Take it again.");
 
     const photo = await photos.save(Buffer.from(await file.arrayBuffer()), { width: width!, height: height! });
+    const origin = originOf(form.get("origin"));
+    if (origin) photo.origin = origin;
     const isKept = (i: Inspection) => itemOf(i, itemId!)[when as When].photos.some((p) => p.id === photo.id);
     try {
       const saved = await changeItem(c, (item) => void item[when as When].photos.push(photo));
@@ -656,6 +669,74 @@ export function createApp(parts: Parts) {
     return c.json(await changeItem(c, (item) => void (item.trade = trade)));
   });
 
+  /** Where in its room a person put the mark. Null goes back to the item's own place. */
+  app.put("/api/inspections/:id/items/:itemId/spot", textLimit, async (c) => {
+    const { spot } = await bodyOf(c, SpotBody);
+    return c.json(await changeItem(c, (item) => void (item.spot = spot)));
+  });
+
+  // ---- The manager's own floor plan ----
+
+  app.post("/api/inspections/:id/floor-plan", photoLimit, async (c) => {
+    const id = c.req.param("id");
+    const form = await formOf(c);
+    mustBeOpen(store.get(id));
+    const file = form.get("photo");
+    if (!(file instanceof File)) throw new Problem("No picture arrived. Choose the floor plan again.");
+    const [width, height] = ["width", "height"].map((side) => Number(form.get(side)));
+    if (![width, height].every((n) => Number.isInteger(n) && n! > 0 && n! <= 20_000)) throw new Problem("The size of the picture is missing. Choose it again.");
+    const photo = await photos.save(Buffer.from(await file.arrayBuffer()), { width: width!, height: height! });
+    let old: string | undefined;
+    try {
+      const saved = await store.update(id, (inspection) => {
+        mustBeOpen(inspection);
+        old = inspection.floorPlan?.photo.file;
+        inspection.floorPlan = { photo, rooms: {} };
+      }, changeIdOf(c));
+      if (old) await photos.remove([old]);
+      return c.json(saved);
+    } catch (error) {
+      await photos.remove([photo.file]);
+      throw error;
+    }
+  });
+  app.put("/api/inspections/:id/floor-plan/rooms", textLimit, async (c) => {
+    const { rooms } = await bodyOf(c, PlanRoomsBody);
+    return c.json(await store.update(c.req.param("id"), (inspection) => {
+      mustBeOpen(inspection);
+      if (!inspection.floorPlan) throw new Problem("Add a floor plan first.", 409);
+      const known = new Set([...inspection.rooms, ...inspection.items.map((i) => i.room)]);
+      for (const [name, b] of Object.entries(rooms)) {
+        if (!known.has(name)) throw new Problem(`There is no room called “${name}” in this inspection.`, 404);
+        if (b.w < 0.02 || b.h < 0.02 || b.x + b.w > 1.001 || b.y + b.h > 1.001) throw new Problem(`${name} doesn’t fit on the plan. Move it or make it smaller.`);
+      }
+      inspection.floorPlan.rooms = rooms;
+    }, changeIdOf(c)));
+  });
+  /** Saves nothing. The person sees the boxes on the plan first. */
+  app.post("/api/inspections/:id/floor-plan/read", async (c) => {
+    const inspection = mustBeOpen(store.get(c.req.param("id")));
+    if (!inspection.floorPlan) throw new Problem("Add a floor plan first.", 409);
+    const names = [...new Set(inspection.items.map((i) => i.room))];
+    try {
+      return c.json({ rooms: await inTime(ai.readPlan(inspection.floorPlan.photo, names, readPhoto)) });
+    } catch (error) {
+      if ((error as Error).name === "AiUnavailable") throw new Problem((error as Error).message, 503);
+      console.error("Reading the floor plan failed:", error);
+      throw new Problem("The plan couldn’t be read. Draw the rooms yourself, or ask again.", 502);
+    }
+  });
+  app.delete("/api/inspections/:id/floor-plan", async (c) => {
+    let gone: string | undefined;
+    const saved = await store.update(c.req.param("id"), (inspection) => {
+      mustBeOpen(inspection);
+      gone = inspection.floorPlan?.photo.file;
+      inspection.floorPlan = null;
+    }, changeIdOf(c));
+    if (gone) await photos.remove([gone]);
+    return c.json(saved);
+  });
+
   app.put("/api/inspections/:id/finished", textLimit, async (c) => {
     const { finished } = await bodyOf(c, FinishedBody);
     const wasFinished = store.get(c.req.param("id")).finishedAt;
@@ -700,6 +781,14 @@ export function createApp(parts: Parts) {
     return c.body(fixListCsv(inspection), 200, {
       "content-type": "text/csv; charset=utf-8",
       "content-disposition": contentDisposition(reportFileName(inspection, "csv")),
+    });
+  });
+
+  app.get("/api/inspections/:id/items.csv", (c) => {
+    const inspection = store.get(c.req.param("id"));
+    return c.body(everythingCsv(inspection), 200, {
+      "content-type": "text/csv; charset=utf-8",
+      "content-disposition": contentDisposition(reportFileName(inspection, "csv").replace(/fix[- ]list/i, "all items")),
     });
   });
 

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 const folder = new URL("../../prompts/", import.meta.url);
 
-export type PromptName = "label-first-read" | "label-second-read" | "mark-first-read" | "mark-second-read" | "photo-check" | "room-draft" | "trades";
+export type PromptName = "label-first-read" | "label-second-read" | "mark-first-read" | "mark-second-read" | "photo-check" | "room-draft" | "trades" | "floor-plan";
 
 /** Reads a prompt from the prompts folder each time, so an edit is used on the next request. */
 export async function prompt(name: PromptName, fill: Record<string, string> = {}): Promise<string> {
