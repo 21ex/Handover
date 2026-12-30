@@ -194,12 +194,12 @@ function DeleteSheet({ inspection, onClose, onGone }: { inspection: Inspection; 
 
 /** Behind "..." on the first screen: how good the AI is, whether it is on, and the address for a phone. */
 function AppSheet({ health, onClose }: { health: Health | null; onClose: () => void }) {
-  const address = phoneAddress(health);
+  const wide = useWide(); // on a phone there is no need to say how to open it on a phone
   return (
     <Sheet title="Handover" onClose={onClose}>
       <SheetRow icon="star" to="/accuracy" state={health ? (health.ai.ready ? "AI is on" : "AI is off") : undefined}>How well the AI does</SheetRow>
       {health && !health.ai.ready && <p className="home-note">{health.ai.why} Everything else works.</p>}
-      {useWide() && <PhoneAddress address={address} />}
+      {wide && <PhoneAddress address={phoneAddress(health)} />}
     </Sheet>
   );
 }

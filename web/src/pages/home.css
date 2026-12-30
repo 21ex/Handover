@@ -14,7 +14,7 @@
   .home-open { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; align-items: end; gap: var(--s-3); padding: 22px; border-radius: inherit; color: var(--ink); text-decoration: none; transition: scale var(--quick) var(--ease); }
   .home-open:active { scale: .985; }
   .home-art { grid-column: 1 / -1; align-self: stretch; margin: 8px -12px 0; container-type: size; display: grid; place-items: center; --building-w: calc(100cqh * var(--shape)); }
-  .home-art:has(.a-place:nth-child(13)) { place-items: start center; overflow: hidden; -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
+  .home-art:has(.a-place:nth-child(13)) { place-items: start center; overflow: hidden; -webkit-mask: linear-gradient(black 78%, transparent); mask: linear-gradient(black 78%, transparent); }
   .home-art .a-building { width: min(100%, var(--building-w)); }
   .home-words { display: grid; min-width: 0; font: var(--t-body); }
   .home-words small { font: var(--t-read); color: var(--ink-2); }
