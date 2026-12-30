@@ -24,7 +24,7 @@
   .desk-main { padding-left: 20px; padding-right: 20px; }
 }
 @media (max-width: 860px) {
-  .desk-head { position: static; }
+  .desk-head { position: static; min-height: 64px; }
   .desk-main { padding: 20px 16px 72px; }
 }
 @media (max-width: 640px) {

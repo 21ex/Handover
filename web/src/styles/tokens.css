@@ -80,6 +80,10 @@
 @media (pointer: coarse) {
   :root { --control: 48px; }
 }
+/* The header scrolls away at these widths, so nothing has to stay clear of it. */
+@media (max-width: 860px) {
+  :root { --head-h: 0px; }
+}
 /* On paper. Every colour above needs a value here, or it prints as it looks on screen. */
 @media print {
   :root {

@@ -96,7 +96,7 @@ p.say { padding-bottom: 18px; }
   .item { scroll-margin-top: calc(var(--head-h) + 72px); }
 }
 @media (max-width: 860px) {
-  .rail { top: 0; margin: 0 -16px; }
+  .rail { margin: 0 -16px; }
   .progress { gap: 12px; padding: 10px 16px; grid-template-columns: auto minmax(24px, 1fr) auto; }
   .progress .btn { padding: 0 14px; }
   .item { scroll-margin-top: 76px; }
