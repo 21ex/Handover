@@ -1,5 +1,5 @@
 /** The only file the rest of the tool imports from this folder. */
-import type { Box, Health, Item, Photo, PhotoCheck, RoomDraft, Suggestion, Trade } from "../../shared/types.ts";
+import type { Box, Health, Item, Photo, PlanRead, PhotoCheck, RoomDraft, Suggestion, Trade } from "../../shared/types.ts";
 import { checkPhotos } from "./photos.ts";
 import { readPlan } from "./plan.ts";
 import { health } from "./provider.ts";
@@ -23,5 +23,5 @@ export const ai = {
   checkPhotos(item: Item, read: (p: Photo) => Promise<Buffer>): Promise<PhotoCheck>;
   draftRoom(room: string, items: Item[], transcript: string): Promise<RoomDraft>;
   suggestTrades(items: Item[]): Promise<Record<string, Trade>>;
-  readPlan(photo: Photo, rooms: string[], read: (p: Photo) => Promise<Buffer>): Promise<Record<string, Box>>;
+  readPlan(photo: Photo, rooms: string[], read: (p: Photo) => Promise<Buffer>): Promise<PlanRead>;
 };

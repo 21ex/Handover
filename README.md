@@ -28,7 +28,8 @@ The **fix list** shows the room and the problem for each job. A person chooses t
 The first screen is the apartment as a floor in 3D, with a mark on each thing that needs attention: red for damage, orange for maintenance, yellow for normal wear, grey for what can't be compared. A mark is a ring while it is only a suggestion, and filled once a person has decided. (`web/src/floor/`)
 
 - **The floor is put together from ready-made 3D rooms.** It starts as an example, worked out from the names of the rooms. On **Floor plan**, drag a room to move it, or tap it to pick another ready-made room or size. The rooms show where things are, not how the real ones look, so a manager who only has a few photos needs no drawing. (`web/src/floor/layout.ts`, `web/src/pages/Layout.tsx`)
-- **A drawing works too.** Add a picture of the real floor plan and put a box on each room, and the 3D floor follows it. AI can find the rooms on the picture, and nothing is saved until a person has checked them.
+- **A drawing builds the floor by itself.** Add a picture of the floor plan and AI finds each room and copies the sizes printed on it. The code turns those into metres, works out the scale and measures the rooms that have no printed size. The 3D floor then has the same shape and proportions, with the ready-made furniture in it. Nothing is saved until a person has checked it. (`server/ai/plan.ts`, `web/src/floor/layout.ts`)
+- **Every room has a size, in metres or feet.** Type it or nudge it, and the floor follows. The screen says where each size came from: typed in, printed on the drawing, measured on the drawing, or only an estimate. Estimates never go in the report. (`shared/measure.ts`)
 - **Tap a room to go in.** The camera flies into it, and its photos and items open under it.
 - **The report shows the same 3D floor**, with the number of every marked item. If no browser can draw it, the report draws it flat. (`server/report/floor.ts`)
 - **A mark stands on the thing its item names.** Drag it to where the problem really is.
@@ -46,7 +47,7 @@ The first screen is the apartment as a floor in 3D, with a mark on each thing th
 | Point at differences between two photos | It says where to look. It never labels or rates. |
 | Turn a spoken walk through a room into entries | The person checks every entry before anything is saved. |
 | Suggest who does each repair | Saves sorting the list by hand. |
-| Find the rooms on a floor plan | Every drawing looks different. A person checks the boxes. |
+| Find the rooms and printed sizes on a floor plan | Every drawing looks different. The code does the sums, and a person checks the result. |
 
 Finding changes, counting, spotting missing ratings and building the report are plain code (`shared/compare.ts`). The model is Claude Opus 5.6. Every prompt is in [`prompts/`](prompts/), one file for each job.
 

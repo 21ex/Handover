@@ -9,6 +9,7 @@ import { Link } from "../ui.tsx";
 import { getExtra, setExtra } from "./db.ts";
 import { useKept } from "./kept.ts";
 import { Finished, RoomCard, TextBox, WalkScreen } from "./parts.tsx";
+import { saidSize } from "../floor/layout.ts";
 import { RoomFloor, RoomShots } from "./RoomFloor.tsx";
 import { ApartmentPanel, useWayOn } from "./Rooms.tsx";
 import { isDone, isLit, isStarted, moveOn, nextRoom, paths, roomsOf, type RoomInfo } from "./where.ts";
@@ -35,7 +36,7 @@ export function RoomScreen({ inspection, room, home }: { inspection: Inspection;
       dock={<Dock>{locked ? <Finished inspection={inspection} /> : <>{left && <RoundButton big name="Talk through the room" icon="mic" to={paths.room(id, room.name, "talk")} />}{left ? <GoButton to={paths.item(id, left)}>{`Next: ${left.name}`}</GoButton> : <GoButton to={on.path}>{on.label}</GoButton>}</>}</Dock>}
     >
       <RoomCard
-        id={id} room={room} title={room.name} line={locked ? undefined : `Tap an item to rate it.${canEditMoveIn(inspection) ? " Your first rating here locks the move-in record." : ""}`} float={!locked && <UndoRest inspection={inspection} room={room} />} stage={<RoomFloor inspection={inspection} room={room} />}
+        id={id} room={room} title={room.name} line={locked ? saidSize(inspection, room.name) || undefined : `${[saidSize(inspection, room.name), "Tap an item to rate it."].filter(Boolean).join(" · ")}${canEditMoveIn(inspection) ? " Your first rating here locks the move-in record." : ""}`} float={!locked && <UndoRest inspection={inspection} room={room} />} stage={<RoomFloor inspection={inspection} room={room} />}
       >
         <RoomShots inspection={inspection} room={room} />
         <ul className="w-items">

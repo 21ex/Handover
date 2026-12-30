@@ -22,7 +22,7 @@ function pretendAi(over: Partial<Ai> = {}) {
       over.draftRoom ?? (async (room, items, transcript) => ({ room, transcript, entries: [], leftover: [transcript], notMentioned: items.map((i) => i.id) })),
     ),
     suggestTrades: vi.fn<Ai["suggestTrades"]>(over.suggestTrades ?? (async (items) => plumberFor(items))),
-    readPlan: vi.fn<Ai["readPlan"]>(over.readPlan ?? (async (_, rooms) => ({ [rooms[0]!]: { x: 0, y: 0, w: 0.5, h: 0.5 } }))),
+    readPlan: vi.fn<Ai["readPlan"]>(over.readPlan ?? (async (_, rooms) => ({ rooms: { [rooms[0]!]: { x: 0, y: 0, w: 0.5, h: 0.5 } }, sizes: { [rooms[0]!]: { w: 3, d: 2, from: "plan" } }, wide: 6, wideFrom: "printed", units: "m" }))),
   };
 }
 const suggestion = (item: Item, over: Partial<Suggestion> = {}): Suggestion => ({

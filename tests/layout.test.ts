@@ -38,9 +38,9 @@ describe("a floor from ready-made rooms", () => {
     expect(names(rowsOfFloor(["Kitchen", "Bedroom 2"], saved)).flat().sort()).toEqual(["Bedroom 2", "Kitchen"]);
   });
   it("wins over a drawing, and the ready-made room wins over the name", () => {
-    const i = { rooms: ["Den"], items: [{ room: "Den" }], floorPlan: { rooms: { Den: { x: 0, y: 0, w: 0.1, h: 0.1 } } }, layout: [[{ name: "Den", kind: "bedroom", size: "m" }]] } as unknown as Inspection;
+    const i = { rooms: ["Den"], items: [{ room: "Den" }], floorPlan: { photo: { width: 100, height: 100 }, rooms: { Den: { x: 0, y: 0, w: 0.1, h: 0.1 } } }, layout: [[{ name: "Den", kind: "bedroom", size: "m" }]] } as unknown as Inspection;
     expect(drawnOf(i)!.Den!.w).toBeGreaterThan(0.5);
     expect(planOf(["Den"], drawnOf(i)).rooms[0]!.kind).toBe("bedroom");
-    expect(drawnOf({ ...i, layout: null })!.Den!.w).toBe(0.1);
+    expect(drawnOf({ ...i, layout: null, sizes: { Den: { w: 2, d: 4, from: "typed" } } })!.Den!.w).toBeCloseTo(0.5);
   });
 });

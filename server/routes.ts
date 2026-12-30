@@ -9,10 +9,11 @@ import { streamSSE } from "hono/streaming";
 import { z } from "zod";
 import { canEditMoveIn } from "../shared/byhand.ts";
 import { canFinish, changeOf, factsOf, fingerprint, fixList, isCurrent, questionFor } from "../shared/compare.ts";
-import { RATINGS, TRADES, type Box, type Health, type Inspection, type Item, type Photo, type PhotoCheck, type PhotoOrigin, type Rating, type RoomDraft, type Suggestion, type Trade, type When } from "../shared/types.ts";
+import { RATINGS, TRADES, type Box, type Health, type Inspection, type Item, type Photo, type PlanRead, type PhotoCheck, type PhotoOrigin, type Rating, type RoomDraft, type Suggestion, type Trade, type When } from "../shared/types.ts";
 import { blankFile } from "./blank.ts";
 import { MAX_FILE_BYTES, readInspectionFile } from "./import.ts";
 import { MAX_PHOTO_BYTES, type PhotoFiles } from "./photos.ts";
+import { LONGEST, SHORTEST } from "../shared/measure.ts";
 import { KINDS } from "../web/src/art/kind.ts";
 import { floorPicture } from "./report/floor.ts";
 import { contentDisposition, everythingCsv, fixListCsv, renderPdf, renderReport, reportFileName } from "./report.ts";
@@ -25,7 +26,7 @@ export interface Ai {
   checkPhotos(item: Item, read: (p: Photo) => Promise<Buffer>): Promise<PhotoCheck>;
   draftRoom(room: string, items: Item[], transcript: string): Promise<RoomDraft>;
   suggestTrades(items: Item[]): Promise<Record<string, Trade>>;
-  readPlan(photo: Photo, rooms: string[], read: (p: Photo) => Promise<Buffer>): Promise<Record<string, Box>>;
+  readPlan(photo: Photo, rooms: string[], read: (p: Photo) => Promise<Buffer>): Promise<PlanRead>;
 }
 
 export interface Parts {
@@ -412,8 +413,11 @@ const DecisionBody = z.object({ label: label.nullable(), note: text("The note", 
 const TradeBody = z.object({ trade: z.enum(TRADES.map((t) => t.value) as [Trade, ...Trade[]], { error: "That isn’t one of the trades on the list. Pick one from the list." }) });
 const share = z.number({ error: "A place on the plan has to be a number." }).min(0, { error: "That place is outside the plan. Pick a place on the plan." }).max(1, { error: "That place is outside the plan. Pick a place on the plan." });
 const SpotBody = z.object({ spot: z.object({ x: share, y: share }).nullable() });
-const PlanRoomsBody = z.object({ rooms: z.record(z.string().max(80), z.object({ x: share, y: share, w: share, h: share })) });
-const LayoutBody = z.object({ layout: z.array(z.array(z.object({ name: z.string().min(1).max(80), kind: z.enum(KINDS), size: z.enum(["s", "m", "l"]) })).min(1).max(12)).max(60).nullable() });
+const SIDE = "A side of a room is between 0.5 and 30 metres (2 and 98 feet).";
+const side = z.number({ error: SIDE }).min(SHORTEST, SIDE).max(LONGEST, SIDE);
+const Measures = { sizes: z.record(z.string().max(80), z.object({ w: side, d: side, from: z.enum(["plan", "typed"]) })).optional(), units: z.enum(["m", "ft"]).optional() };
+const PlanRoomsBody = z.object({ rooms: z.record(z.string().max(80), z.object({ x: share, y: share, w: share, h: share, kind: z.enum(KINDS).optional() })), wide: z.number().min(1).max(200).nullish(), wideFrom: z.enum(["printed", "judged"]).optional(), ...Measures });
+const LayoutBody = z.object({ layout: z.array(z.array(z.object({ name: z.string().min(1).max(80), kind: z.enum(KINDS), size: z.enum(["s", "m", "l"]) })).min(1).max(12)).max(60).nullable(), ...Measures });
 const OriginField = z.object({ found: z.enum(["ai", "record", "none"]), by: z.string().max(60) });
 const FinishedBody = z.object({ finished: z.boolean({ error: "Say whether the report is finished or not." }) });
 const DraftBody = z.object({ room: needed("The room", 80), transcript: needed("What was said about the room", 10_000) });
@@ -778,6 +782,20 @@ export function createApp(parts: Parts) {
 
   // ---- The manager's own floor plan ----
 
+  /** Sizes that were printed on a drawing go when the drawing goes. */
+  const dropRead = (inspection: Inspection) => {
+    if (inspection.sizes) inspection.sizes = Object.fromEntries(Object.entries(inspection.sizes).filter(([, s]) => s.from !== "plan"));
+  };
+
+  /** The real sizes of rooms, and what they are shown in. Left as they are when they weren't sent. */
+  const measure = (inspection: Inspection, sizes?: Inspection["sizes"], units?: Inspection["units"]) => {
+    if (sizes) {
+      const known = new Set(inspection.items.map((i) => i.room));
+      inspection.sizes = Object.fromEntries(Object.entries(sizes).filter(([name]) => known.has(name)));
+    }
+    if (units) inspection.units = units;
+  };
+
   app.post("/api/inspections/:id/floor-plan", photoLimit, async (c) => {
     const id = c.req.param("id");
     const form = await formOf(c);
@@ -793,6 +811,7 @@ export function createApp(parts: Parts) {
         mustBeOpen(inspection);
         old = inspection.floorPlan?.photo.file;
         inspection.floorPlan = { photo, rooms: {} };
+        dropRead(inspection);
       }, changeIdOf(c));
       if (old) await photos.remove([old]);
       return c.json(saved);
@@ -802,7 +821,7 @@ export function createApp(parts: Parts) {
     }
   });
   app.put("/api/inspections/:id/floor-plan/rooms", textLimit, async (c) => {
-    const { rooms } = await bodyOf(c, PlanRoomsBody);
+    const { rooms, wide, wideFrom, sizes, units } = await bodyOf(c, PlanRoomsBody);
     return c.json(await store.update(c.req.param("id"), (inspection) => {
       mustBeOpen(inspection);
       if (!inspection.floorPlan) throw new Problem("Add a floor plan first.", 409);
@@ -812,12 +831,14 @@ export function createApp(parts: Parts) {
         if (b.w < 0.02 || b.h < 0.02 || b.x + b.w > 1.001 || b.y + b.h > 1.001) throw new Problem(`${name} doesn’t fit on the plan. Move it or make it smaller.`);
       }
       inspection.floorPlan.rooms = rooms;
+      if (wide !== undefined) Object.assign(inspection.floorPlan, { wide, wideFrom });
+      measure(inspection, sizes, units);
       inspection.layout = null; // the last one a person made is the one that shows
     }, changeIdOf(c)));
   });
   /** The floor put together from ready-made rooms. Null goes back to the drawing, or to the example. */
   app.put("/api/inspections/:id/layout", textLimit, async (c) => {
-    const { layout } = await bodyOf(c, LayoutBody);
+    const { layout, sizes, units } = await bodyOf(c, LayoutBody);
     return c.json(await store.update(c.req.param("id"), (inspection) => {
       mustBeOpen(inspection);
       const known = new Set([...inspection.rooms, ...inspection.items.map((i) => i.room)]), seen = new Set<string>();
@@ -827,6 +848,7 @@ export function createApp(parts: Parts) {
         seen.add(name);
       }
       inspection.layout = layout?.length ? layout : null;
+      measure(inspection, sizes, units);
     }, changeIdOf(c)));
   });
   /** Saves nothing. The person sees the boxes on the plan first. */
@@ -835,7 +857,7 @@ export function createApp(parts: Parts) {
     if (!inspection.floorPlan) throw new Problem("Add a floor plan first.", 409);
     const names = [...new Set(inspection.items.map((i) => i.room))];
     try {
-      return c.json({ rooms: await inTime(ai.readPlan(inspection.floorPlan.photo, names, readPhoto)) });
+      return c.json(await inTime(ai.readPlan(inspection.floorPlan.photo, names, readPhoto)));
     } catch (error) {
       if ((error as Error).name === "AiUnavailable") throw new Problem((error as Error).message, 503);
       console.error("Reading the floor plan failed:", error);
@@ -848,6 +870,7 @@ export function createApp(parts: Parts) {
       mustBeOpen(inspection);
       gone = inspection.floorPlan?.photo.file;
       inspection.floorPlan = null;
+      dropRead(inspection);
     }, changeIdOf(c));
     if (gone) await photos.remove([gone]);
     return c.json(saved);

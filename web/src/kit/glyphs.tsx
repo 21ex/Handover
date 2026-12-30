@@ -11,6 +11,7 @@ const PATHS = {
   check: <path d="M5 12.5 9.5 17 19 7.5" />,
   close: <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
   wear: <><path d="M12 4a8 8 0 1 0 8 8" /><path d="M12 7.5V12l3 2" /><path d="M15.5 4.7h.1M18.7 7.5h.1" strokeWidth="2.6" /></>,
   damage: <path d="M4.5 4.5h15v15h-15zM13.5 4.5l-3 4.5 3.5 2.5-3 4 1.5 4" />,
   maintenance: <path d="M14.7 6.3a4.3 4.3 0 0 1 5.1-1.6l-2.9 2.9.5 2.1 2.1.5 2.3-2.3a4.3 4.3 0 0 1-6.1 4.7l-7 7a2 2 0 0 1-2.9-2.9l7-7a4.3 4.3 0 0 1 1.9-3.4z" transform="translate(-1.2 .3)" />,

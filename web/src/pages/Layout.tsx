@@ -1,14 +1,15 @@
-import { useMemo, useRef, useState, type PointerEvent } from "react";
-import type { Inspection, PlacedRoom, RoomSize } from "../../../shared/types.ts";
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type RefObject } from "react";
+import { areaText, fits, lengthText, LONGEST, readLength, SHORTEST, sizeText, type Units } from "../../../shared/measure.ts";
+import type { Box, FloorPlan, Inspection, PlacedRoom, PlanRead, RoomSize } from "../../../shared/types.ts";
 import { KINDS, type RoomKind } from "../art/kind.ts";
 import { lightOfAll } from "../art/index.tsx";
 import { PlanSheet } from "../dash/Plan.tsx";
 import { LostScreen, Problem, useAct, useHealth } from "../desk/Page.tsx";
 import { FloorMap } from "../floor/FloorMap.tsx";
-import { boxesOf, change, moveTo, rowsOfFloor, step, type Drop, type Rows, type Way } from "../floor/layout.ts";
-import { planOf, type Lens } from "../floor/plan.ts";
+import { change, floorOfPlan, floorOfRows, moveTo, rowsOfFloor, rowsOfPlan, step, type Drop, type Rows, type SizeFrom, type Sizes, type Way } from "../floor/layout.ts";
+import { planOf, type Lens, type Plan } from "../floor/plan.ts";
 import { Dock, Glyph, GoButton, Panel, RoundButton, Screen, tell, TopBar, WaitScreen } from "../kit/index.tsx";
-import { go } from "../router.ts";
+import { askBeforeLeaving, go } from "../router.ts";
 import { actions, useInspection } from "../store.ts";
 import { nameOf, roomsOf } from "./Home.tsx";
 import { Locked } from "./Record.tsx";
@@ -25,23 +26,50 @@ export default function Layout({ id }: { id: string; room?: string }) {
   return error ? <LostScreen why={error} /> : <WaitScreen />;
 }
 
+/** What is on the screen and not saved yet. `drawing` is set while the floor follows a drawing, and `rows` is what it is otherwise. */
+interface Draft { rows: Rows; drawing: Pick<FloorPlan, "rooms" | "wide" | "wideFrom"> | null; sizes: Sizes; units: Units }
+
 function Builder({ inspection }: { inspection: Inspection }) {
-  const { id } = inspection;
+  const { id, floorPlan } = inspection;
   const names = roomsOf(inspection).map((r) => r.name);
-  const saved = useMemo(() => rowsOfFloor(names, inspection.layout), [inspection]);
-  const [draft, setDraft] = useState<Rows | null>(null);
+  const saved = useMemo((): Draft => ({
+    rows: rowsOfFloor(names, inspection.layout), sizes: inspection.sizes ?? {}, units: inspection.units ?? "m",
+    drawing: !inspection.layout?.length && floorPlan && Object.keys(floorPlan.rooms).length ? floorPlan : null,
+  }), [inspection]);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [picked, setPicked] = useState("");
   const [drawing, setDrawing] = useState(false);
   const { act, busy, problem } = useAct();
   const ai = useHealth()?.ai ?? null;
-  const rows = draft ?? saved;
-  const boxes = useMemo(() => boxesOf(rows), [rows]);
+  const now = draft ?? saved, { rows, units } = now;
+  const own = now.drawing && floorPlan ? { ...now.drawing, photo: floorPlan.photo } : null;
+  const floor = useMemo(() => (own ? floorOfPlan(names, own, now.sizes) : floorOfRows(rows, now.sizes)), [now, floorPlan]);
+  const boxes = floor.boxes;
   const plan = useMemo(() => planOf(names, boxes), [boxes]);
-  const room = rows.flat().find((r) => r.name === picked);
+  const room = names.includes(picked) ? picked : "";
   const locked = Boolean(inspection.finishedAt);
-  const put = (next: Rows) => { if (next !== rows) setDraft(next); };
+  const set = (part: Partial<Draft>) => setDraft({ ...now, ...part });
+  const put = (next: Rows) => { if (next !== rows) set({ rows: next }); };
+  const measure = (name: string, side: "w" | "d", metres: number) => { const { w, d } = floor.sizes[name]!; set({ sizes: { ...now.sizes, [name]: { w, d, [side]: metres, from: "typed" } } }); };
+  const forget = (name: string) => { const { [name]: _, ...sizes } = now.sizes; set({ sizes }); };
   const back = `/i/${id}/walk`;
-  const save = () => void act(() => actions.arrange(id, rows)).then((ok) => { if (ok) { tell("Floor plan saved"); go(back); } });
+  const save = () => void act(() => (now.drawing ? actions.placeRooms(id, now.drawing.rooms, { wide: now.drawing.wide, wideFrom: now.drawing.wideFrom, sizes: now.sizes, units }) : actions.arrange(id, rows, { sizes: now.sizes, units })))
+    .then((ok) => { if (ok) { setDraft(null); tell("Floor plan saved"); setTimeout(() => go(back)); } });
+  /** What a drawing gave. Sizes a person typed stay. */
+  const build = (rooms: Record<string, Box>, read?: PlanRead) => {
+    const typed = Object.fromEntries(Object.entries(now.sizes).filter(([, s]) => s.from === "typed"));
+    const wide = read ?? now.drawing ?? floorPlan;
+    setPicked("");
+    setDraft({ rows: rowsOfFloor(names), drawing: Object.keys(rooms).length ? { rooms, wide: wide?.wide ?? null, wideFrom: wide?.wideFrom ?? "judged" } : null, sizes: read ? { ...read.sizes, ...typed } : now.sizes, units: read?.units ?? units });
+  };
+  useEffect(() => (draft ? askBeforeLeaving("The floor plan isn’t saved yet. Leave anyway and lose the changes?") : undefined), [Boolean(draft)]);
+  const missing = now.drawing ? names.filter((n) => !now.drawing!.rooms[n]) : [];
+  const kindOf = plan.rooms.find((r) => r.name === room)?.kind ?? "room";
+  const setKind = (kind: RoomKind) => {
+    if (!now.drawing) return put(change(rows, room, { kind }));
+    const box = now.drawing.rooms[room];
+    if (box) set({ drawing: { ...now.drawing, rooms: { ...now.drawing.rooms, [room]: { ...box, kind } } } });
+  };
 
   // ---- carrying a room with a finger or the mouse
   const stage = useRef<HTMLDivElement>(null), eye = useRef<Lens | null>(null);
@@ -57,7 +85,7 @@ function Builder({ inspection }: { inspection: Inspection }) {
   };
   const aim = (name: string, p: { x: number; y: number }) => {
     const on = under(p);
-    if (!on || !eye.current) return { drop: null, line: null };
+    if (!on || !eye.current || now.drawing) return { drop: null, line: null };
     const row = rows.findIndex((x) => x.some((o) => o.name === on.r.name)), at = rows[row]!.findIndex((o) => o.name === on.r.name);
     const edge = on.v < 0.24 ? 0 : on.v > 0.76 ? 1 : null;
     const drop: Drop = edge !== null ? { between: row + edge } : { row, at: at + (on.u > 0.5 ? 1 : 0) };
@@ -67,7 +95,7 @@ function Builder({ inspection }: { inspection: Inspection }) {
     return { drop, line: [a!.x, a!.y, b!.x, b!.y] as [number, number, number, number] };
   };
   const down = (e: PointerEvent) => {
-    if (locked || busy || e.button !== 0 || (e.target as Element).closest("button")) return;
+    if (locked || busy || e.button !== 0) return;
     const p = spot(e), on = under(p);
     press.current = on?.inside ? { name: on.r.name, ...p } : null;
   };
@@ -75,11 +103,14 @@ function Builder({ inspection }: { inspection: Inspection }) {
     const from = press.current;
     if (!from) return;
     const p = spot(e);
-    if (!carry && Math.hypot(p.x - from.x, p.y - from.y) < 9) return;
+    if (now.drawing || (!carry && Math.hypot(p.x - from.x, p.y - from.y) < 9)) return;
     if (!carry) { e.currentTarget.setPointerCapture(e.pointerId); setPicked(from.name); }
     setCarry({ name: from.name, ...p, ...aim(from.name, p) });
   };
+  /** A finger on a name is handled here with the rest of the floor, so its click that follows is only for the keyboard. */
+  const touched = useRef(0);
   const up = () => {
+    touched.current = performance.now();
     if (carry?.drop) put(moveTo(rows, carry.name, carry.drop));
     else if (press.current && !carry) setPicked(press.current.name === picked ? "" : press.current.name);
     press.current = null;
@@ -93,43 +124,107 @@ function Builder({ inspection }: { inspection: Inspection }) {
       dock={locked ? undefined : <Dock>{draft && <RoundButton big name="Undo all changes" icon="undo" onPress={() => { setDraft(null); setPicked(""); }} />}<GoButton icon="check" busy={busy} onPress={save}>Save</GoButton></Dock>}
     >
       <div ref={stage} className="g-stage lay-stage" data-carry={carry ? "" : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { press.current = null; setCarry(null); }}>
-        <FloorMap still glides deep names="always" eye={eye} rooms={names.map((name) => ({ name, lit: true }))} drawn={boxes} current={picked || null} lifted={carry?.name ?? null} onRoom={() => {}} />
+        <FloorMap still glides deep names={room && !carry ? "never" : "always"} eye={eye} rooms={names.map((name) => ({ name, lit: true }))} drawn={boxes} current={picked || null} lifted={carry?.name ?? null} onRoom={(name) => { if (!locked && performance.now() - touched.current > 400) setPicked(name); }} />
+        {room && !carry && <Ruler eye={eye} plan={plan} room={room} size={floor.sizes[room]!} units={units} />}
         {carry?.line && <svg className="lay-line" aria-hidden><line x1={carry.line[0]} y1={carry.line[1]} x2={carry.line[2]} y2={carry.line[3]} /></svg>}
         {carry && <i className="lay-chip" aria-hidden style={{ transform: `translate(${carry.x}px, ${carry.y}px) translate(-50%, -150%)` }}>{carry.name}</i>}
       </div>
-      <Panel title={room?.name ?? "Floor plan"} line={locked ? undefined : room ? undefined : "Drag a room to move it. Tap it to change it."} live>
+      <Panel title={room || "Floor plan"} line={locked ? undefined : room ? `${areaText(floor.sizes[room]!, units)} · ${FROM[floor.sizes[room]!.from]}` : missing.length ? `Not on the drawing: ${missing.join(", ")}.` : now.drawing ? "Built from your drawing. Tap a room to edit." : "Drag a room to move it. Tap it to change it."} live>
+        {!locked && (
+          <div className="lay-units" role="group" aria-label="Units">
+            {(["m", "ft"] as const).map((u) => <button key={u} type="button" aria-pressed={units === u} onClick={() => set({ units: u })}>{u === "m" ? "Metres" : "Feet"}</button>)}
+            {!room && now.drawing && <button type="button" onClick={() => set({ drawing: null, rows: rowsOfPlan(boxes) })}>Move rooms</button>}
+          </div>
+        )}
         {locked && <Locked id={id}>Reopen the report to change this</Locked>}
-        {!locked && !room && <div className="lay-names" role="group" aria-label="Rooms">{names.map((n) => <button key={n} type="button" onClick={() => setPicked(n)}>{n}</button>)}</div>}
-        {!locked && room && <Tools room={room} rows={rows} onChange={put} onDone={() => setPicked("")} />}
+        {!room && <div className="lay-names" role="group" aria-label="Rooms">{names.map((n) => <button key={n} type="button" disabled={locked} onClick={() => setPicked(n)}><b>{n}</b><span>{sizeText(floor.sizes[n]!, units)}</span></button>)}</div>}
+        {!locked && room && (
+          <div className="lay-tools">
+            <div className="lay-sides">
+              {([["w", "Width"], ["d", "Length"]] as const).map(([side, name]) => <Side key={`${room} ${side}`} name={name} metres={floor.sizes[room]![side]} units={units} onChange={(m) => measure(room, side, m)} />)}
+            </div>
+            <Kinds kind={kindOf} onPick={setKind} />
+            {!now.drawing && <Moves room={rows.flat().find((r) => r.name === room)!} rows={rows} sized={Boolean(now.sizes[room])} onSize={(size) => { const { [room]: _, ...sizes } = now.sizes; set({ sizes, rows: change(rows, room, { size }) }); }} onChange={put} />}
+            <div className="lay-end">
+              {now.sizes[room]?.from === "typed" && <button type="button" onClick={() => forget(room)}><Glyph name="undo" />Automatic size</button>}
+              <button type="button" onClick={() => setPicked("")}><Glyph name="check" />Done</button>
+            </div>
+          </div>
+        )}
         <Problem>{problem}</Problem>
       </Panel>
-      {drawing && <PlanSheet inspection={inspection} ai={ai} onClose={() => { setDrawing(false); setDraft(null); }} />}
+      {drawing && <PlanSheet inspection={inspection} ai={ai} start={now.drawing?.rooms ?? {}} onBuild={build} onClose={() => setDrawing(false)} />}
     </Screen>
   );
+}
+
+const FROM: Record<SizeFrom, string> = { typed: "Typed in", plan: "Printed on the drawing", scaled: "Measured on the drawing", usual: "Estimate" };
+
+/** One side of a room: type it, or nudge it. */
+function Side({ name, metres, units, onChange }: { name: string; metres: number; units: Units; onChange: (metres: number) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const read = typed === null ? null : readLength(typed, units);
+  const wrong = typed !== null && !fits(read);
+  const done = () => { if (typed !== null && fits(read) && lengthText(read, units) !== lengthText(metres, units)) onChange(read); if (!wrong) setTyped(null); };
+  const grid = units === "m" ? 0.1 : 0.0254;
+  const nudge = (by: number) => { setTyped(null); onChange(Math.min(LONGEST, Math.max(SHORTEST, (Math.round(metres / grid) + by) * grid))); };
+  return (
+    <div className="lay-side" data-wrong={wrong || undefined}>
+      <button type="button" aria-label={`${name} smaller`} onClick={() => nudge(-1)}><Glyph name="minus" /></button>
+      <label><span>{name}</span><input type="text" inputMode={units === "m" ? "decimal" : "text"} autoComplete="off" enterKeyHint="done" aria-invalid={wrong || undefined} value={typed ?? `${lengthText(metres, units)}${units === "m" ? " m" : ""}`} onFocus={() => setTyped(lengthText(metres, units))} onClick={(e) => { if (typed === null || typed === lengthText(metres, units)) e.currentTarget.select(); }} onChange={(e) => setTyped(e.target.value)} onBlur={() => { done(); setTyped(null); }} onKeyDown={(e) => { if (e.key === "Enter") { done(); if (!wrong) e.currentTarget.blur(); } }} /></label>
+      <button type="button" aria-label={`${name} larger`} onClick={() => nudge(1)}><Glyph name="plus" /></button>
+    </div>
+  );
+}
+
+/** Measuring lines along two sides of the chosen room. They follow the camera while it moves. */
+function Ruler({ eye, plan, room, size, units }: { eye: RefObject<Lens | null>; plan: Plan; room: string; size: { w: number; d: number }; units: Units }) {
+  const w = useRef<SVGGElement>(null), d = useRef<SVGGElement>(null);
+  useEffect(() => {
+    let frame = 0;
+    const r = plan.rooms.find((x) => x.name === room)!;
+    const lay = (g: SVGGElement | null, a: { x: number; y: number }, b: { x: number; y: number }) => {
+      const lens = eye.current;
+      if (!g || !lens) return;
+      const p = lens.at({ ...a, z: 0.06 }), q = lens.at({ ...b, z: 0.06 }), long = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+      const nx = (-(q.y - p.y) / long) * 6, ny = ((q.x - p.x) / long) * 6;
+      g.querySelector("path")!.setAttribute("d", `M${p.x} ${p.y}L${q.x} ${q.y}M${p.x - nx} ${p.y - ny}L${p.x + nx} ${p.y + ny}M${q.x - nx} ${q.y - ny}L${q.x + nx} ${q.y + ny}`);
+      g.querySelector("g")!.setAttribute("transform", `translate(${(p.x + q.x) / 2} ${(p.y + q.y) / 2})`);
+    };
+    const each = () => {
+      const e = 0.12;
+      lay(w.current, { x: r.x + e, y: r.y + e }, { x: r.x + r.w - e, y: r.y + e });
+      lay(d.current, { x: r.x + r.w - e, y: r.y + e }, { x: r.x + r.w - e, y: r.y + r.h - e });
+      frame = requestAnimationFrame(each);
+    };
+    each();
+    return () => cancelAnimationFrame(frame);
+  }, [plan, room]);
+  const tag = (text: string) => { const wide = text.length * 7.4 + 16; return <><path /><g><rect x={-wide / 2} y={-12} width={wide} height={24} rx={12} /><text textAnchor="middle" y={4.5}>{text}</text></g></>; };
+  return <svg className="lay-ruler" aria-hidden><g ref={w}>{tag(lengthText(size.w, units) + (units === "m" ? " m" : ""))}</g><g ref={d}>{tag(lengthText(size.d, units) + (units === "m" ? " m" : ""))}</g></svg>;
 }
 
 /** The chosen one is never hidden at the side. */
 const inView = (el: HTMLElement | null) => { const box = el?.parentElement; if (el && box) box.scrollLeft = el.offsetLeft - box.offsetLeft - (box.clientWidth - el.offsetWidth) / 2; };
 
-/** What can be done with one room: which ready-made one it is, how big, and where it goes. */
-function Tools({ room, rows, onChange, onDone }: { room: PlacedRoom; rows: Rows; onChange: (rows: Rows) => void; onDone: () => void }) {
+/** Which ready-made room it looks like. */
+function Kinds({ kind, onPick }: { kind: RoomKind; onPick: (kind: RoomKind) => void }) {
   return (
-    <div className="lay-tools">
-      <div className="lay-kinds" role="group" aria-label="Looks like">
-        {KINDS.map((kind) => (
-          <button key={kind} type="button" ref={room.kind === kind ? inView : undefined} aria-pressed={room.kind === kind} onClick={() => onChange(change(rows, room.name, { kind }))}>
-            <span><FloorMap mini rooms={[{ name: KIND_NAMES[kind], lit: true }]} /></span>{KIND_NAMES[kind]}
-          </button>
-        ))}
-      </div>
-      <div className="lay-sizes" role="group" aria-label="Size">{SIZES.map((s) => <button key={s.value} type="button" aria-pressed={room.size === s.value} onClick={() => onChange(change(rows, room.name, { size: s.value }))}>{s.name}</button>)}</div>
-      <div className="lay-ways" role="group" aria-label={`Move ${room.name}`}>
-        {WAYS.map(({ way, name, turn }) => {
-          const next = step(rows, room.name, way);
-          return <button key={way} type="button" aria-label={`Move ${name.toLowerCase()}`} aria-disabled={next === rows || undefined} onClick={() => onChange(next)}><i style={{ rotate: `${turn}deg` }}><Glyph name="back" /></i><span>{name}</span></button>;
-        })}
-        <button type="button" onClick={onDone}><i><Glyph name="check" /></i><span>Done</span></button>
-      </div>
+    <div className="lay-kinds" role="group" aria-label="Looks like">
+      {KINDS.map((k) => <button key={k} type="button" ref={kind === k ? inView : undefined} aria-pressed={kind === k} onClick={() => onPick(k)}><span><FloorMap mini rooms={[{ name: KIND_NAMES[k], lit: true }]} /></span>{KIND_NAMES[k]}</button>)}
+    </div>
+  );
+}
+
+/** Quick sizes and moving with buttons, for a floor of ready-made rooms. */
+function Moves({ room, rows, sized, onSize, onChange }: { room: PlacedRoom; rows: Rows; sized: boolean; onSize: (size: RoomSize) => void; onChange: (rows: Rows) => void }) {
+  return (
+    <div className="lay-ways" role="group" aria-label={`Move or size ${room.name}`}>
+      {SIZES.map((s) => <button key={s.value} type="button" aria-label={s.name} aria-pressed={!sized && room.size === s.value} onClick={() => onSize(s.value)}>{s.value.toUpperCase()}</button>)}
+      {WAYS.map(({ way, name, turn }) => {
+        const next = step(rows, room.name, way);
+        return <button key={way} type="button" aria-label={`Move ${name.toLowerCase()}`} aria-disabled={next === rows || undefined} onClick={() => onChange(next)}><i style={{ rotate: `${turn}deg` }}><Glyph name="back" /></i></button>;
+      })}
     </div>
   );
 }

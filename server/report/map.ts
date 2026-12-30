@@ -1,6 +1,6 @@
 import { countTones, marksOf, type Mark, type Tone } from "../../shared/map.ts";
 import type { Inspection, Item } from "../../shared/types.ts";
-import { drawnOf } from "../../web/src/floor/layout.ts";
+import { drawnOf, saidSize } from "../../web/src/floor/layout.ts";
 import { frontOf, DEEP_SPOTS, lensOf, planOf, spotOf, spread, type Plan } from "../../web/src/floor/plan.ts";
 import { PICTURE } from "./floor.ts";
 import { html, toText, trusted, type Markup } from "./markup.ts";
@@ -13,7 +13,7 @@ const R = 0.27;
 const n = (x: number) => x.toFixed(2);
 const safe = (text: string) => toText(html`${text}`);
 
-export function roomMap(i: Inspection, items: Item[], floor: string | null = null): { drawing: Markup; key: Markup; list: Markup; note: string } | null {
+export function roomMap(i: Inspection, items: Item[], floor: string | null = null): { drawing: Markup; key: Markup; list: Markup; sizes: Markup; note: string } | null {
   const marks = marksOf(items);
   if (!marks.length) return null;
   const names = [...new Set(items.map((x) => x.room))];
@@ -39,7 +39,9 @@ export function roomMap(i: Inspection, items: Item[], floor: string | null = nul
   const dot = (fill: string, ring = false) => trusted(`<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.8" fill="${fill}" stroke="${ring ? "#b01e10" : "#0b1825"}" stroke-width="${ring ? 1.6 : 0.5}"/></svg>`);
   const key = html`<p class="keys">${countTones(marks).map((t) => html`<span>${dot(FILL[t.tone])}${t.count} ${t.name.toLowerCase()}</span>`)}${marks.some((m) => m.unsafe) && html`<span>${dot("#ffffff", true)}Unsafe</span>`}</p>`;
   const list = html`<ol class="spots">${marks.map((m) => html`<li><a href="#item-${m.item.number}"><i class="${m.unsafe && "first"}" style="background:${FILL[m.tone]}">${m.item.number}</i><span><b>${m.item.name}</b> ${m.item.room}</span></a></li>`)}</ol>`;
-  return { drawing, key, list, note: i.layout?.length ? "Each number is an item in this report. The rooms show where things are, not how they look." : own ? "Each number is an item in this report." : "Each number is an item in this report. The layout is an example, not the real one." };
+  const real = names.flatMap((room) => { const size = saidSize(i, room); return size ? [html`<li><b>${room}</b> ${size}</li>`] : []; });
+  const sizes = html`${real.length > 0 && html`<h3 class="sizes-name">Room sizes</h3><ul class="sizes">${real}</ul>`}`;
+  return { drawing, key, list, sizes, note: i.layout?.length ? "Each number is an item in this report. The rooms show where things are, not how they look." : own ? "Each number is an item in this report." : "Each number is an item in this report. The layout is an example, not the real one." };
 }
 
 /** The numbers and the names of the rooms over the 3D picture. The camera is worked out the same way as on the screen, so each number lands on its thing. */

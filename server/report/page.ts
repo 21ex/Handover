@@ -220,6 +220,7 @@ ${plate("map", "Room map", 0, html`<p class="lead">${drawn.note}</p>`)}
 ${drawn.key}
 ${drawn.drawing}
 ${drawn.list}
+${drawn.sizes}
 </section>`;
 }
 

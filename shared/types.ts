@@ -1,5 +1,6 @@
 /** The shapes every part of the tool shares: phone, desk, server, AI and report. */
 import type { RoomKind } from "../web/src/art/kind.ts";
+import type { Units } from "./measure.ts";
 
 export type Rating = 1 | 2 | 3 | 4 | 5;
 export const RATINGS: { value: Rating; word: string }[] = [
@@ -45,10 +46,18 @@ export interface Box extends Place { w: number; h: number; /** Which ready-made 
 export type RoomSize = "s" | "m" | "l";
 export interface PlacedRoom { name: string; kind: RoomKind; size: RoomSize }
 
+/** How big a room really is, in metres: `w` across and `d` from front to back. "plan" was printed on the drawing, "typed" came from a person. */
+export interface RoomDims { w: number; d: number; from: "plan" | "typed" }
+/** What AI read from a drawing. Nothing in it is saved until a person says so. */
+export interface PlanRead { rooms: Record<string, Box>; sizes: Record<string, RoomDims>; wide: number | null; wideFrom: "printed" | "judged"; /** What the drawing itself is measured in. */ units: Units | null }
+
 /** The manager's own floor plan, with the rooms a person placed on it. */
 export interface FloorPlan {
   photo: Photo;
   rooms: Record<string, Box>;
+  /** How wide the whole picture is in real life, in metres, and whether that came from a printed size or was judged. */
+  wide?: number | null;
+  wideFrom?: "printed" | "judged";
 }
 
 export interface Side {
@@ -165,6 +174,10 @@ export interface Inspection {
   floorPlan?: FloorPlan | null;
   /** The floor put together from ready-made rooms: rows, from the front door back. It wins over the drawing. */
   layout?: PlacedRoom[][] | null;
+  /** The real sizes of rooms, where someone or a drawing gave them. */
+  sizes?: Record<string, RoomDims>;
+  /** What lengths are shown in, on screen and in the report. */
+  units?: Units;
   /** The move-in record was typed in here, not loaded from a file. */
   byHand?: boolean;
   /** When the first move-out rating was saved. From then on a move-in record entered by hand stays as it is. */

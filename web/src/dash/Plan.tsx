@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { Mark } from "../../../shared/map.ts";
-import type { Box, FloorPlan, Health, Inspection } from "../../../shared/types.ts";
+import type { Box, FloorPlan, Health, Inspection, PlanRead } from "../../../shared/types.ts";
 import { Problem, useAct } from "../desk/Page.tsx";
 import { Dot, type MapRoom } from "../floor/FloorMap.tsx";
 import { Glyph, GoButton, Sheet } from "../kit/index.tsx";
@@ -29,58 +29,70 @@ export function PlanPicture({ plan, rooms, marks, picked, onMark }: { plan: Floo
   );
 }
 
-/** Adding a floor plan: a picture, and a box for each room. AI can find the rooms, a person checks them and saves. */
-export function PlanSheet({ inspection, ai, onClose }: { inspection: Inspection; ai: Health["ai"] | null; onClose: () => void }) {
+/** A drawing of the floor. AI reads the rooms and sizes as soon as it is added. What comes out stands in 3D on the page behind this, and is saved there by a person. */
+export function PlanSheet({ inspection, ai, start, onBuild, onClose }: { inspection: Inspection; ai: Health["ai"] | null; start: Record<string, Box>; onBuild: (rooms: Record<string, Box>, read?: PlanRead) => void; onClose: () => void }) {
   const { id, floorPlan: plan } = inspection;
-  const done = Boolean(inspection.finishedAt);
   const names = roomsOf(inspection).map((r) => r.name);
-  const [boxes, setBoxes] = useState<Record<string, Box>>(plan?.rooms ?? {});
-  const [room, setRoom] = useState(names.find((n) => !plan?.rooms[n]) ?? names[0] ?? "");
-  const [byAi, setByAi] = useState(false);
+  const [boxes, setBoxes] = useState<Record<string, Box>>(start);
+  const [room, setRoom] = useState(names.find((n) => !start[n]) ?? names[0] ?? "");
+  const [reading, setReading] = useState(false);
   const { act, busy, problem } = useAct();
   const input = useRef<HTMLInputElement>(null);
-  const changed = JSON.stringify(boxes) !== JSON.stringify(plan?.rooms ?? {});
-  const add = (file?: File) => file && void act(async () => { await actions.addFloorPlan(id, await shrinkPhoto(file)); setBoxes({}); setRoom(names[0] ?? ""); });
-  const find = () => void act(async () => { const { rooms } = await actions.readFloorPlan(id); if (!Object.keys(rooms).length) throw new Error("AI couldn’t find these rooms. Draw a box over each one."); setBoxes({ ...boxes, ...rooms }); setByAi(true); });
   const put = (name: string, box: Box | null) => setBoxes((now) => { const next = { ...now }; if (box) next[name] = box; else delete next[name]; return next; });
   const drawn = (box: Box) => { put(room, box); setRoom(names.find((n) => n !== room && !boxes[n]) ?? room); };
+  const read = async () => {
+    setReading(true);
+    try {
+      const found = await actions.readFloorPlan(id);
+      if (!Object.keys(found.rooms).length) throw new Error("AI couldn’t find these rooms. Draw a box over each one.");
+      onBuild(found.rooms, found);
+      return true;
+    } finally { setReading(false); }
+  };
 
   return (
     <Sheet title="Floor plan" onClose={onClose}>
-      {(close) => (
-        <div className="d-planner">
-          <input ref={input} type="file" accept="image/*" hidden onChange={(e) => { add(e.target.files?.[0]); e.target.value = ""; }} />
-          {!plan ? (
-            <>
-              <p className="d-dim">Without one, the map is an example.</p>
-              <Problem>{problem}</Problem>
-              {!done && <GoButton icon={null} first="picture" busy={busy} onPress={() => input.current?.click()}>Choose a picture</GoButton>}
-            </>
-          ) : (
-            <>
-              {!done && <p>{byAi ? "AI found these. Check each box." : `Draw a box over the ${room}.`}</p>}
-              <Drawing plan={plan} boxes={boxes} room={room} locked={done} onDraw={drawn} onPick={setRoom} onChange={put} />
-              <div className="d-filter" role="group" aria-label="Rooms">{names.map((n) => <button key={n} type="button" aria-pressed={n === room} onClick={() => setRoom(n)}>{boxes[n] && <Glyph name="check" />}{n}</button>)}</div>
-              <Problem>{problem}</Problem>
-              {!done && (
-                <div className="d-planner-do">
-                  {ai?.ready && <button type="button" className="d-btn" disabled={busy} onClick={find}><Glyph name="search" />{busy ? "One moment" : "Find rooms with AI"}</button>}
-                  {boxes[room] && <button type="button" className="d-btn" onClick={() => put(room, null)}><Glyph name="close" />Clear {room}</button>}
-                  <button type="button" className="d-btn" disabled={busy} onClick={() => input.current?.click()}><Glyph name="picture" />New picture</button>
-                  <button type="button" className="d-btn" disabled={busy} onClick={() => void act(() => actions.removeFloorPlan(id)).then((ok) => ok && close())}><Glyph name="trash" />Remove</button>
-                  <GoButton icon={null} busy={busy} disabled={!changed} onPress={() => void act(() => actions.placeRooms(id, boxes)).then((ok) => ok && close())}>Save</GoButton>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      )}
+      {(close) => {
+        const add = (file?: File) => file && void act(async () => {
+          await actions.addFloorPlan(id, await shrinkPhoto(file));
+          setBoxes({}); setRoom(names[0] ?? "");
+          if (ai?.ready && (await read())) close();
+        });
+        return (
+          <div className="d-planner">
+            <input ref={input} type="file" accept="image/*" hidden onChange={(e) => { add(e.target.files?.[0]); e.target.value = ""; }} />
+            {!plan ? (
+              <>
+                <p className="d-dim">{ai?.ready ? "AI reads the rooms and sizes, and builds it in 3D." : "Add a picture, then draw a box over each room."}</p>
+                <Problem>{problem}</Problem>
+                <GoButton icon={null} first="picture" busy={busy} onPress={() => input.current?.click()}>Choose a picture</GoButton>
+              </>
+            ) : (
+              <>
+                <p role="status">{reading ? "Reading the rooms and sizes" : `Draw a box over the ${room}.`}</p>
+                <Drawing plan={plan} boxes={boxes} room={room} locked={busy} reading={reading} onDraw={drawn} onPick={setRoom} onChange={put} />
+                {!reading && <div className="d-filter" role="group" aria-label="Rooms">{names.map((n) => <button key={n} type="button" aria-pressed={n === room} onClick={() => setRoom(n)}>{boxes[n] && <Glyph name="check" />}{n}</button>)}</div>}
+                <Problem>{problem}</Problem>
+                {!reading && (
+                  <div className="d-planner-do">
+                    {ai?.ready && <button type="button" className="d-btn" disabled={busy} onClick={() => void act(async () => { if (await read()) close(); })}><Glyph name="search" />Read with AI</button>}
+                    {boxes[room] && <button type="button" className="d-btn" onClick={() => put(room, null)}><Glyph name="close" />Clear {room}</button>}
+                    <button type="button" className="d-btn" disabled={busy} onClick={() => input.current?.click()}><Glyph name="picture" />New picture</button>
+                    <button type="button" className="d-btn" disabled={busy} onClick={() => void act(() => actions.removeFloorPlan(id)).then((ok) => { if (ok) { onBuild({}); close(); } })}><Glyph name="trash" />Remove</button>
+                    <GoButton icon={null} busy={busy} disabled={!Object.keys(boxes).length} onPress={() => { onBuild(boxes); close(); }}>Build in 3D</GoButton>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        );
+      }}
     </Sheet>
   );
 }
 
 /** The picture to draw on. Drag over empty space to draw the chosen room, drag a box to move it, or its corner to size it. Arrow keys move the chosen box, with Shift they size it. */
-function Drawing({ plan, boxes, room, locked, onDraw, onPick, onChange }: { plan: FloorPlan; boxes: Record<string, Box>; room: string; locked: boolean; onDraw: (b: Box) => void; onPick: (room: string) => void; onChange: (room: string, b: Box) => void }) {
+function Drawing({ plan, boxes, room, locked, reading, onDraw, onPick, onChange }: { plan: FloorPlan; boxes: Record<string, Box>; room: string; locked: boolean; reading: boolean; onDraw: (b: Box) => void; onPick: (room: string) => void; onChange: (room: string, b: Box) => void }) {
   const sheet = useRef<HTMLDivElement>(null);
   const drag = useRef<{ kind: "draw" | "move" | "size"; name: string; from: { x: number; y: number }; box: Box } | null>(null);
   const [fresh, setFresh] = useState<Box | null>(null);
@@ -115,7 +127,7 @@ function Drawing({ plan, boxes, room, locked, onDraw, onPick, onChange }: { plan
     onChange(name, (e.shiftKey ? size : move)(boxes[name]!, by[0], by[1]));
   };
   return (
-    <div ref={sheet} className="d-plan drawing" style={{ aspectRatio: `${plan.photo.width} / ${plan.photo.height}` }} onPointerDown={down} onPointerMove={go} onPointerUp={up} onPointerCancel={() => { drag.current = null; setFresh(null); }}>
+    <div ref={sheet} className="d-plan drawing" data-reading={reading || undefined} style={{ aspectRatio: `${plan.photo.width} / ${plan.photo.height}` }} onPointerDown={down} onPointerMove={go} onPointerUp={up} onPointerCancel={() => { drag.current = null; setFresh(null); }}>
       <img src={photoUrl(plan.photo)} alt="Your floor plan" draggable={false} />
       {Object.entries(boxes).map(([name, b]) => (
         <button key={name} type="button" className="d-plan-room" data-box={name} aria-pressed={name === room} aria-label={`${name}. Arrow keys move it, with Shift they size it.`} style={at(b)} onKeyDown={(e) => keys(e, name)} onFocus={() => onPick(name)}><span>{name}</span><i data-corner /></button>
