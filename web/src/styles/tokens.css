@@ -113,6 +113,8 @@
 
   /* The room map: what a person decided about a thing, and grey where there was nothing to compare. */
   --tone-damage: #ee3f46; --tone-maintenance: #f98a1c; --tone-wear: #ffd83d; --tone-gap: #aeb8c1; --tone-open: #ffffff; --tone-halo: #0b1825b3; --on-tone: #1c0503; --room-lit: #ffc56a2e;
+  --chart-quiet: #5f86ad;   /* a chart's quieter partner: move-in beside move-out */
+  --paper-ink: #0b1825; --plan-line: #1f6fae; --plan-fill: #7fb2dc2e; --plan-fill-on: #7fb2dc66; --plan-name: #0b1825e0;   /* on a white floor plan, and a QR code */
 
   --mark: #7fb2dc4d; --focus: #ffffff; --focus-gap: #0b1825;
   --scrim: #050c1473;

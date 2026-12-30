@@ -128,6 +128,9 @@ h2.small { font-size: 20pt; line-height: 24pt; letter-spacing: -0.02em; }
 .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 3pt 14pt; margin-top: 10pt; font-size: 9pt; line-height: 13pt; color: var(--ink-2); }
 .keys span { display: inline-flex; align-items: center; gap: 5pt; }
 .keys svg { width: 13pt; height: 8pt; }
+/* ---- The room map */
+.map { display: block; width: 100%; max-height: 7.6in; margin-top: 12pt; font-family: ${FONT}; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.keys svg[viewBox="0 0 12 12"] { width: 12pt; height: 12pt; }
 .all { width: 100%; margin-top: 9pt; border-collapse: collapse; font-size: 10.5pt; line-height: 14pt; }
 .all th, .all td { padding: 2.6pt 8pt 2.6pt 0; text-align: left; vertical-align: middle; font-weight: 400; border-top: 0.5pt solid var(--hair); }
 .all tbody { break-inside: avoid; }
@@ -226,6 +229,13 @@ h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
 .jobs.dense { font-size: 9pt; line-height: 12pt; }
 .jobs.dense td { padding-top: 2.7pt; padding-bottom: 2.7pt; }
 .fix-page { page: fix; }
+
+/* ---- With a little less air, for when that saves a page. pdf.ts tries it. */
+.snug section:not(.new-page, .cover) { margin-top: 14pt; }
+.snug .item { margin-top: 6pt; padding-top: 5pt; }
+.snug .item .shots:not(.spread) { width: 88%; }
+.snug .pair { padding: 3pt 0 4pt; }
+.snug .pairs, .snug .still { margin-top: 4pt; }
 
 @media screen {
   article, h2 { scroll-margin-top: 18px; }

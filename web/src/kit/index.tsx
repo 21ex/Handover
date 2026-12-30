@@ -3,9 +3,11 @@ import { useEffect, useSyncExternalStore } from "react";
 /* The parts every screen shares. They may gain optional props, but never lose or rename one. */
 export { useBackCloses, useMedia, useModal } from "./focus.ts";
 export { Glyph, type GlyphName } from "./glyphs.tsx";
-export { AiTag, ChoiceTiles, Bar, Dock, Figure, Glass, GoButton, ItemHead, Panel, RatingBar, RatingDot, RoundButton, Screen, TopBar, UnsafeTag, useWide, WaitScreen, type Progress } from "./glass.tsx";
+export { AiTag, ChoiceTiles, Bar, Dock, Figure, Glass, GoButton, ItemHead, Panel, RatingBar, RatingDot, RoundButton, Screen, TopBar, UnsafeTag, useDesk, useWide, WaitScreen, type Progress } from "./glass.tsx";
 export { MenuSheet, Sheet, SheetRow, type MenuPlace } from "./sheet.tsx";
 export { PhotoPair } from "./photos.tsx";
+export { ReadAloud } from "./aloud.tsx";
+export { Qr } from "./qr.tsx";
 
 /* The one place a page says something in passing. Every page has it, through Screen. */
 const SHOWN_FOR = 5000;

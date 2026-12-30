@@ -6,13 +6,13 @@ import { lightOfAll, type BuildingRoom } from "../art/index.tsx";
 import { FloorMap } from "../floor/FloorMap.tsx";
 import { plainError } from "../desk/format.ts";
 import { Problem, useAct, useHealth } from "../desk/Page.tsx";
-import { Dock, Glyph, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, TopBar, useWide } from "../kit/index.tsx";
+import { Dock, Glyph, GoButton, MenuSheet, Panel, Qr, RoundButton, Screen, Sheet, SheetRow, TopBar, useWide } from "../kit/index.tsx";
 import { go } from "../router.ts";
 import { actions } from "../store.ts";
 import { Link } from "../ui.tsx";
 
 /* The building before there is an apartment. Nothing has been checked, so nothing is lit. */
-const EMPTY: BuildingRoom[] = ["Entrance", "Living room", "Kitchen", "Bathroom", "Bedroom", "Laundry", "Balcony"].map((name) => ({ name, lit: false, done: 0, total: 1 }));
+export const EMPTY: BuildingRoom[] = ["Entrance", "Living room", "Kitchen", "Bathroom", "Bedroom", "Laundry", "Balcony"].map((name) => ({ name, lit: false, done: 0, total: 1 }));
 
 /** The rooms in walking order. One is lit once every item in it has an answer. */
 export function roomsOf(inspection: Inspection): BuildingRoom[] {
@@ -33,6 +33,7 @@ function whatIsNext(inspection: Inspection, rooms: BuildingRoom[]): string {
   return canFinish(inspection).ok ? "Ready" : "Empty";
 }
 
+/** The phone's first screen. On a computer it is the dashboard's, from dash/Apartments.tsx. */
 export default function Home(_: { id: string; room?: string }) {
   const health = useHealth();
   const wide = useWide();
@@ -85,7 +86,7 @@ export default function Home(_: { id: string; room?: string }) {
 const Trouble = ({ children }: { children: string }) => (children ? <p className="home-trouble g-glass flat" role="alert"><Glyph name="info" /><span>{children}</span></p> : null);
 
 /** Picking or dropping one Excel file, reading it, and opening what was in it. */
-function useLoadFile() {
+export function useLoadFile() {
   const input = useRef<HTMLInputElement>(null);
   const depth = useRef(0);
   const [over, setOver] = useState(false);
@@ -171,7 +172,7 @@ function Card({ inspection, onMore }: { inspection: Inspection; onMore: () => vo
   );
 }
 
-function DeleteSheet({ inspection, onClose, onGone }: { inspection: Inspection; onClose: () => void; onGone: () => Promise<void> }) {
+export function DeleteSheet({ inspection, onClose, onGone }: { inspection: Inspection; onClose: () => void; onGone: () => Promise<void> }) {
   const { act, busy, problem } = useAct();
   return (
     <Sheet title={`Delete ${nameOf(inspection)}?`} onClose={onClose}>
@@ -206,6 +207,7 @@ export function PhoneAddress({ address }: { address: string }) {
   return (
     <div className="home-phone">
       <p>On a phone, same Wi-Fi</p>
+      <Qr text={address} name="A code with the address, for a phone’s camera" />
       <p className="home-address">{address}</p>
       {navigator.clipboard && <button type="button" className="g-go g-glass flat" onClick={() => navigator.clipboard.writeText(address).then(() => setCopied(true), () => {})}>{copied ? "Copied" : "Copy the address"}</button>}
     </div>

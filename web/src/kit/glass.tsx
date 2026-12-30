@@ -11,6 +11,8 @@ import { Messages } from "./index.tsx";
 
 const names = (...all: (string | false | undefined)[]) => all.filter(Boolean).join(" ");
 
+/** From 1024 px the whole tool stands beside a menu, as a dashboard. The same width as in dash.css. */
+export const useDesk = () => useMedia("screen and (min-width: 1024px)");
 /** From 900 px there is room for a panel beside the main part. The same width as in glass.css. */
 export const useWide = () => useMedia("screen and (min-width: 900px)");
 
@@ -107,7 +109,7 @@ export function Glass({ as: Tag = "div", flat, className, children, ...rest }: {
 export function RoundButton({ name, icon, onPress, to, big, on, pressed, busy, disabled, ref }: {
   name: string; icon: GlyphName; onPress?: () => void; to?: string; big?: boolean; on?: boolean; pressed?: boolean; busy?: boolean; disabled?: boolean; ref?: Ref<HTMLButtonElement>;
 }) {
-  const says = { className: names("g-round g-glass", big && "big"), "aria-label": name, title: name, "data-on": on || undefined };
+  const says = { className: names("g-round g-glass", big && "big"), "aria-label": name, title: name, "data-on": on || undefined, "data-back": icon === "back" || undefined };
   if (to) return <Link to={to} {...says}><Glyph name={icon} /></Link>;
   return (
     <button ref={ref} type="button" {...says} aria-pressed={pressed} aria-busy={busy || undefined} aria-disabled={busy || disabled || undefined} onClick={() => { if (!busy && !disabled) onPress?.(); }}>

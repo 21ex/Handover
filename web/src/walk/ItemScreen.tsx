@@ -3,7 +3,7 @@ import { changeOf, worthALook } from "../../../shared/compare.ts";
 import type { Inspection, Item, Rating } from "../../../shared/types.ts";
 import { lightOf } from "../art/index.tsx";
 import { ageText } from "../desk/format.ts";
-import { AiTag, Dock, GoButton, Panel, PhotoPair, RatingBar, RatingDot, RoundButton, Sheet, SheetRow, tell } from "../kit/index.tsx";
+import { AiTag, Dock, GoButton, Panel, PhotoPair, RatingBar, RatingDot, ReadAloud, RoundButton, Sheet, SheetRow, tell } from "../kit/index.tsx";
 import { enter, photoUrl } from "../store.ts";
 import { ratingWord } from "../ui.tsx";
 import { Finished, RoomPicture, TextBox, useSettled, WalkScreen } from "./parts.tsx";
@@ -58,7 +58,7 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
     <WalkScreen
       id={id} className="w-item" title={item.room} side={<ApartmentPanel inspection={inspection} current={room.name} />}
       back={fromLeave ? { name: "Back to the list", to: paths.leave(id) } : { name: "Back to the room", to: paths.room(id, item.room) }}
-      right={!locked && <RoundButton name="More" icon="more" onPress={() => setOpen("more")} />}
+      right={<><ReadAloud id={`before ${item.id}`} text={spoken(item)} name="Read the move-in note aloud" />{!locked && <RoundButton name="More" icon="more" onPress={() => setOpen("more")} />}</>}
       light={shots[1] ? photoUrl(shots[1]) : lightOf(room.name, isLit(room))}
       dock={
         <Dock>
@@ -119,6 +119,12 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
       )}
     </WalkScreen>
   );
+}
+
+/** What was written at move-in, as somebody would say it, for a person with their hands full. */
+export function spoken(item: Item): string {
+  const { rating, note } = item.moveIn;
+  return [`${item.name}.`, rating === null ? "Not rated at move-in." : `At move-in: ${ratingWord(rating)}.`, note.trim()].filter(Boolean).join(" ");
 }
 
 /** How it was at move-in, in full. The line on the screen has only what fits. */

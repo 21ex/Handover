@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { canFinish, fixList, isCurrent, isUnsafe, needsDecision, nextStepForGap } from "../../shared/compare.ts";
 import { LABELS, labelName, type Inspection, type Item, type Label, type Photo, type Rating, type When } from "../../shared/types.ts";
 import { roomKind, rowsOf } from "../../web/src/art/kind.ts";
+import { roomMap } from "./map.ts";
 import { problemOf, tradeOf } from "./csv.ts";
 import { html, toText, trusted, type Markup, type Part } from "./markup.ts";
 import { reportStyle } from "./style.ts";
@@ -35,6 +36,7 @@ export async function renderReport(i: Inspection, readPhoto: ReadPhoto): Promise
   const place = [i.unit, i.building].filter(Boolean).join(", ") || "Apartment";
   const body = html`<main>
 ${cover(c)}
+${map(c)}
 ${glance(c)}
 ${urgent(c)}
 ${changes(c)}
@@ -205,6 +207,17 @@ ${rooms.length > shown.length && html`<p class="more">and ${count(rooms.length -
 
 /** The navy head of a main part: its name, how many, and at most one more thing. */
 const plate = (id: string, title: string, many: number, more: Part = null) => html`<header class="plate">${NIGHT}<h2 id="${id}">${title}${many > 0 && html` <span>${many}</span>`}</h2>${more}</header>`;
+
+// ------------------------------------------------------------------ the room map
+
+function map(c: Ctx): Part {
+  const drawn = roomMap(c.i, c.items);
+  return drawn && html`<section class="new-page">
+${plate("map", "Room map", 0, html`<p class="lead">${drawn.note}</p>`)}
+${drawn.key}
+${drawn.drawing}
+</section>`;
+}
 
 // ------------------------------------------------------------------ page 2
 

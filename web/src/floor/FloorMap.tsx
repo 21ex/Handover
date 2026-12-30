@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { Mark } from "../../../shared/map.ts";
 import type { Box } from "../../../shared/types.ts";
 import { roomKind } from "../art/kind.ts";
@@ -27,6 +27,8 @@ type Props = {
   children?: ReactNode;
 };
 
+/** Where in its room a name can stand, by share of its width and depth, the best place first. */
+const NAME_SPOTS = [[0.5, 0.1], [0.3, 0.1], [0.7, 0.1], [0.5, 0.32], [0.25, 0.35], [0.75, 0.35], [0.5, 0.55], [0.25, 0.6], [0.75, 0.6], [0.5, 0.8]] as const;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (t: number) => 1 - (1 - t) ** 3;
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
@@ -49,6 +51,7 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
   const view = useRef<View | null>(above ? ABOVE : null);
   const lens = useRef<Lens | null>(null);
   const held = useRef<{ id: string; at: { x: number; y: number } } | null>(null);
+  const nameAt = useRef(new Map<string, number>());
   const live = useRef({ places, marks, only, plan });
   live.current = { places, marks, only, plan };
 
@@ -64,8 +67,6 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
     for (const r of plan.rooms) {
       const shape = el.querySelector<SVGPolygonElement>(`[data-floor="${CSS.escape(r.name)}"]`);
       shape?.setAttribute("points", [[0, 0], [1, 0], [1, 1], [0, 1]].map(([i, j]) => { const p = l.at({ x: r.x + r.w * i!, y: r.y + r.h * j!, z: 0 }); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(" "));
-      const name = el.querySelector<HTMLElement>(`[data-room="${CSS.escape(r.name)}"]`);
-      if (name) { const p = l.at({ x: r.x + r.w / 2, y: r.y + r.h * 0.1, z: 0 }); name.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`; }
     }
     const shown = marks.filter((m) => places.get(m.item.id));
     const spots = spread(shown.map((m) => l.at(places.get(m.item.id)!)), W < 500 ? 25 : 32);
@@ -74,6 +75,21 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
       const at = held.current?.id === m.item.id ? held.current.at : spots[i]!;
       if (pin) pin.style.transform = `translate(${clamp(at.x, 16, W - 16)}px, ${clamp(at.y, 16, H - 16)}px)`;
     });
+    // A room's name stands where no mark covers it, and stays there while the map turns for as long as that is so.
+    for (const r of plan.rooms) {
+      const name = el.querySelector<HTMLElement>(`[data-room="${CSS.escape(r.name)}"]`);
+      if (!name) continue;
+      const half = name.offsetWidth / 2 + 13;
+      const see = ([i, j]: readonly [number, number]) => {
+        const p = l.at({ x: r.x + r.w * i, y: r.y + r.h * j, z: 0 });
+        const free = Math.min(40, ...spots.map((q) => Math.max(Math.abs(q.x - p.x) - half, Math.abs(q.y - p.y) - 25)));
+        return { p, free };
+      };
+      let best = nameAt.current.get(r.name) ?? 0, now = see(NAME_SPOTS[best]!);
+      if (now.free < 0) NAME_SPOTS.forEach((spot, n) => { const next = see(spot); if (next.free > now.free + 4) { best = n; now = next; } });
+      nameAt.current.set(r.name, best);
+      name.style.transform = `translate(${now.p.x}px, ${now.p.y}px) translate(-50%, -50%)`;
+    }
   }, [mini]);
 
   useLayoutEffect(place);
@@ -86,6 +102,8 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
   const lit = rooms.map((r) => (r.lit ? 1 : 0)).join("");
   useEffect(() => {
     let here = true, frame = 0;
+    // Slow to load: the flat plan stands in until the 3D is there, so nobody waits for the marks.
+    const slow = setTimeout(() => setState((s) => (s === "wait" ? "flat" : s)), 1500);
     void import("./scene.ts").then(({ draw }) => {
       if (!here || !canvas.current) return;
       const d = (drawing.current = draw(canvas.current, plan, Boolean(mini)));
@@ -106,7 +124,7 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
         frame = requestAnimationFrame(step);
       });
     }).catch(() => { drawing.current?.end(); drawing.current = null; if (here) setState("flat"); });
-    return () => { here = false; cancelAnimationFrame(frame); drawing.current?.end(); drawing.current = null; };
+    return () => { here = false; clearTimeout(slow); cancelAnimationFrame(frame); drawing.current?.end(); drawing.current = null; };
   }, [plan]);
   useEffect(() => drawing.current?.light((n) => Boolean(rooms.find((r) => r.name === n)?.lit)), [lit]);
   useEffect(() => drawing.current?.point(current ?? null), [current, state]);
@@ -158,6 +176,14 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
       onMove(m, { x: clamp((p.x - r.x) / r.w, 0.03, 0.97), y: clamp(1 - (p.y - r.y) / r.h, 0.03, 0.97) });
     },
     onPointerCancel: () => { held.current = null; moved.current = false; place(); },
+    // The same with the arrow keys, a small step at a time.
+    onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+      const by = ({ ArrowLeft: [-0.06, 0], ArrowRight: [0.06, 0], ArrowUp: [0, -0.06], ArrowDown: [0, 0.06] } as Record<string, [number, number]>)[e.key];
+      const p = places.get(m.item.id), r = plan.rooms.find((x) => x.name === m.item.room);
+      if (!by || !p || !r) return;
+      e.preventDefault();
+      onMove(m, { x: clamp((p.x - r.x) / r.w + by[0], 0.03, 0.97), y: clamp(1 - (p.y - r.y) / r.h + by[1], 0.03, 0.97) });
+    },
   } : {};
   const from = useRef({ x: 0, y: 0 }), moved = useRef(false);
   const inside = (e: PointerEvent) => { const b = box.current!.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };

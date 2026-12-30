@@ -94,6 +94,9 @@ export const { enter, saved, send, tryAgain, throwAway, currentId } = local;
 export const useSaveState = () => useSyncExternalStore(local.subscribe, local.saveState);
 export const useSignal = () => useSyncExternalStore(onSignal, hasSignal);
 
+/** What this device already has of one inspection, without asking for it. */
+export const useLoaded = (id: string) => useSyncExternalStore(local.subscribe, () => local.get(id));
+
 /** Live copy of one inspection. The desk sees what the phone enters, as it happens. */
 export function useInspection(id: string): { inspection: Inspection | null; error: string } {
   const inspection = useSyncExternalStore(local.subscribe, () => local.get(id));

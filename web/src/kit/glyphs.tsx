@@ -12,7 +12,7 @@ const PATHS = {
   close: <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />,
   plus: <path d="M12 5v14M5 12h14" />,
   wear: <><path d="M12 4a8 8 0 1 0 8 8" /><path d="M12 7.5V12l3 2" /><path d="M15.5 4.7h.1M18.7 7.5h.1" strokeWidth="2.6" /></>,
-  damage: <path d="M4.500 4.500h15v15h-15zM13.500 4.500l-3 4.500 3.500 2.500-3 4 1.500 4" />,
+  damage: <path d="M4.5 4.5h15v15h-15zM13.5 4.5l-3 4.5 3.5 2.5-3 4 1.5 4" />,
   maintenance: <path d="M14.7 6.3a4.3 4.3 0 0 1 5.1-1.6l-2.9 2.9.5 2.1 2.1.5 2.3-2.3a4.3 4.3 0 0 1-6.1 4.7l-7 7a2 2 0 0 1-2.9-2.9l7-7a4.3 4.3 0 0 1 1.9-3.4z" transform="translate(-1.2 .3)" />,
   score: <path d="M5 19v-6M12 19V5M19 19v-9" />,
   unsafe: <path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3zM12 7.5V13M12 16.3v.1" />,
@@ -31,6 +31,13 @@ const PATHS = {
   record: <path d="M6 3.5h12v17H6zM9.5 8h5M9.5 12h5M9.5 16h2.5" />,
   compare: <><rect x="3.5" y="5" width="7.5" height="14" rx="2" /><rect x="13" y="5" width="7.5" height="14" rx="2" /></>,
   lock: <path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />,
+  sound: <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />,
+  stop: <rect x="6.5" y="6.5" width="11" height="11" rx="2" />,
+  home: <path d="M4 11 12 4.5 20 11M6 9.5V19.5h12V9.5M10 19.5v-5h4v5" />,
+  map: <path d="M4 5h16v14H4zM4 12h6M10 5v9M10 17.5V19M20 11h-5M15 11v3" />,
+  table: <path d="M4 5h16v14H4zM4 9.5h16M4 14.2h16M10 9.5V19" />,
+  phone: <><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></>,
+  walk: <><circle cx="13" cy="4.8" r="1.6" /><path d="m9 21 2.5-6.5L9 12l1-5 3 .5 2 3 3 1M11.5 14.5l3 2 1 4.5M10 7 7 9v3" /></>,
   offline: <path d="M4 4l16 16M8.5 15.5a5 5 0 0 1 6-.8M5.3 12a9.5 9.5 0 0 1 4-2.3M13 9.2a9.5 9.5 0 0 1 5.7 2.8M12 19v.1" />,
 };
 export type GlyphName = keyof typeof PATHS;

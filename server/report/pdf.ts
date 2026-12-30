@@ -70,6 +70,9 @@ async function shrinkPhotos(page: Page): Promise<void> {
   });
 }
 
+/** How many pages a PDF from this browser has. */
+export const pagesIn = (pdf: Buffer) => pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g)?.length ?? 0;
+
 async function print(html: string): Promise<Buffer> {
   const browser = await openBrowser();
   try {
@@ -82,7 +85,12 @@ async function print(html: string): Promise<Buffer> {
     await page.emulateMediaType("print");
     await page.setContent(html, { waitUntil: "load", timeout: 90_000 });
     await shrinkPhotos(page);
-    return Buffer.from(await page.pdf({ format: "letter", preferCSSPageSize: true, printBackground: true, tagged: true, outline: true, timeout: 90_000 }));
+    const paper = async () => Buffer.from(await page.pdf({ format: "letter", preferCSSPageSize: true, printBackground: true, tagged: true, outline: true, timeout: 90_000 }));
+    const roomy = await paper();
+    // Two or three lines alone on a page look like a mistake. A little less air often brings them back, and only then is it used.
+    await page.evaluate(() => document.documentElement.classList.add("snug"));
+    const snug = await paper();
+    return pagesIn(snug) < pagesIn(roomy) ? snug : roomy;
   } finally {
     const gone = await Promise.race([browser.close().then(() => true, () => false), new Promise<false>((r) => setTimeout(r, 5_000, false).unref())]);
     if (!gone) browser.process()?.kill("SIGKILL");

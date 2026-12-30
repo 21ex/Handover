@@ -1,4 +1,5 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { originWords } from "../../../shared/origin.ts";
 import type { Item, Photo, When } from "../../../shared/types.ts";
 import { Glyph, GoButton, UnsafeTag, useBackCloses, useModal } from "../kit/index.tsx";
 import { actions, photoUrl as src, shrinkPhoto } from "../store.ts";
@@ -67,6 +68,7 @@ function BigPhoto({ item, when, date, at, onPick }: { item: Item; when: When; da
       <figcaption>
         <p>{side.rating === 1 ? <UnsafeTag>1 Unsafe</UnsafeTag> : <b>{ratingText(side.rating)}</b>}{date && <small>{day(date)}</small>}</p>
         {side.note && <p>{side.note}</p>}
+        {photo?.origin && <p className="g-origin" data-found={photo.origin.found}>{originWords(photo.origin)}</p>}
       </figcaption>
     </figure>
   );
@@ -76,17 +78,21 @@ function BigPhoto({ item, when, date, at, onPick }: { item: Item; when: When; da
  * Both photos together and whole, over the full window: one above the other, and side by side from 900 px. Escape, Back and Close close it,
  * and the focus returns to the photo that opened it. With `onRemove` the photo that was opened can be removed, after one question.
  */
-export function PhotoViewer({ item, dates, start, onClose, onRemove }: {
+export function PhotoViewer({ item, dates, start, onClose, onRemove, onEarlier, onLater }: {
   item: Item;
   dates: { moveIn: string; moveOut: string };
   start: { when: When; index?: number };
   onClose: () => void;
   onRemove?: (when: When, photo: Photo) => Promise<unknown>;
+  /** In a gallery: the item before and after this one, by button or arrow key. */
+  onEarlier?: () => void;
+  onLater?: () => void;
 }) {
   const dialog = useModal();
   const title = useId();
   const [pick, setPick] = useState({ moveIn: start.when === "moveIn" ? start.index ?? 0 : 0, moveOut: start.when === "moveOut" ? start.index ?? 0 : 0 });
   const [asking, setAsking] = useState(false);
+  useEffect(() => { setAsking(false); setPick({ moveIn: 0, moveOut: 0, [start.when]: start.index ?? 0 }); }, [item.id]); // a gallery moves on to the next item in place
   const { act, busy, problem, pending } = useAct();
   const close = () => dialog.current?.close();
   useBackCloses(close);
@@ -95,10 +101,14 @@ export function PhotoViewer({ item, dates, start, onClose, onRemove }: {
   const sides = SIDES.filter((when) => item[when].photos.length > 0 || item[when].rating !== null || item[when].note);
 
   return (
-    <dialog ref={dialog} className="g-viewer" aria-labelledby={title} onClose={onClose} onKeyDown={(e) => e.stopPropagation() /* a key pressed here never decides the item behind it */}>
+    <dialog ref={dialog} className="g-viewer" aria-labelledby={title} onClose={onClose} onKeyDown={(e) => { e.stopPropagation(); /* a key pressed here never decides the item behind it */ (e.key === "ArrowLeft" ? onEarlier : e.key === "ArrowRight" ? onLater : undefined)?.(); }}>
       <header>
         <h2 id={title}>{item.name}</h2>
         {removable && !asking && <button type="button" className="g-round g-plain" aria-label="Remove this photo" title="Remove this photo" onClick={() => setAsking(true)}><Glyph name="trash" /></button>}
+        {(onEarlier || onLater) && <>
+          <button type="button" className="g-round g-plain" aria-label="Item before" title="Item before" aria-disabled={!onEarlier || undefined} onClick={onEarlier}><Glyph name="back" /></button>
+          <button type="button" className="g-round g-plain" aria-label="Item after" title="Item after" aria-disabled={!onLater || undefined} onClick={onLater}><Glyph name="forward" /></button>
+        </>}
         <button type="button" className="g-round g-plain" aria-label="Close" title="Close" onClick={close}><Glyph name="close" /></button>
       </header>
       {removable && asking && (

@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { reportFileName } from "../../../server/report/names.ts";
-import { beforeYouLeave, canFinish, changeOf, fixList, isDecided, isUnsafe, needsDecision } from "../../../shared/compare.ts";
-import type { Inspection } from "../../../shared/types.ts";
-import { Building, lightOfAll } from "../art/index.tsx";
-import { rowsOf } from "../art/kind.ts";
+import { beforeYouLeave, canFinish, changeOf, fixList, isDecided, isUnsafe, needsDecision, plural, summarize } from "../../../shared/compare.ts";
+import { countTones, marksOf } from "../../../shared/map.ts";
+import { labelName, type Inspection, type Label } from "../../../shared/types.ts";
+import { lightOfAll } from "../art/index.tsx";
+import { FloorMap } from "../floor/FloorMap.tsx";
 import { day, fromTo, plainError } from "../desk/format.ts";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
-import { Dock, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, TopBar, useBackCloses, useModal, useWide, WaitScreen } from "../kit/index.tsx";
+import { Dock, GoButton, MenuSheet, Panel, ReadAloud, RoundButton, Screen, Sheet, SheetRow, TopBar, useBackCloses, useModal, useWide, WaitScreen } from "../kit/index.tsx";
 import { reviewPath } from "../router.ts";
 import { actions, useInspection } from "../store.ts";
 
@@ -32,7 +33,7 @@ function Shell({ inspection, stale, title, line, dock, menu, children, beside, o
   const wide = useWide();
   const [more, setMore] = useState(false);
   const top = (
-    <TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} right={<RoundButton name="More" icon="more" onPress={() => setMore(true)} />} />
+    <TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} right={<><ReadAloud id={`report ${inspection.id}`} text={spokenReport(inspection)} name="Read the summary aloud" /><RoundButton name="More" icon="more" onPress={() => setMore(true)} /></>} />
   );
   const words = <Panel title={title} line={line}>{stale}{children}</Panel>;
   return (
@@ -50,6 +51,23 @@ function Shell({ inspection, stale, title, line, dock, menu, children, beside, o
   );
 }
 
+/** The report in a few sentences, for reading aloud. Only what the report itself counts, and only labels a person chose. */
+export function spokenReport({ unit, building, items }: Inspection): string {
+  const s = summarize(items), n = (many: number, word: string) => `${many} ${plural(many, word)}`;
+  const unsafe = items.filter(isUnsafe);
+  const labels = countTones(marksOf(items)).filter((t) => t.tone === "damage" || t.tone === "maintenance" || t.tone === "wear");
+  return [
+    `${[unit, building].filter(Boolean).join(", ") || "This apartment"}.`,
+    s.entered < s.total ? `${s.entered} of ${n(s.total, "item")} checked so far.` : `${n(s.total, "item")} checked.`,
+    s.worse ? `${s.worse} got worse.` : "Nothing got worse.",
+    labels.length ? `${labels.map((t) => `${t.count} ${labelName(t.tone as Label).toLowerCase()}`).join(", ")}.` : "",
+    s.decided < s.toDecide ? `${n(s.toDecide - s.decided, "change")} still to decide.` : "",
+    s.cannotCompare ? `${s.cannotCompare} can’t be compared.` : "",
+    unsafe.length ? `Unsafe: ${unsafe.map((i) => `${i.name}, ${i.room}`).join("; ")}.` : "",
+    fixList(items).length ? `${n(fixList(items).length, "thing")} to fix.` : "",
+  ].filter(Boolean).join(" ");
+}
+
 const litRooms = (inspection: Inspection) => roomsOf(inspection).map((r) => {
   const done = r.items.filter((x) => changeOf(x) !== "to_do").length;
   return { name: r.name, done, total: r.items.length, lit: done === r.items.length && r.items.some((x) => x.moveOut.rating !== null) };
@@ -59,16 +77,15 @@ const litRooms = (inspection: Inspection) => roomsOf(inspection).map((r) => {
 function Cover({ inspection, large, onOpen }: { inspection: Inspection; large?: boolean; onOpen?: () => void }) {
   const rooms = litRooms(inspection);
   const title = inspection.unit || inspection.building || "Apartment";
-  const rows = rowsOf(rooms);
-  const shape = (rows.some((r) => r.length === 2) ? 2.114 : 1.114) / ((rows.length - 1) * 0.612 + 0.976); // how wide the building is for its height
+  const marks = useMemo(() => marksOf(inspection.items), [inspection]);
   const paper = (
     <span className="rep-sheet" aria-hidden data-long={title.length > 16 || undefined} data-lit={rooms.some((r) => r.lit) || undefined}>
       <span className="rep-title"><b>{title}</b>{inspection.unit && inspection.building}</span>
-      <span className="rep-home"><Building rooms={rooms} mini /></span>
+      <span className="rep-home"><FloorMap mini rooms={rooms} marks={marks} drawn={inspection.floorPlan?.rooms} /></span>
     </span>
   );
   return (
-    <div className="rep-cover" data-large={large || undefined} style={{ "--shape": shape.toFixed(3) } as CSSProperties}>
+    <div className="rep-cover" data-large={large || undefined}>
       {onOpen ? <button type="button" aria-label="Open the report" aria-haspopup="dialog" onClick={onOpen}>{paper}<span className="rep-open g-glass">Open</span></button> : paper}
     </div>
   );
