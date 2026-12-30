@@ -24,7 +24,7 @@ export function RoomList({ inspection, room }: { inspection: Inspection; room: R
   // Only what is still exactly as it was marked. Anything changed since is the person's own entry.
   const undoable = room.items.filter((i) => marked.includes(i.id) && isDone(i) && i.moveOut.rating === i.moveIn.rating && !i.moveOut.note.trim() && i.moveOut.photos.length === 0);
   const undo = () => {
-    for (const i of undoable) enter.moveOut(id, i.id, { status: "todo" });
+    for (const i of undoable) enter.moveOut(id, i.id, { status: "todo" }, { blind: true });
     setMarked([]);
     void setExtra(restKey(id, room.name), null);
   };
@@ -79,7 +79,7 @@ export function RestOfRoom({ inspection, room }: { inspection: Inspection; room:
   const mark = room.items.filter((i) => untouched(i) && i.moveIn.rating !== null);
   const skip = room.items.filter((i) => !isDone(i) && !mark.includes(i));
   const confirm = async () => {
-    for (const i of mark) enter.moveOut(id, i.id, { rating: i.moveIn.rating, via: "tap" });
+    for (const i of mark) enter.moveOut(id, i.id, { rating: i.moveIn.rating, via: "tap" }, { blind: true });
     const earlier = (await getExtra<string[]>(restKey(id, room.name))) ?? [];
     await setExtra(restKey(id, room.name), [...earlier, ...mark.map((i) => i.id)]).catch(() => {});
     await moveOn(list, { replace: true });
