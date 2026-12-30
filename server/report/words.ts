@@ -59,3 +59,18 @@ export function timeBetween(from: string, to: string): string {
   if (parts.length) return parts.join(", ");
   return days ? count(days, "day") : "Same day";
 }
+
+/** "9 years" reads as an age. Anything else, such as "Painted before move-in", is shown as written. */
+export function ageText(age: string): string {
+  const text = age.trim();
+  return /^\d+(\.\d+)?\s*(year|yr|month|week|day)s?$/i.test(text) ? `${text} old at move-in` : text;
+}
+
+/** The days on which something was recorded, in order and each once. */
+export const daysOf = (moments: (string | null | undefined)[]): string[] =>
+  [...new Set(moments.map((m) => (m ? localDay(m) : "")).filter(Boolean))].sort().map(dateText);
+
+/** One day, two days, or the first and the last. */
+export function daysText(days: string[]): string {
+  return days.length > 2 ? `${days[0]} to ${days.at(-1)}` : list(days);
+}

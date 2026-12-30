@@ -96,21 +96,74 @@ beforeEach(async () => {
 });
 
 describe("the report", () => {
-  it("opens with the apartment, both dates, the time between and counts that add up", async () => {
-    const text = words(await renderReport(i, readPhoto));
-    expect(text).toContain("Apartment 210, Maple Court");
-    expect(text).toContain("Move-in September 1, 2024 Move-out December 15, 2026 Time between 2 years, 3 months");
-    expect(text).toContain("26 items in 7 rooms. 18 items got worse, and 1 more has a new mark even though its rating didn’t fall.");
-    expect(text).toContain("Got worse 18 Same rating, new mark 1 Got better 1 Unchanged 4 Can’t be compared 2 Items in all 26");
-    expect(text).toContain("Normal wear From everyday use or age 18 Damage Caused by the tenant beyond everyday use 1 Maintenance Something the landlord needs to fix 0");
+  it("opens with the apartment, both dates, when it was entered and counts that add up", async () => {
+    for (const x of i.items) if (x.moveOut.rating) x.moveOut.enteredAt = NOW;
+    const html = await renderReport(i, readPhoto);
+    const text = words(html), cover = text.slice(0, text.indexOf("Condition at a glance"));
+    expect(html).toContain("<title>Apartment 210, Maple Court: move-out inspection report</title>");
+    expect(cover).toContain("Move-out inspection report Apartment 210 Maple Court");
+    expect(cover).toContain("Move-in September 1, 2024 Move-out December 15, 2026 Time between 2 years, 3 months Ratings entered December 29, 2026");
+    expect(cover).toContain("items in 7 rooms 26 Got worse 18 Same rating, new mark 1 Got better 1 Unchanged 4 Can’t be compared 2 Unsafe now 2");
+    expect(text).toContain("18 items got worse, and 1 more has a new mark even though its rating didn’t fall.");
+    expect(text).toContain("18 Normal wear From everyday use or age 1 Damage Caused by the tenant beyond everyday use 0 Maintenance Something the landlord needs to fix");
   });
 
-  it("puts unsafe items first", async () => {
+  it("puts unsafe items first, and only there", async () => {
     const text = words(await renderReport(i, readPhoto));
-    const urgent = text.slice(text.indexOf("Needs attention first"), text.indexOf("Every item, by room"));
-    expect(urgent).toContain("Smoke alarm, Entrance Alarm is gone, only the bracket is left");
-    expect(urgent).toContain("Railing, Balcony Loose, moves when you lean on it");
+    const urgent = text.slice(text.indexOf("Urgent 2"), text.indexOf("What changed 19"));
+    expect(urgent).toContain("Smoke alarm Unsafe Normal wear");
+    expect(urgent).toContain("Alarm is gone, only the bracket is left");
+    expect(urgent).toContain("Loose, moves when you lean on it");
     expect(urgent).not.toContain("Cabinets");
+  });
+
+  it("ends with the fix list, unsafe first, and what nobody could check", async () => {
+    const html = await renderReport(i, readPhoto);
+    const last = html.slice(html.lastIndexOf("<section"));
+    const text = words(last);
+    expect(text).toContain("Fix before the next tenant 13 Apartment 210, Maple Court.");
+    const rows = [...last.matchAll(/<td class="what"><b>(.*?)<\/b><span>(.*?)<\/span>/g)].map((m) => `${m[1]}, ${m[2]}`);
+    expect(rows).toEqual([...fixList(i.items), get(i, 26)].map((x) => `${x.name}, ${x.room}`));
+    expect(text.indexOf("Unsafe, fix first")).toBeLessThan(text.indexOf("Smoke alarm"));
+    expect(text).toContain("Still to check Floor Balcony Covered in snow, not checked");
+    // The label is about why it changed. Whoever comes to fix it doesn't need it.
+    expect(text).not.toMatch(/Normal wear|Damage/);
+  });
+
+  it("keeps the walking order in the fix list for an item added later", async () => {
+    const late = structuredClone(get(i, 6));
+    Object.assign(late, { id: "late", number: 61, name: "Shelf", addedLater: true });
+    i.items.push(late);
+    const html = await renderReport(i, readPhoto);
+    const rows = [...html.matchAll(/<td class="what"><b>(.*?)<\/b>/g)].map((m) => m[1]);
+    expect(rows.indexOf("Shelf")).toBe(rows.indexOf("Baseboard heater") + 1);
+  });
+
+  it("never says nothing was found about items nobody saw", async () => {
+    for (const x of i.items) {
+      Object.assign(x.moveOut, { status: "not_checked", rating: null, note: "", notCheckedReason: "Tenant had changed the lock", photos: [] });
+      Object.assign(x, { decision: null, suggestion: null });
+      if (x.moveIn.rating === null) x.moveIn.rating = 4;
+      x.moveIn.note = "";
+    }
+    const text = words(await renderReport(i, readPhoto));
+    expect(text).toContain("Nobody could check any of the 26 items at move-out, so this report can’t say if anything changed.");
+    expect(text).toContain("The same reason for all 26: Tenant had changed the lock");
+    expect(text).toContain("Nothing on the list yet, but 26 items have no move-out rating.");
+    expect(text).not.toMatch(/nothing got worse|no item was rated unsafe|nothing was rated|a person chose every label/i);
+  });
+
+  it("says nothing got worse only about what was compared", async () => {
+    for (const x of i.items) {
+      if (x.moveIn.rating && x.moveOut.rating) Object.assign(x.moveOut, { rating: x.moveIn.rating, note: "" });
+      Object.assign(x, { decision: null, suggestion: null });
+    }
+    let text = words(await renderReport(i, readPhoto));
+    expect(text).toContain("Nothing got worse among the 24 items that could be compared. 2 can’t be compared because a rating is missing. Of the 25 that were rated at move-out, none is unsafe.");
+    i.items = i.items.filter((x) => x.moveIn.rating && x.moveIn.rating > 2 && x.moveOut.rating);
+    text = words(await renderReport(i, readPhoto));
+    expect(text).toContain("Nothing got worse. No item was rated unsafe.");
+    expect(text).toContain("Nothing was rated poor or unsafe, and nothing was labelled maintenance.");
   });
 
   it("lists every item once in the table", async () => {
@@ -123,11 +176,30 @@ describe("the report", () => {
   it("shows the label the person chose, and what the tool had said when they differ", async () => {
     decide(get(i, 13), "wear", "maintenance", "The coating has lifted.");
     const html = await renderReport(i, readPhoto);
-    expect(block(html, 13)).toContain("13. Flooring, vinyl Maintenance");
+    expect(block(html, 13)).toContain("Flooring, vinyl Maintenance Chosen by a person.");
     expect(block(html, 13)).toContain("Changed by a person: the tool had suggested Normal wear.");
     expect(block(html, 13)).toContain("Their note: The coating has lifted.");
-    expect(block(html, 2)).toContain("The tool suggested the same: Because of the words in the note.");
+    expect(block(html, 2)).toContain("Walls Normal wear Chosen by a person. The tool suggested the same.");
     expect(words(html)).toContain("Of the suggestions, 18 were kept and 1 changed.");
+  });
+
+  it("always says why something is called damage, and curls only the tool's apostrophes", async () => {
+    decide(get(i, 9), "damage", "damage");
+    get(i, 9).suggestion!.reason = "Everyday use doesn't tear a door off.";
+    get(i, 9).moveOut.note = "Door's gone";
+    get(i, 9).suggestion!.basedOn = fingerprint(get(i, 9));
+    const html = await renderReport(i, readPhoto);
+    expect(block(html, 9)).toContain("Why the tool suggested it: Everyday use doesn’t tear a door off.");
+    expect(block(html, 9)).toContain("Door's gone");
+    expect(block(html, 2)).not.toContain("Because of the words");
+  });
+
+  it("dates each choice when they weren't all made on one day", async () => {
+    get(i, 2).decision!.at = "2026-12-27T17:00:00.000Z";
+    const html = await renderReport(i, readPhoto);
+    expect(block(html, 2)).toContain("Chosen by a person, December 27, 2026");
+    expect(block(html, 5)).toContain("Chosen by a person, December 29, 2026");
+    expect(words(html)).toContain("A person chose every label. 2 of them are under Urgent.");
   });
 
   it("says a new mark with the same rating is just that", async () => {
@@ -139,24 +211,25 @@ describe("the report", () => {
   it("treats a mark that turned out to be old as unchanged, and keeps the note", async () => {
     decide(get(i, 16), "damage", null, "It shows in the move-in photo.");
     const html = await renderReport(i, readPhoto);
-    expect(block(html, 16)).toBe("");
+    expect(block(html, 16)).not.toMatch(/Damage|Chosen by a person/);
     expect(words(html)).toContain("A person checked this and found no new mark. It shows in the move-in photo.");
-    expect(words(html)).toContain("Unchanged 5");
+    expect(words(html)).toMatch(/Unchanged 5 .*Unchanged 5 /);
   });
 
   it("never labels an item that can't be compared, even if an old decision is still attached", async () => {
     get(i, 22).decision = { label: "damage", suggested: "damage", note: "", at: NOW };
     const html = await renderReport(i, readPhoto);
-    expect(block(html, 22)).toContain("No label");
+    expect(words(html)).toContain("Can’t be compared 2 A rating is missing on one of the two dates, so these items have no label. Nothing was guessed.");
     expect(block(html, 22)).not.toContain("Damage");
-    expect(block(html, 22)).toContain("Why: No move-in rating (“Not checked, boxes in the way”).");
+    expect(block(html, 22)).toMatch(/Not rated Not checked, boxes in the way .*There is nothing to compare it with/);
     expect(block(html, 26)).toContain("Covered in snow, not checked");
-    expect(block(html, 26)).toContain("Next step: Go back and check it, then add a rating.");
+    expect(block(html, 26)).toContain("Go back and check it, then add a rating.");
   });
 
   it("shows an item that got better without a label", async () => {
     const html = await renderReport(i, readPhoto);
-    expect(block(html, 12)).toContain("No label needed");
+    expect(words(html)).toContain("Got better 1");
+    expect(block(html, 12)).not.toMatch(/Normal wear|Damage|Maintenance/);
     expect(block(html, 12)).toContain("New one put in by the landlord in May 2026");
   });
 
@@ -166,10 +239,12 @@ describe("the report", () => {
     get(i, 17).moveOut.photos.push(photo());
     const html = await renderReport(i, readPhoto);
     expect(html.match(/<img /g)).toHaveLength(4);
-    expect(block(html, 4)).toContain("Move-in, September 1, 2024 Added to the record December 29, 2026");
-    expect(block(html, 4)).toContain("Move-out photo 2, December 15, 2026");
+    expect(block(html, 4)).toContain("Move-in September 1, 2024");
+    expect(block(html, 4)).toContain("Move-out December 15, 2026");
+    expect(block(html, 4)).toContain("Added to the record December 29, 2026");
+    expect(block(html, 4)).toContain("Move-out photo 2. Added to the record December 29, 2026");
     expect(block(html, 17)).toContain("No move-in photo");
-    expect(block(html, 9)).toContain("No photos from either inspection");
+    expect(block(html, 9)).toContain("No photos");
   });
 
   it("still works when one photo can't be read", async () => {
@@ -234,7 +309,8 @@ describe("the report", () => {
     const html = await renderReport(i, readPhoto);
     expect(words(html)).toContain("Draft. This inspection isn’t finished: 1 item not walked yet and");
     expect(block(html, 9)).toContain("Not decided yet");
-    expect(block(html, 24)).toContain("Nobody has looked at this item at move-out yet.");
+    expect(words(html)).toMatch(/Nobody has looked here at move-out yet\. Move-in .* Washer and dryer Laundry closet/);
+    expect(words(html)).not.toContain("A person chose every label on");
   });
 
   it("works for a different apartment with an added room and no dates", async () => {
@@ -243,7 +319,7 @@ describe("the report", () => {
     Object.assign(i, { unit: "Unit 9", building: "", moveInDate: "", items: [...i.items.slice(0, 5), extra], rooms: ["Entrance", "Living room"] });
     const text = words(await renderReport(i, readPhoto));
     expect(text).toContain("Time between Not known, a date is missing");
-    expect(text).toContain("6 items in 3 rooms");
+    expect(text).toContain("items in 3 rooms 6");
     expect(text).toContain("Added by hand, not in the move-in file: item 61 (Shelf, Den).");
   });
 });
