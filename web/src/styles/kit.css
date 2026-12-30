@@ -1,25 +1,14 @@
 @layer legacy {
 .muted { color: var(--text-2); }
 .small { font-size: 0.875rem; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface-2); color: var(--text); font-weight: 600; text-decoration: none; transition: background-color 0.12s; }
-.btn:hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-3); }
-.btn.primary { background: var(--action); border-color: var(--action); color: var(--on-action); }
-.btn.primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--action-hover); }
-.btn.quiet { background: transparent; border-color: transparent; color: var(--ice); padding: 0 10px; }
-.btn.big { min-height: var(--tap); width: 100%; font-size: 1.0625rem; }
 .card { background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); }
-.field { width: 100%; min-height: 48px; padding: 12px 14px; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-s); }
-.field::placeholder { color: var(--text-3); }
-textarea.field { resize: vertical; line-height: 1.45; }
 .tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 6px; background: var(--surface-3); color: var(--text); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
 .tag.unsafe { background: var(--unsafe-bg); color: var(--unsafe); }
 .tag.outline { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); }
-.spinner { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--ice); border-radius: 50%; animation: spin 0.8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
 .seg { display: flex; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 8px; }
 .seg a { display: flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border-radius: 6px; color: var(--text-2); font-size: 0.875rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .seg a:hover { color: var(--text); background: var(--surface-3); }
-.seg a[aria-current="page"] { background: var(--blue); color: var(--on-blue); }
+.seg a[aria-current="page"] { box-shadow: inset 0 0 0 var(--strong-w) var(--chosen); color: var(--text); }
 @media (max-width: 1080px) {
   .seg a { padding: 0 11px; }
 }
@@ -28,7 +17,7 @@ textarea.field { resize: vertical; line-height: 1.45; }
 }
 .seg button { display: flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
 .seg button:hover { color: var(--text); background: var(--surface-3); }
-.seg button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
+.seg button[aria-pressed="true"] { box-shadow: inset 0 0 0 var(--strong-w) var(--chosen); color: var(--text); }
 .lead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 32px; margin-bottom: 28px; }
 .lead > :first-child { min-width: 0; }
 .lead h1 span { color: var(--text-2); }
@@ -39,7 +28,7 @@ textarea.field { resize: vertical; line-height: 1.45; }
 .blank .btn { margin-top: 8px; }
 .notice { margin-bottom: 28px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text-2); }
 .notice b { color: var(--text); }
-.problem { margin-top: 10px; padding: 10px 14px; border-radius: var(--radius-s); background: var(--unsafe-bg); color: var(--unsafe); font-size: 0.9375rem; }
+.problem { margin-top: 10px; font: var(--t-small-press); color: var(--text); }
 .panel { padding: 20px; background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); }
 .print-only { display: none; }
 kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); font: 600 0.75rem/1.55 var(--font); text-align: center; }
@@ -47,7 +36,6 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 4px
 .sec-head p { font-size: 0.9375rem; }
 .panel h2 { margin-bottom: 14px; }
 .panel > .btn + .small { margin-top: 14px; }
-select.field { appearance: none; padding-right: 36px; background: var(--field) var(--select-arrow) no-repeat right 12px center; text-overflow: ellipsis; }
 .btn kbd { box-shadow: none; background: var(--key); }
 .btn.primary kbd { background: var(--key-on-action); color: var(--on-action); }
 .sec-head .seg { background: var(--surface); }

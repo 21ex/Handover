@@ -1,27 +1,38 @@
+/* What a bare element looks like. Parts and screens build on this and never restyle a bare element. */
 @layer base {
-/* Reduced motion: changes happen at once and the spinner stands still. So never use an animation to show or hide something.
-   This layer comes first, which makes !important here win over every other layer. */
-@media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--frame); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font: var(--t-small); color: var(--ink); background: var(--frame); font-optical-sizing: auto; }
+  [data-theme="dark"] { -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, h4, p, ul, ol, dl, dd, dt, figure, figcaption, table, fieldset { margin: 0; padding: 0; border: 0; }
+  h1, h2, h3, h4 { font: inherit; text-wrap: balance; }
+  p, li, dd { text-wrap: pretty; }
+  ul, ol { list-style: none; }
+  b, strong { font-weight: 600; }
+  em, cite { font-style: normal; }
+  a { color: inherit; }
+  img, svg { display: block; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; touch-action: manipulation; }
+  input, textarea, select { font: inherit; color: inherit; }
+  ::selection { background: var(--ink); color: var(--board); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 1px 3px; margin: 0 -3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Reduced motion: changes happen at once and the spinner stands still. So never use an animation to show or hide something.
+     This layer comes first, which makes !important here win over every other layer. */
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
 }
-}
+
+/* The screens that haven't moved to the board yet. Their headings and text size stop here, so nothing leaks into a new screen. */
 @layer legacy {
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
-h1, h2, h3, p { margin: 0; }
-h1 { font-size: 1.625rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
-h2 { font-size: 1.1875rem; line-height: 1.3; font-weight: 650; letter-spacing: -0.01em; }
-h3 { font-size: 1rem; line-height: 1.35; font-weight: 600; }
-button, input, textarea, select { font: inherit; color: inherit; }
-button { cursor: pointer; }
-button:disabled, button[aria-disabled="true"] { cursor: not-allowed; opacity: 0.5; }
-a { color: var(--ice); }
-img { display: block; max-width: 100%; }
-:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-mark { background: var(--mark); color: var(--text); border-bottom: 2px solid var(--blue-line); border-radius: 2px; padding: 0 1px; }
-@media (max-width: 640px) {
-  h1 { font-size: 1.4375rem; }
-}
+  :where(.desk-main, .walk, .desk-head) { font: var(--t-read); }
+  :where(.desk-main, .walk) h1 { font: var(--t-title); }
+  :where(.desk-main, .walk) h2 { font: var(--t-name); }
+  :where(.desk-main, .walk) h3 { font: var(--t-read-name); }
+  :where(.desk-main, .walk) img { max-width: 100%; }
+  :where(.desk-main, .walk) .k-problem { margin-top: 10px; }
+  .walk button:disabled { background: var(--wash); color: var(--ink-2); cursor: default; }
 }

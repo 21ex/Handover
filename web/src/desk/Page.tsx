@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Health, Inspection } from "../../../shared/types.ts";
-import { Messages } from "../kit/index.tsx";
+import { Icon, Messages } from "../kit/index.tsx";
 import { actions, useInspection } from "../store.ts";
 import { Busy, Link } from "../ui.tsx";
 import { plainError } from "./format.ts";
@@ -70,5 +70,5 @@ export function useAct() {
 }
 
 export function Problem({ children }: { children: string }) {
-  return children ? <p className="problem" role="alert">{children}</p> : null;
+  return children ? <p className="k-problem" role="alert"><Icon name="info" />{children}</p> : null;
 }

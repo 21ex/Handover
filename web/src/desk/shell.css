@@ -1,6 +1,6 @@
 @layer legacy {
 .desk-head { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; min-height: var(--head-h); padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line-soft); }
-.desk-head .skip { position: absolute; left: 12px; top: -60px; z-index: 2; padding: 10px 14px; border-radius: var(--radius-s); background: var(--action); color: var(--on-action); font-weight: 600; }
+.desk-head .skip { position: absolute; left: 12px; top: -60px; z-index: 2; padding: 12px 14px; border-radius: var(--radius-s); background: var(--action); color: var(--on-action); font-weight: 600; }
 .desk-head .skip:focus { top: 10px; }
 .desk-head-where { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
 .desk-home { color: var(--text); font-weight: 700; letter-spacing: -0.01em; text-decoration: none; padding: 10px 0; }
@@ -8,7 +8,7 @@
 .desk-unit { min-width: 0; padding-left: 14px; border-left: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-size: 0.9375rem; }
 .desk-unit b { color: var(--text); font-weight: 600; }
 .desk-head-side { display: flex; justify-content: flex-end; grid-column: 3; }
-.desk-side-link { padding: 10px 0; color: var(--text-2); font-size: 0.875rem; text-decoration: none; white-space: nowrap; }
+.desk-side-link { padding: 14px 0; color: var(--text-2); font-size: 0.875rem; text-decoration: none; white-space: nowrap; }
 .desk-side-link:hover { color: var(--text); text-decoration: underline; }
 @media (max-width: 1080px) {
   .desk-head { grid-template-columns: minmax(0, 1fr) auto auto; padding: 0 20px; }

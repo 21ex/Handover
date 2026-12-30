@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 const nothingHasFocus = () => !document.activeElement || document.activeElement === document.body;
 
@@ -42,3 +42,38 @@ export function useHeadingFocus(page: string) {
     return stop;
   }, [page]);
 }
+
+/**
+ * Opens a <dialog> over the page as soon as it is drawn. The browser keeps the focus inside and closes it on Escape.
+ * When it goes away the focus returns to what opened it, also when React removes it before the browser has closed it.
+ */
+export function useModal() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<Element | null>(null);
+  useEffect(() => {
+    const box = dialog.current!;
+    if (!box.open) {
+      opener.current = document.activeElement;
+      box.showModal();
+    }
+    return () => {
+      requestAnimationFrame(() => {
+        const back = opener.current;
+        if (!box.isConnected && nothingHasFocus() && back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
+      });
+    };
+  }, []);
+  return dialog;
+}
+
+/** Whether a width rule holds right now, for the few places where the page itself differs and not only its layout. */
+export function useMedia(query: string): boolean {
+  return useSyncExternalStore((fn) => {
+    const list = matchMedia(query);
+    list.addEventListener("change", fn);
+    return () => list.removeEventListener("change", fn);
+  }, () => matchMedia(query).matches);
+}
+
+/** A phone shows the list or the item, never both, and folds the steps into one button. The same width as in parts.css. */
+export const usePhone = () => useMedia("screen and (max-width: 720px)");

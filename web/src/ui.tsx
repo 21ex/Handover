@@ -28,7 +28,7 @@ export function LabelBadge({ label }: { label: Label }) {
 }
 
 export function Busy({ children }: { children: ReactNode }) {
-  return <span role="status" style={{ display: "inline-flex", alignItems: "center", gap: 10 }}><span className="spinner" aria-hidden />{children}</span>;
+  return <span className="k-busy" role="status">{children}</span>;
 }
 
 /** Shows a note with the AI's quoted words marked. */
