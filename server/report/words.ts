@@ -59,3 +59,32 @@ export function timeBetween(from: string, to: string): string {
   if (parts.length) return parts.join(", ");
   return days ? count(days, "day") : "Same day";
 }
+
+/** "9 years" reads as an age. Anything else, such as "Painted before move-in", is shown as written. */
+export function ageText(age: string): string {
+  const text = age.trim();
+  return /^\d+(\.\d+)?\s*(year|yr|month|week|day)s?$/i.test(text) ? `${text} old at move-in` : text;
+}
+
+/** The days on which something was recorded, in order and each once. */
+export const daysOf = (moments: (string | null | undefined)[]): string[] =>
+  [...new Set(moments.map((m) => (m ? localDay(m) : "")).filter(Boolean))].sort().map(dateText);
+
+/** One day, two days, or the first and the last. */
+export function daysText(days: string[]): string {
+  return days.length > 2 ? `${days[0]} to ${days.at(-1)}` : list(days);
+}
+
+/** Which drawing stands for a room, from the words in its name. A drawing of the kind of room, never of this one. */
+const ROOM_WORDS: [RegExp, string][] = [
+  [/\b(bath|bathroom|ensuite|en-suite|washroom|powder|wc|toilet|shower)/i, "bathroom"],
+  [/\b(kitchen|kitchenette|pantry)/i, "kitchen"],
+  [/\b(laundry|washer|utility)/i, "laundry"],
+  [/\b(balcony|patio|terrace|deck|porch|yard)/i, "balcony"],
+  [/\b(bed|bedroom|nursery)/i, "bedroom"],
+  [/\bdining/i, "dining"],
+  [/\b(office|study|den)\b/i, "office"],
+  [/\b(living|family|lounge|sitting)/i, "living"],
+  [/\b(entrance|entry|entryway|hall|hallway|foyer|lobby|vestibule|corridor)\b/i, "entrance"],
+];
+export const drawingOf = (room: string) => ROOM_WORDS.find(([words]) => words.test(room))?.[1] ?? "room";
