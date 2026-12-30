@@ -84,7 +84,5 @@ export function stepFrom(order: Item[], fromId: string, by: 1 | -1): Item | null
   return order[at + by] ?? null;
 }
 
-/** What to open when the address names no item, or one that isn't here. Null when no item needs a person. */
-export function firstToOpen(order: Item[]): Item | null {
-  return order.find(isOpenDecision) ?? order.filter(needsDecision).at(-1) ?? null;
-}
+/** What to open when the address names no item, or one that isn't here. Null when nothing waits for a person: then the last screen shows. */
+export const firstToOpen = (order: Item[]): Item | null => order.find(isOpenDecision) ?? null;

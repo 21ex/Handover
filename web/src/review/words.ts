@@ -1,6 +1,7 @@
-import { canFinish, changeOf, isDecided, isUnsafe, needsDecision, plural, questionFor, summarize } from "../../../shared/compare.ts";
+import { changeOf, needsDecision, plural, summarize } from "../../../shared/compare.ts";
 import { labelName, type Decision, type Inspection, type Item, type Label, type Suggestion, type When } from "../../../shared/types.ts";
-import { day, list } from "../desk/format.ts";
+import { list } from "../desk/format.ts";
+import { ratingWord } from "../ui.tsx";
 import type { Say } from "./suggest.ts";
 
 /* What this screen may say. Each sentence says only what somebody saw, and who said it. */
@@ -8,32 +9,6 @@ import type { Say } from "./suggest.ts";
 export const n = (count: number, word: string) => `${count} ${plural(count, word)}`;
 export const nothingNew = "Nothing new here";
 export const labelOr = (label: Label | null) => (label ? labelName(label) : nothingNew);
-
-/* ---- The figures ---- */
-
-export interface FigureLine {
-  key: "worse" | "better" | "same" | "gaps";
-  value: number;
-  name: string;
-  under: string;
-}
-
-/** The four figures. A zero is only printed once every item was compared, because until then it would mean "nobody looked". */
-export function figuresOf(items: Item[]): FigureLine[] {
-  const s = summarize(items);
-  const compared = s.worse + s.better + s.same;
-  const same = items.filter((i) => changeOf(i) === "same");
-  const toCheck = same.filter((i) => needsDecision(i) && !isDecided(i)).length;
-  const marks = same.filter((i) => i.decision?.label).length;
-  const notChecked = items.filter((i) => i.moveOut.status === "not_checked").length;
-  const all: FigureLine[] = [
-    { key: "worse", value: s.worse, name: "got worse", under: "" },
-    { key: "better", value: s.better, name: "got better", under: "" },
-    { key: "same", value: s.same, name: "same rating", under: toCheck ? `${toCheck} to check` : marks ? n(marks, "new mark") : "" },
-    { key: "gaps", value: s.cannotCompare, name: "can’t be compared", under: notChecked === s.cannotCompare && notChecked > 0 && compared === 0 ? "nobody saw them" : "" },
-  ];
-  return compared === s.total && s.total > 1 ? all : all.filter((f) => f.value > 0);
-}
 
 /** One line of progress. Items with a decision to make come first, then how far the walk is. */
 export function progressOf(items: Item[]): { text: string; done: number; total: number; finished: boolean } {
@@ -54,49 +29,39 @@ export function restLine(items: Item[]): string {
   ].filter(Boolean).join(", ");
 }
 
-/* ---- When there is no item to open ---- */
+/* ---- The last screen ---- */
 
-export interface Whole {
+export interface End {
   title: string;
+  /** Real counts first, then what nobody looked at. */
   lines: string[];
   go: "walk" | "report";
 }
 
-/** The board when no item needs a person. Says what nobody saw first, then what couldn't be compared, then what was found. */
-export function wholeBoard(inspection: Inspection): Whole {
+const few = (words: string[]) => (words.length > 2 ? `${words.slice(0, 1).join("")} and ${words.length - 1} more` : list(words));
+
+/** What the last screen says. Only "All done" when every item was looked at, and never "nothing" for something nobody saw. */
+export function endOf(inspection: Inspection): End {
   const { items } = inspection;
   const s = summarize(items);
-  const unsafe = items.filter(isUnsafe);
-  const notChecked = items.filter((i) => i.moveOut.status === "not_checked");
+  const unseen = items.filter((i) => i.moveOut.status === "not_checked");
+  const changes = items.filter((i) => needsDecision(i) && !(i.decision && i.decision.label === null)).length;
   const compared = s.worse + s.better + s.same;
-  const danger = unsafe.length ? [`Unsafe: ${list(unsafe.slice(0, 3).map((i) => `${i.name} (${i.room})`))}${unsafe.length > 3 ? `, and ${unsafe.length - 3} more` : ""}. Get ${unsafe.length === 1 ? "this" : "these"} fixed today.`] : [];
-  const go = canFinish(inspection).ok ? "report" : "walk";
+  const unsafe = s.unsafe > 0 ? `${s.unsafe} unsafe` : "";
+  const counts = [changes > 0 && n(changes, "change"), !changes && s.better > 0 && `${s.better} got better`, unsafe].filter(Boolean).join(", ");
+  const say = (title: string, go: End["go"], ...lines: string[]): End => ({ title, go, lines: lines.filter(Boolean) });
 
-  if (s.entered === 0) return { title: "Nothing walked yet", lines: ["Once someone starts the walk, each change shows up here as it’s entered.", "You can leave this page open."], go };
-  if (s.entered < s.total) return {
-    title: "No label to choose yet",
-    lines: [...danger, `${s.total - s.entered} of ${n(s.total, "item")} ${s.total - s.entered === 1 ? "hasn’t" : "haven’t"} been walked. Each change shows up here as it’s entered.`],
-    go,
-  };
-  if (notChecked.length === s.total) {
-    const reasons = [...new Set(notChecked.map((i) => i.moveOut.notCheckedReason.trim()).filter(Boolean))];
-    return {
-      title: s.total === 1 ? "Nobody could check the item" : `Nobody could check any of the ${s.total} items`,
-      lines: [...(reasons.length === 1 ? [`The reason given: “${reasons[0]}”.`] : []), "Go back and check them, then add ratings. Until then there is no move-out record to compare."],
-      go: "walk",
-    };
+  if (s.entered === 0) return say("Nothing walked yet", "walk", n(s.total, "item"));
+  if (s.entered < s.total) return say(`${s.total - s.entered} left to walk`, "walk", counts || "No label to choose yet");
+  if (unseen.length === s.total) {
+    const reasons = [...new Set(unseen.map((i) => i.moveOut.notCheckedReason.trim()).filter(Boolean))];
+    return say(s.total === 1 ? "Nobody could check it" : `Nobody could check the ${s.total} items`, "walk", reasons.length === 1 ? `“${reasons[0]}”` : "");
   }
-  const unseen = notChecked.length ? [`Nobody checked ${n(notChecked.length, "item")}.`] : [];
-  const gaps = s.cannotCompare - notChecked.length;
-  const without = gaps > 0 ? [`${n(gaps, "item")} ${gaps === 1 ? "has" : "have"} no move-in rating, so ${gaps === 1 ? "it" : "they"} can’t be compared.`] : [];
-  if (compared === 0) return { title: "No item could be compared", lines: [...danger, ...unseen, ...without, "What was written at move-out is the new starting point."], go };
-
-  const noted = items.filter((i) => changeOf(i) === "better" && i.moveOut.note.trim()).length;
-  const better = s.better > 0 ? [`${n(s.better, "item")} got better.${noted ? ` ${noted === s.better ? (noted === 1 ? "It has a note" : "Each has a note") : `${noted} of them ${noted === 1 ? "has" : "have"} a note`}, so read ${noted === 1 ? "it" : "them"} too.` : ""}`] : [];
-  const written = items.filter((i) => changeOf(i) === "same" && i.moveOut.note.trim()).length;
-  const same = s.same > 0 ? [`${n(s.same, "item")} kept the same rating${written ? `. AI read ${written === 1 ? "the 1 note" : `the ${written} notes`} and found what was there at move-in` : ", with no new note"}.`] : [];
-  const title = compared < s.total ? "No label to choose" : s.better === 0 && written === 0 ? "Nothing changed" : "Nothing got worse";
-  return { title, lines: [...danger, ...unseen, ...without, ...better, ...same], go };
+  const missed = unseen.length ? `${few(unseen.map((i) => i.name))} ${unseen.length === 1 ? "wasn’t" : "weren’t"} checked` : "";
+  if (compared === 0) return say("Nothing to compare", "report", missed, unsafe, unseen.length < s.total ? "No move-in ratings" : "");
+  if (missed) return say(s.toDecide ? "All decided" : "No label to choose", "report", counts, missed);
+  if (s.toDecide === 0 && s.cannotCompare === 0) return say(s.better ? "Nothing got worse" : "Nothing changed", "report", counts || n(s.total, "item"));
+  return say("All done", "report", counts || "No label to choose");
 }
 
 /* ---- One item ---- */
@@ -109,18 +74,6 @@ export function moveInEvidence(item: Item): string {
   return has.length ? `From move-in: ${list(["a rating", ...has])}.` : "From move-in: only a rating.";
 }
 
-/** Bits of a line, where `strong` ones are what a person did or still has to do. */
-export type Bits = { text: string; strong?: boolean }[];
-
-export interface Spot {
-  /** suggested: AI's word is in the space. empty: a blank to fill. chosen: a person's word. none: no label belongs here. */
-  state: "suggested" | "empty" | "chosen" | "none";
-  word: string;
-  /** AI's word, struck out, when a person chose another. */
-  struck: string;
-  who: Bits;
-}
-
 export interface Chosen {
   label: Label | null;
   suggested: Label | null;
@@ -130,23 +83,47 @@ export interface Chosen {
   unsaved?: boolean;
 }
 
-/** The label space and the line under it: what the word is, and who put it there. */
-export function spotOf(item: Item, say: Say, chosen: Chosen | null, finished = false): Spot {
+/** The two ratings in words: "Excellent to Poor". */
+export function ratingsLine(item: Item): string {
+  const a = item.moveIn.rating, b = item.moveOut.rating;
+  const now = b === null ? (item.moveOut.status === "todo" ? "not walked yet" : "not checked") : ratingWord(b);
+  if (a === null) return b === null ? "Not rated" : `No move-in rating, now ${now}`;
+  if (b === null) return `Was ${ratingWord(a)}, ${now}`;
+  return a === b ? `Still ${now}` : `${ratingWord(a)} to ${now}`;
+}
+
+/** Why an item takes no label. Empty when it does take one. */
+export function standing(item: Item): string {
+  const change = changeOf(item);
+  if (change === "to_do") return "Not walked yet";
+  if (needsDecision(item)) return "";
+  return change === "cannot_compare" ? "Can’t be compared" : change === "better" ? "Got better" : "Same as at move-in";
+}
+
+export interface AiLine {
+  text: string;
+  /** A second short line under the first, when a person chose something else. */
+  under?: string;
+  /** Gold and a star: only while AI's suggestion is waiting for a person, or is what they chose. */
+  gold: boolean;
+}
+
+/** The one line about AI beside the name of the item. Null when there is nothing to say. */
+export function aiLine(say: Say, chosen: Chosen | null, slow: boolean, finished = false): AiLine | null {
+  const lower = (l: Label | null) => (l ? labelName(l).toLowerCase() : "nothing new");
   if (chosen) {
-    const by = chosen.mine && !finished ? { text: "Chosen by you.", strong: true } : { text: `Chosen by a person${chosen.at ? `, ${day(chosen.at)}` : ""}.`, strong: true };
-    const differs = chosen.suggested !== null && chosen.suggested !== chosen.label;
-    const ai = chosen.label === null && !differs ? "It gets no label in the report."
-      : chosen.suggested === null ? ""
-      : differs ? `AI suggested ${labelName(chosen.suggested)}.` : "AI suggested the same.";
-    return {
-      state: "chosen", word: labelOr(chosen.label), struck: differs ? labelName(chosen.suggested!) : "",
-      who: [by, ...(chosen.unsaved ? [{ text: "Not saved yet." }] : []), ...(ai ? [{ text: ai }] : [])],
-    };
+    const who = chosen.mine && !finished ? "You" : "A person";
+    if (chosen.suggested && chosen.suggested !== chosen.label) return { text: `${who} chose ${lower(chosen.label)}.`, under: `AI suggested ${lower(chosen.suggested)}.`, gold: false };
+    if (chosen.suggested) return { text: `AI suggested ${lower(chosen.suggested)}`, gold: true };
+    if (say.state === "unsure") return { text: "AI wasn’t sure", gold: false };
+    return chosen.mine || finished ? null : { text: `A person chose ${lower(chosen.label)}`, gold: false };
   }
-  if (!needsDecision(item)) return { state: "none", word: "No label needed", struck: "", who: [] };
-  if (say.state === "agree") return { state: "suggested", word: labelName(say.label), struck: "", who: [{ text: "Suggested by AI." }, { text: "Not decided yet.", strong: true }] };
-  if (say.state === "waiting") return { state: "empty", word: "", struck: "", who: [{ text: "Not decided yet.", strong: true }] };
-  return { state: "empty", word: "", struck: "", who: [{ text: "Not picked." }, { text: "You choose.", strong: true }] };
+  if (say.state === "agree") return { text: `AI suggests ${lower(say.label)}`, gold: true };
+  if (say.state === "unsure") return { text: "AI isn’t sure", gold: false };
+  if (say.state === "failed") return { text: "AI didn’t answer", gold: false };
+  if (say.state === "off") return { text: "AI is off", gold: false };
+  if (say.state === "waiting") return { text: slow ? "AI hasn’t answered" : "AI is reading", gold: false };
+  return null;
 }
 
 /** "Read twice. Both said Damage." Built from the two saved reads, never fixed words. Empty when nothing was saved about them. */
@@ -187,25 +164,6 @@ export const lowerFirst = (text: string) => (/^\p{Lu}(?!\p{Lu})/u.test(text) ? t
 export function quotesToMark(note: string, s: Suggestion | null, when: When): string[] {
   if (!s) return [];
   return s.evidence.filter((e) => e.when === when && e.quote.trim().length <= note.trim().length * 0.6).map((e) => e.quote);
-}
-
-/** What the last row of a photo comparison says while it is closed. Empty when there aren't two photos. */
-export function photoLine(item: Item, aiOff: boolean): string {
-  if (!item.moveIn.photos.length || !item.moveOut.photos.length) return "";
-  const c = item.photoCheck;
-  if (!c) return aiOff ? "" : "AI is comparing the photos";
-  if (c.status === "failed") return "AI didn’t compare the photos";
-  if (c.sameView === "no") return "AI compared the photos: different views";
-  return `AI compared the photos: ${c.differences.length ? n(c.differences.length, "difference") : "no clear difference"}`;
-}
-
-/** Flip lays one date over the other, so it needs two photos that show the same view. */
-export const canFlip = (item: Item) => item.moveIn.photos.length > 0 && item.moveOut.photos.length > 0 && item.photoCheck?.status === "ok" && item.photoCheck.sameView === "yes";
-
-/** Why the empty side of a pair matters. */
-export function missingPhoto(item: Item, when: When): string {
-  if (when === "moveOut") return "So the photos can’t show what it looks like now.";
-  return changeOf(item) === "worse" || questionFor(item) === "new_mark" ? "So the photos can’t show if this is new." : "So there is no earlier photo to compare with.";
 }
 
 /** The line about AI being off never denies suggestions that are on the screen. */

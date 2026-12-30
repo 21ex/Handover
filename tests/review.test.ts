@@ -7,8 +7,7 @@ import { firstToOpen, foldedGroups, groupsOf, hold, needsLabelGroups, nextUndeci
 import { Saves, type Want } from "../web/src/review/saves.ts";
 import { sayFor } from "../web/src/review/suggest.ts";
 import {
-  aiOffLine, alsoLine, canFlip, clearedBecause, figuresOf, heldBack, lowerFirst, missingPhoto, moveInEvidence, photoLine, progressOf, quotesToMark, readsLine, restLine, spotOf,
-  twoAnswers, wholeBoard,
+  aiLine, aiOffLine, alsoLine, clearedBecause, endOf, heldBack, lowerFirst, moveInEvidence, progressOf, quotesToMark, ratingsLine, readsLine, restLine, standing, twoAnswers,
 } from "../web/src/review/words.ts";
 
 let count = 0;
@@ -92,10 +91,10 @@ describe("the order of the list", () => {
     expect(stepFrom(order, "gone", 1)).toBe(order[0]);
   });
 
-  it("opens the first undecided item, or the last one once all are decided, or none", () => {
+  it("opens the first undecided item, or none, which is when the last screen shows", () => {
     const a = item(5, 2), b = item(5, 3);
     expect(firstToOpen([decided(a, "wear"), b])).toBe(b);
-    expect(firstToOpen([decided(a, "wear"), decided(b, "wear")])!.id).toBe(b.id);
+    expect(firstToOpen([decided(a, "wear"), decided(b, "wear")])).toBeNull();
     expect(firstToOpen([item(4, 4), item(null, 2)])).toBeNull();
   });
 });
@@ -128,21 +127,6 @@ describe("rows stay put", () => {
 });
 
 describe("what the counts may say", () => {
-  it("prints zeros only once every item was compared", () => {
-    expect(figuresOf([item(5, 3), item(4, 4)]).map((f) => [f.value, f.name])).toEqual([[1, "got worse"], [0, "got better"], [1, "same rating"], [0, "can’t be compared"]]);
-    expect(figuresOf([item(5, 3), item(4, "todo")]).map((f) => f.value)).toEqual([1]);
-    expect(figuresOf([item(5, null), item(4, null)])).toEqual([{ key: "gaps", value: 2, name: "can’t be compared", under: "nobody saw them" }]);
-    expect(figuresOf([item(5, 3)]).map((f) => f.value)).toEqual([1]);
-  });
-
-  it("splits the same ratings by what a person still has to check", () => {
-    const mark = said(item(4, 4, { outNote: "Chip" }), { kind: "new_mark", mark: "new" });
-    const under = (i: Item) => figuresOf([i, item(5, 3)]).find((f) => f.key === "same")!.under;
-    expect(under(mark)).toBe("1 to check");
-    expect(under(decided(mark, "damage"))).toBe("1 new mark");
-    expect(under(decided(mark, null))).toBe("");
-  });
-
   it("counts decisions, or how far the walk is when there are none", () => {
     expect(progressOf([decided(item(5, 3), "wear"), item(5, 3)]).text).toBe("1 of 2 decided");
     expect(progressOf([item(5, "todo"), item(5, "todo")]).text).toBe("0 of 2 items walked");
@@ -156,66 +140,71 @@ describe("what the counts may say", () => {
   });
 });
 
-describe("the board when no item needs a person", () => {
-  const words = (items: Item[]) => { const w = wholeBoard(inspection(items)); return [w.title, ...w.lines].join(" "); };
+describe("the last screen", () => {
+  const end = (items: Item[]) => endOf(inspection(items));
+  const words = (items: Item[]) => { const e = end(items); return [e.title, ...e.lines].join(". "); };
+  const locked = Array.from({ length: 20 }, () => item(4, null, { reason: "Tenant had changed the lock" }));
 
-  it("never says nothing was found when nobody looked", () => {
-    const locked = Array.from({ length: 20 }, () => item(4, null, { reason: "Tenant had changed the lock" }));
-    expect(words(locked)).toMatch(/^Nobody could check any of the 20 items The reason given: “Tenant had changed the lock”/);
-    expect(words(locked)).not.toMatch(/nothing/i);
-    expect(wholeBoard(inspection(locked)).go).toBe("walk");
+  it("says all done only when every item was looked at", () => {
+    expect(words([decided(item(5, 2), "wear"), decided(item(4, 1), "damage"), item(4, 4)])).toBe("All done. 2 changes, 1 unsafe");
+    expect(words([decided(item(5, 2), "wear"), item(4, null, { name: "Railing" })])).toBe("All decided. 1 change. Railing wasn’t checked");
+    expect(words([decided(item(5, 2), "wear"), ...locked])).toMatch(/^All decided\. 1 change\. Thing \d+ and 19 more weren’t checked$/);
+    expect(end([decided(item(5, 2), "wear"), item(4, "todo")])).toMatchObject({ title: "1 left to walk", lines: ["1 change"], go: "walk" });
+    expect(end([item(4, "todo"), item(4, "todo")])).toMatchObject({ title: "Nothing walked yet", go: "walk" });
   });
 
-  it("names an unsafe item even when it can't be compared", () => {
-    const text = words([item(null, 1, { name: "Outlet", room: "Kitchen" }), item(null, 4)]);
-    expect(text).toContain("Unsafe: Outlet (Kitchen). Get this fixed today.");
-    expect(text).toContain("2 items have no move-in rating");
-    expect(text).not.toMatch(/nothing/i);
+  it("never says nothing for something nobody looked at", () => {
+    expect(words(locked)).toBe("Nobody could check the 20 items. “Tenant had changed the lock”");
+    expect(end(locked).go).toBe("walk");
+    expect(end([item(4, 4), item(5, null)]).title).toBe("No label to choose");
+    expect(words([item(4, 4), item(5, "todo")])).toBe("1 left to walk. No label to choose yet");
+  });
+
+  it("keeps an unsafe item in the count when nothing could be compared", () => {
+    expect(words([item(null, 1), item(null, 4)])).toBe("Nothing to compare. 1 unsafe. No move-in ratings");
   });
 
   it("says nothing changed only when every item was compared", () => {
-    expect(wholeBoard(inspection([item(4, 4), item(5, 5)])).title).toBe("Nothing changed");
-    expect(wholeBoard(inspection([item(4, 4), item(5, null)])).title).toBe("No label to choose");
-    expect(words([item(4, 4), item(5, null)])).toContain("Nobody checked 1 item.");
-    expect(words([item(4, 4), item(5, "todo")])).toContain("1 of 2 items hasn’t been walked");
+    expect(end([item(4, 4), item(5, 5)]).title).toBe("Nothing changed");
+    expect(words([item(2, 5), item(3, 4)])).toBe("Nothing got worse. 2 got better");
+    expect(end([item(4, 4), item(null, 5)]).title).toBe("All done");
   });
 
-  it("sends a person to the notes on items that got better", () => {
-    expect(words([item(2, 5, { outNote: "Repainted, but there is a new hole" }), item(3, 4)])).toBe("Nothing got worse 2 items got better. 1 of them has a note, so read it too.");
+  it("doesn't count a mark that turned out to be old", () => {
+    expect(words([decided(item(5, 2), "wear"), decided(item(4, 4, { outNote: "Chip" }), null)])).toBe("All done. 1 change");
   });
 });
 
 describe("who decided", () => {
   const worse = item(5, 2);
-  const line = (s: ReturnType<typeof spotOf>) => s.who.map((w) => w.text).join(" ");
+  const line = (l: ReturnType<typeof aiLine>) => l && [l.text, l.under].filter(Boolean).join(" ");
 
-  it("shows AI's word as a suggestion and never as a choice", () => {
-    const i = said(worse, agreed("damage"));
-    const s = spotOf(i, sayFor(i, on), null);
-    expect([s.state, s.word, line(s)]).toEqual(["suggested", "Damage", "Suggested by AI. Not decided yet."]);
-  });
-
-  it("leaves a blank when AI is waiting, off, failed or unsure", () => {
-    expect(line(spotOf(worse, sayFor(worse, on), null))).toBe("Not decided yet.");
-    for (const i of [said(worse, { status: "failed" }), said(worse, { status: "unsure", secondRead: { label: null, mark: null, agrees: false } })]) {
-      const s = spotOf(i, sayFor(i, on), null);
-      expect([s.state, s.word, line(s)]).toEqual(["empty", "", "Not picked. You choose."]);
-    }
-    expect(line(spotOf(worse, sayFor(worse, off), null))).toBe("Not picked. You choose.");
+  it("words AI's pick as a suggestion, in gold, and nothing else in gold", () => {
+    expect(aiLine(sayFor(said(worse, agreed("damage")), on), null, false)).toEqual({ text: "AI suggests damage", gold: true });
+    for (const [say, text] of [
+      [{ state: "waiting" }, "AI is reading"], [{ state: "off" }, "AI is off"], [{ state: "failed", why: "" }, "AI didn’t answer"],
+      [sayFor(said(worse, { status: "unsure" }), on), "AI isn’t sure"],
+    ] as const) expect(aiLine(say, null, false)).toEqual({ text, gold: false });
+    expect(aiLine({ state: "waiting" }, null, true)!.text).toBe("AI hasn’t answered");
+    expect(aiLine({ state: "none" }, null, false)).toBeNull();
   });
 
   it("keeps AI's word beside a different choice, and says who chose", () => {
     const mine = { label: "wear", suggested: "damage", at: "2026-12-29T15:00:00Z", mine: true } as const;
-    const s = spotOf(worse, { state: "none" }, mine);
-    expect([s.word, s.struck, line(s)]).toEqual(["Normal wear", "Damage", "Chosen by you. AI suggested Damage."]);
-    expect(line(spotOf(worse, { state: "none" }, { ...mine, suggested: "wear" }))).toBe("Chosen by you. AI suggested the same.");
-    expect(line(spotOf(worse, { state: "none" }, { ...mine, unsaved: true }))).toBe("Chosen by you. Not saved yet. AI suggested Damage.");
-    expect(line(spotOf(worse, { state: "none" }, { ...mine, mine: false }))).toBe("Chosen by a person, Dec 29, 2026. AI suggested Damage.");
-    expect(line(spotOf(worse, { state: "none" }, { ...mine, label: null, suggested: null }))).toBe("Chosen by you. It gets no label in the report.");
+    const none = { state: "none" } as const;
+    expect(line(aiLine(none, mine, false))).toBe("You chose normal wear. AI suggested damage.");
+    expect(line(aiLine(none, { ...mine, suggested: "wear" }, false))).toBe("AI suggested normal wear");
+    expect(line(aiLine(none, { ...mine, mine: false }, false))).toBe("A person chose normal wear. AI suggested damage.");
+    expect(line(aiLine(none, mine, false, true))).toBe("A person chose normal wear. AI suggested damage.");
+    expect(line(aiLine(none, { ...mine, label: null }, false))).toBe("You chose nothing new. AI suggested damage.");
+    expect(aiLine(none, { ...mine, suggested: null }, false)).toBeNull();
+    expect(line(aiLine(none, { ...mine, suggested: null, mine: false }, false))).toBe("A person chose normal wear");
   });
 
-  it("offers no label where none belongs", () => {
-    expect(spotOf(item(null, 3), { state: "none" }, null).word).toBe("No label needed");
+  it("says why an item takes no label, and the two ratings in words", () => {
+    expect([item(null, 3), item(2, 5), item(4, 4), item(4, "todo"), worse].map(standing)).toEqual(["Can’t be compared", "Got better", "Same as at move-in", "Not walked yet", ""]);
+    expect([item(5, 2), item(4, 4), item(null, 3), item(4, null), item(4, "todo"), item(null, null)].map(ratingsLine))
+      .toEqual(["Excellent to Poor", "Still Good", "No move-in rating, now Fair", "Was Good, not checked", "Was Good, not walked yet", "Not rated"]);
   });
 });
 
@@ -283,7 +272,7 @@ describe("what AI said, from what was saved", () => {
   });
 });
 
-describe("photos and move-in evidence", () => {
+describe("move-in evidence", () => {
   it("says in one line what there is from move-in", () => {
     expect(moveInEvidence(item(4, 2))).toBe("From move-in: only a rating.");
     expect(moveInEvidence(item(4, 2, { inNote: "Faded" }))).toBe("From move-in: a rating and a note.");
@@ -291,26 +280,15 @@ describe("photos and move-in evidence", () => {
     expect(moveInEvidence(item(null, 2, { inNote: "Boxes in the way" }))).toBe("From move-in: a note, but no rating.");
     expect(moveInEvidence(item(null, 2))).toBe("There is no rating, note or photo from move-in.");
   });
-
-  it("offers Flip only for two photos of the same view", () => {
-    const both = item(4, 2, { inPhotos: 1, outPhotos: 1 });
-    const seen = (sameView: "yes" | "partly") => ({ ...both, photoCheck: { status: "ok" as const, sameView, differences: [], mismatch: "", checkNext: "", model: "", at: "", basedOn: "" } });
-    expect([canFlip(both), canFlip(seen("partly")), canFlip(seen("yes"))]).toEqual([false, false, true]);
-    expect(photoLine(seen("yes"), false)).toBe("AI compared the photos: no clear difference");
-    expect(photoLine(both, false)).toBe("AI is comparing the photos");
-    expect(photoLine(both, true)).toBe("");
-    expect(photoLine(item(4, 2, { outPhotos: 1 }), false)).toBe("");
-    expect(missingPhoto(item(4, 2, { outPhotos: 1 }), "moveIn")).toContain("can’t show if this is new");
-  });
 });
 
-describe("the fourth cell", () => {
+describe("the way on", () => {
   const a = said(item(5, 2, { name: "Floor" }), agreed("damage")), b = item(4, 2, { name: "Heater", room: "Kitchen" });
   const now = (over: Partial<Now>): Now => ({ inspection: inspection([a, b]), order: [a, b], item: a, say: sayFor(a, on), chosen: false, failed: false, finished: false, aiReady: true, slow: false, ...over });
 
   it("agrees, then goes on, in the same place", () => {
     expect(goFor(now({}))).toMatchObject({ kind: "agree", title: "Agree: damage" });
-    expect(goFor(now({ chosen: true }))).toMatchObject({ kind: "next", to: "item", title: "Next: Heater", under: "Kitchen, 4 to 2" });
+    expect(goFor(now({ chosen: true }))).toMatchObject({ kind: "next", to: "item", title: "Next: Heater", short: "Next" });
   });
 
   it("never agrees when nothing is picked", () => {
@@ -326,11 +304,11 @@ describe("the fourth cell", () => {
     expect(goFor(now({ chosen: true, failed: true })).kind).toBe("save-again");
   });
 
-  it("goes to the report, or back to the walk, after the last label", () => {
+  it("ends on the last screen, and says so when something is left to walk", () => {
     const done = decided(a, "damage"), walk = item(4, "todo");
-    expect(goFor(now({ inspection: inspection([done]), order: [done], item: done, chosen: true }))).toMatchObject({ to: "report", under: "1 of 1 decided" });
-    expect(goFor(now({ inspection: inspection([done, walk]), order: [done], item: done, chosen: true }))).toMatchObject({ to: "walk", under: "1 item not walked yet" });
-    // The label isn't on the server yet, so the report would still be locked.
+    expect(goFor(now({ inspection: inspection([done]), order: [done], item: done, chosen: true }))).toMatchObject({ to: "end", title: "Done" });
+    expect(goFor(now({ inspection: inspection([done, walk]), order: [done], item: done, chosen: true }))).toMatchObject({ to: "end", title: "What’s left" });
+    // The label isn't on the server yet, so nothing is done.
     expect(goFor(now({ inspection: inspection([a]), order: [a], chosen: true })).kind).toBe("wait");
   });
 
@@ -338,7 +316,7 @@ describe("the fourth cell", () => {
     const x = decided(a, "damage"), y = decided(b, "wear");
     const over = { inspection: inspection([x, y], { finishedAt: "2026-12-29T00:00:00Z" }), order: [x, y], chosen: true, finished: true };
     expect(goFor(now({ ...over, item: x }))).toMatchObject({ kind: "next", title: "Next: Heater" });
-    expect(goFor(now({ ...over, item: y }))).toMatchObject({ kind: "next", to: "report" });
+    expect(goFor(now({ ...over, item: y }))).toMatchObject({ kind: "next", to: "end" });
   });
 });
 
