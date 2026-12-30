@@ -89,21 +89,20 @@ export function useLights(place: "building" | "room", id: string, lit: readonly 
   const now = lit.join("\n");
   const [state, setState] = useState(() => ({ shown: seen.get(key) ?? lit, fresh: "" }));
   useEffect(() => {
-    const before = seen.get(key);
-    seen.set(key, lit);
-    if (!before || before.join("\n") === now) return setState((s) => (s.shown.join("\n") === now ? s : { shown: lit, fresh: "" }));
+    const before = seen.get(key) ?? lit;
+    if (before.join("\n") === now) {
+      seen.set(key, lit);
+      return setState((s) => (s.shown.join("\n") === now ? s : { shown: lit, fresh: "" }));
+    }
     // A breath first, so the eye is on the room. Nothing waits for it: every button already works.
-    let on = false;
+    // It only counts as seen once it is on, so leaving before that shows it in the next place.
     const t = setTimeout(() => {
-      on = true;
+      seen.set(key, lit);
       const fresh = lit.find((r) => !before.includes(r)) ?? "";
       if (fresh) navigator.vibrate?.(12);
       setState({ shown: lit, fresh });
-    }, 220);
-    return () => {
-      clearTimeout(t);
-      if (!on) seen.set(key, before);
-    };
+    }, 320);
+    return () => clearTimeout(t);
   }, [key, now]);
   return state;
 }

@@ -64,11 +64,11 @@ export interface Step {
   path: string;
 }
 /** Where "Next" goes: the next item without an answer, round again to any that were skipped, and then back to the building. */
-export function stepAfter(id: string, room: RoomInfo, item: Item): Step {
+export function stepAfter(id: string, room: RoomInfo, item: Item, answered = isDone(item)): Step {
   const at = room.items.indexOf(item);
   const next = [...room.items.slice(at + 1), ...room.items.slice(0, at)].find((i) => !isDone(i));
   if (next) return { label: "Next", path: paths.item(id, next) };
-  return isDone(item) ? { label: "Done", path: paths.home(id) } : { label: "Next", path: paths.room(id, room.name) };
+  return answered ? { label: "Done", path: paths.home(id) } : { label: "Next", path: paths.room(id, room.name) };
 }
 
 export const leaveCount = (inspection: Inspection) => beforeYouLeave(inspection.items).length;

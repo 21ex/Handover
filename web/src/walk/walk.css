@@ -13,11 +13,15 @@
   .w-refused { margin: 0 auto var(--s-2); }
 
   /* ---------------------------------------------------------------- the building */
-  .w-title { padding: 2px var(--side-words) 0; }
+  .w-title { position: relative; z-index: 1; pointer-events: none; padding: 2px var(--side-words) 0; }
   .w-title .g-dim { font: var(--t-body); }
   .w-unit { overflow-wrap: anywhere; }
   /* As wide as the screen, or a little less when that lets the whole building be seen at once. A row is .612 as tall as a room is wide. */
   .w-building { --free: calc(100dvh - 282px); --whole: calc(var(--free) / (var(--rows) * .612 + .364) * 2.114); --building-w: min(396px, 100vw - 24px, max(var(--whole), 300px)); padding: 22px 12px var(--s-4); }
+  .w-building { position: relative; }
+  /* The moment a room's light comes on */
+  .w-bloom { position: absolute; z-index: 30; aspect-ratio: 1; margin: 0; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, var(--gold-glow), var(--lamp) 45%, transparent); mix-blend-mode: screen; opacity: 0; pointer-events: none; animation: w-bloom 1200ms ease-out; }
+  @keyframes w-bloom { from { opacity: 0; transform: scale(.35); } 28% { opacity: .95; } to { opacity: 0; transform: scale(2.1); } }
   .w-home .g-dock { padding-top: var(--s-5); }
   @media screen and (max-width: 899px) {
     .w-home:has(.w-title p + .w-unit + p.g-dim) .w-building, .w-home:has(.w-asks) .w-building { --free: calc(100dvh - 364px); padding-top: var(--s-3); }
@@ -38,8 +42,13 @@
   .w-hero:not([data-lit]) .a-both { filter: brightness(1.5) saturate(1.1); }
   .w-hero .a-both { transition: filter var(--light) ease-out; }
   .w-card { position: relative; display: flex; flex-direction: column; flex: 1 0 auto; margin: 0 var(--side-photo) var(--side-photo); padding-bottom: 104px; border-radius: var(--r-sheet); }
-  .w-card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 48px; }
+  .w-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); min-height: 48px; }
+  .w-card-top h1 { padding-top: 4px; }
   .w-card-top .g-round { margin-right: -8px; }
+  .w-room > .w-hero .a-room { animation: w-near var(--slide) var(--ease-sheet); }
+  .w-card { animation: w-rise var(--slide) var(--ease-sheet); }
+  @keyframes w-near { from { opacity: .4; transform: scale(.82); } }
+  @keyframes w-rise { from { opacity: 0; transform: translateY(56px); } }
   .w-undo { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 0; white-space: nowrap; padding-right: 4px; }
   .w-undo button { min-height: 48px; padding: 0 var(--s-4); color: var(--gold-line); font: inherit; }
   .g-screen:has(.w-card) .g-dock { margin-top: -108px; padding: 0 var(--side-words) calc(28px + env(safe-area-inset-bottom)); }
@@ -66,6 +75,12 @@
   .w-pics > .g-pair { flex: 1; grid-auto-rows: minmax(0, 1fr); }
   .w-pics > .g-pair > .g-photo { height: 100%; min-height: 0; }
   .w-pics > .g-pair > .g-photo > img { position: absolute; inset: 0; }
+  @media screen and (max-width: 899px) {
+    .w-pics[data-upright] { justify-content: center; }
+    .w-pics[data-upright] > .g-pair[data-count="2"] { flex: 0 1 auto; grid-template-columns: 1fr 1fr; height: min(100%, 46vw * 1.6); }
+    .w-pics[data-upright] > .g-pair[data-count="2"] > .g-photo:first-child { border-radius: var(--r-photo) var(--r-meet) var(--r-meet) var(--r-photo); }
+    .w-pics[data-upright] > .g-pair[data-count="2"] > .g-photo:nth-child(2) { border-radius: var(--r-meet) var(--r-photo) var(--r-photo) var(--r-meet); }
+  }
   .w-pics > .g-nophoto { flex: 1; display: grid; place-items: center; min-height: 0; overflow: visible; container-type: size; }
   .w-pics .w-hero { position: static; width: min(107cqw, 112cqh); margin: 0; translate: none; }
   .w-about { padding: var(--s-4) var(--side-words) var(--s-3); }

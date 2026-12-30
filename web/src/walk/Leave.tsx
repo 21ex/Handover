@@ -5,7 +5,7 @@ import { useSaveState } from "../store.ts";
 import { Link } from "../ui.tsx";
 import { WalkScreen } from "./parts.tsx";
 import { Answer } from "./RoomViews.tsx";
-import { ApartmentPanel, useWayOn } from "./Rooms.tsx";
+import { ApartmentPanel, Lights, useWayOn } from "./Rooms.tsx";
 import { nextRoom, paths, roomsOf } from "./where.ts";
 
 /** What is easy to put right now and hard to put right from a desk. A list, never a gate. */
@@ -18,8 +18,10 @@ export function Leave({ inspection }: { inspection: Inspection }) {
   // Not checked first, then what needs eyes on it, then the rest.
   const rank = (g: (typeof groups)[number]) => (g.rows.some((r) => changeOf(r.item) === "to_do") ? 0 : g.rows.some((r) => r.look) ? 1 : 2);
   groups.sort((a, b) => rank(a) - rank(b));
-  const missed = inspection.items.filter((i) => i.moveOut.status === "not_checked").length;
-  const on = useWayOn(inspection, nextRoom(roomsOf(inspection)));
+  // Lit, but nobody saw them. Said here too, with a way back to each.
+  const missed = inspection.items.filter((i) => i.moveOut.status === "not_checked");
+  const rooms = roomsOf(inspection);
+  const on = useWayOn(inspection, nextRoom(rooms));
 
   return (
     <WalkScreen
@@ -27,9 +29,7 @@ export function Leave({ inspection }: { inspection: Inspection }) {
       dock={<Dock><GoldButton to={on.path}>{on.label}</GoldButton></Dock>}
     >
       <div className="w-lead">
-        <h1>{asks.length ? `${asks.length} ${plural(asks.length, "thing")} to look at` : missed ? `${missed} not checked` : "Nothing is missing"}</h1>
-        {asks.length > 0 && missed > 0 && <p className="g-dim">{missed} more couldn’t be checked</p>}
-        {!asks.length && missed > 0 && <p className="g-dim">Nobody could look at {missed === 1 ? "it" : "them"}</p>}
+        <h1>{asks.length ? `${asks.length} ${plural(asks.length, "thing")} to look at` : missed.length ? `${missed.length} not checked` : "Nothing is missing"}</h1>
         {waiting > 0 && <p>{waiting} {plural(waiting, "change")} still to send. {signal ? "Keep this page open." : "They go by themselves when you have signal."}</p>}
       </div>
       {groups.map((g) => (
@@ -42,6 +42,15 @@ export function Leave({ inspection }: { inspection: Inspection }) {
           </ul>
         </Glass>
       ))}
+      {missed.length > 0 && (
+        <Glass as="section" flat aria-label="Couldn’t check">
+          <h2>Couldn’t check</h2>
+          <ul className="w-items">
+            {missed.map((i) => <li key={i.id}><Link to={paths.item(id, i, "leave")} className="w-row"><span>{i.name}<small>{i.room} · {i.moveOut.notCheckedReason}</small></span><Answer item={i} /></Link></li>)}
+          </ul>
+        </Glass>
+      )}
+      {!asks.length && !missed.length && <Lights inspection={inspection} rooms={rooms} />}
     </WalkScreen>
   );
 }

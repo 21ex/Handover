@@ -45,8 +45,11 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
     navigator.vibrate?.(8);
     enter.moveOut(id, item.id, { rating: was, via: "tap" }, { blind: true });
     tell(`${item.name} saved: ${was} ${ratingWord(was)}`);
-    if (was !== 1) void next();
+    if (was !== 1) void moveOn(fromLeave ? paths.leave(id) : stepAfter(id, room, item, true).path, { replace: true });
   };
+  // Upright photos stand side by side, where stacked they would lose their top and bottom.
+  const shots = [item.moveIn.photos[0], out.photos[0] ?? item.moveIn.photos[0]];
+  const upright = shots.every((p) => p && p.height > p.width * 1.15);
   const offerSame = was !== null && !isDone(item);
 
   return (
@@ -65,7 +68,7 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
         </Dock>
       }
     >
-      <div key={screenKey} className="w-pics w-slide">
+      <div key={screenKey} className="w-pics w-slide" data-upright={upright || undefined}>
         <PhotoPair
           item={item} now="Now" missing={locked || !item.moveIn.photos.length ? undefined : { moveOut: <CameraPlace item={item} photos={photos} /> }}
           onRemove={locked ? undefined : async (when, photo) => void enter.removePhoto(id, item.id, photo.id)}
