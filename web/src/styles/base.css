@@ -28,7 +28,7 @@
 
 /* The screens that haven't moved to the board yet. Their headings and text size stop here, so nothing leaks into a new screen. */
 @layer legacy {
-  :where(.desk-main, .walk, .desk-head) { font: var(--t-read); }
+  :where(.desk-main, .walk) { font: var(--t-read); }
   :where(.desk-main, .walk) h1 { font: var(--t-title); }
   :where(.desk-main, .walk) h2 { font: var(--t-name); }
   :where(.desk-main, .walk) h3 { font: var(--t-read-name); }

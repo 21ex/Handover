@@ -27,7 +27,9 @@
   .k-board { background: var(--board); color: var(--ink); border: 1px solid var(--board-edge); border-radius: var(--r-panel); margin: 0 var(--gutter) var(--gutter) 0; min-width: 0; min-height: 0; overflow: hidden; }
 
   /* ---------------------------------------------------------------- header */
-  .k-head { grid-area: 1 / 1 / 2 / -1; position: relative; z-index: 2; height: var(--head-h); display: grid; grid-template-columns: var(--list-w) minmax(0, 1fr) auto; align-items: stretch; padding-right: calc(var(--gutter) + var(--s-3)); color: var(--frame-text-2); font: var(--t-small-press); }
+  .k-head { grid-area: 1 / 1 / 2 / -1; position: sticky; top: 0; z-index: 20; background: var(--frame); height: var(--head-h); display: grid; grid-template-columns: var(--list-w) minmax(0, 1fr) auto; align-items: stretch; padding-right: calc(var(--gutter) + var(--s-3)); color: var(--frame-text-2); font: var(--t-small-press); }
+  .k-skip { position: absolute; left: var(--s-2); top: -80px; z-index: 2; display: flex; align-items: center; min-height: 48px; padding: 0 var(--s-4); border-radius: var(--r-control); background: var(--board); color: var(--ink); font: var(--t-press); }
+  .k-skip:focus { top: var(--s-1); box-shadow: var(--lift); }
   .k-where { display: flex; align-items: center; min-width: 0; padding-left: var(--s-4); padding-right: var(--s-3); }
   .k-brand { display: flex; align-items: center; gap: var(--s-2); height: 100%; font: var(--t-read-name); color: var(--frame-text); text-decoration: none; }
   .k-brand svg { width: 16px; height: 16px; fill: currentColor; }
@@ -44,7 +46,8 @@
   .k-steps .k-apart { margin-left: 17px; }
   .k-steps .k-apart:not(:has([aria-current]))::before { content: ""; position: absolute; left: -9px; top: 20px; height: 20px; width: 1px; background: var(--line-strong); }
   .k-side { display: flex; align-items: center; gap: var(--s-5); }
-  .k-side a { display: flex; align-items: center; height: 100%; text-decoration: none; }
+  .k-side a { display: flex; align-items: center; height: 100%; white-space: nowrap; text-decoration: none; }
+  .k-side a[aria-current] { color: var(--frame-text); font-weight: 600; }
   @media (hover: hover) { .k-side a:hover { color: var(--frame-text); text-decoration: underline; text-underline-offset: 3px; } }
 
   /* Rule 1, for the header: the current step opens down onto the board. */
@@ -129,7 +132,7 @@
   .k-fold::-webkit-details-marker { display: none; }
   .k-fold .k-i { display: block; width: 14px; height: 14px; }
   @media (hover: hover) { .k-fold:hover { text-decoration: underline; text-underline-offset: 3px; } }
-  :is(.k-fold[aria-expanded="true"], details[open] > .k-fold) .k-turn { transform: rotate(180deg); }
+  :is(button[aria-expanded="true"], details[open] > .k-fold) .k-turn { transform: rotate(180deg); }
 
   /* ---------------------------------------------------------------- fields */
   .k-ask { display: grid; gap: var(--s-1); }
@@ -292,13 +295,38 @@
     .k-row :is(.k-said, .k-empty) { margin-left: 8px; }
   }
 
+  /* ---------------------------------------------------------------- tablet, 721 to 900: the header still joins the board */
+  @media screen and (max-width: 900px) {
+    .k-head { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .k-head:has(.k-steps) .k-brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .k-head .k-unit { margin-left: 10px; padding-left: 10px; }
+    .k-steps a { padding-inline: 6px; }
+    .k-steps a[aria-current] { padding-inline: 10px; }
+    .k-steps .k-apart { margin-left: 9px; }
+    .k-steps .k-apart:not(:has([aria-current]))::before { left: -5px; }
+    .k-side { padding-left: var(--s-2); }
+  }
+  /* Under 800 the link to the accuracy page gives way to the steps. It is on the first screen too. */
+  @media screen and (max-width: 799px) { .k-head:has(.k-steps) .k-side { display: none; } }
+
   /* ---------------------------------------------------------------- phone: the list or the item, never both */
-  .k-bar { display: flex; align-items: center; gap: var(--s-3); height: var(--head-h); padding: 0 var(--s-4); color: var(--frame-text); }
+  .k-bar { position: relative; z-index: 20; display: flex; align-items: center; gap: var(--s-3); height: var(--head-h); padding: 0 var(--s-4); color: var(--frame-text); }
   .k-bar > .k-brand svg { width: 18px; height: 18px; }
   .k-bar > .k-unit { margin: 0; padding: 0; border: 0; line-height: 18px; }
   .k-bar > .k-unit b { display: block; margin: 0; }
-  .k-bar > :last-child { margin-left: auto; }
-  .k-back { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 48px; margin-left: -6px; padding-right: var(--s-2); font: var(--t-press); white-space: nowrap; }
+  .k-bar > .k-brand { min-height: 48px; }
+  .k-bar > .k-brand:has(+ .k-unit) { flex: none; justify-content: center; width: 48px; margin: 0 -15px; }   /* the mark alone, with room for a thumb */
+  .k-bar > :last-child:not(.k-back) { margin-left: auto; }
+  .k-tall { display: flex; align-items: center; min-height: 48px; }                               /* a link on its own, with room for a thumb */
+  .k-stepper { position: relative; flex: none; }
+  .k-stepper > .k-menu { position: absolute; right: 0; top: calc(100% + var(--s-1)); width: 232px; }
+  .k-stepper a { display: flex; align-items: center; gap: var(--s-2); min-height: 48px; padding: 0 var(--s-3); border-radius: var(--r-small); font: var(--t-press); text-decoration: none; }
+  .k-stepper a > .k-i { stroke-width: 2.25; }
+  .k-stepper a > .k-i, .k-stepper [data-left] { margin-left: auto; }
+  .k-stepper [data-left] { font: var(--t-small); color: var(--ink-2); }
+  .k-stepper a[aria-current] { background: var(--wash); font-weight: 600; }
+  .k-stepper .k-apart { margin-top: var(--s-1); padding-top: var(--s-1); border-top: 1px solid var(--line-strong); }
+  .k-back { display: inline-flex; align-items: center; gap: var(--s-1); min-height: 48px; margin-left: -6px; padding-right: var(--s-2); font: var(--t-press); text-decoration: none; white-space: nowrap; }
   .k-foot { position: fixed; z-index: 3; inset: auto 0 0; padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom)); background: var(--board); border-top: 1px solid var(--line-strong); }
   @media screen and (max-width: 720px) {
     .k-decide { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
@@ -333,7 +361,7 @@
   dialog:is(.k-dialog, .k-sheet):not([open]) { display: none; }
 
   @media print {
-    .k-tell { display: none; }
+    .k-tell, .k-head, .k-bar { display: none; }
     .k-unsafe { border-color: var(--on-unsafe); }
     .field { min-height: 0; padding: 0; border-color: transparent; }   /* only what was filled in */
     .btn.primary, .k-go[data-kind="next"] { border-color: var(--ink); }

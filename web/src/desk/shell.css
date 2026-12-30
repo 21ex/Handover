@@ -1,34 +1,8 @@
+/* The board for the screens that haven't moved to the frame yet: it is as long as what is on it, and the window scrolls. */
 @layer legacy {
-.desk-head { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; min-height: var(--head-h); padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line-soft); }
-.desk-head .skip { position: absolute; left: 12px; top: -60px; z-index: 2; padding: 12px 14px; border-radius: var(--radius-s); background: var(--action); color: var(--on-action); font-weight: 600; }
-.desk-head .skip:focus { top: 10px; }
-.desk-head-where { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
-.desk-home { color: var(--text); font-weight: 700; letter-spacing: -0.01em; text-decoration: none; padding: 10px 0; }
-.desk-home:hover { color: var(--ice); }
-.desk-unit { min-width: 0; padding-left: 14px; border-left: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-size: 0.9375rem; }
-.desk-unit b { color: var(--text); font-weight: 600; }
-.desk-head-side { display: flex; justify-content: flex-end; grid-column: 3; }
-.desk-side-link { padding: 14px 0; color: var(--text-2); font-size: 0.875rem; text-decoration: none; white-space: nowrap; }
-.desk-side-link:hover { color: var(--text); text-decoration: underline; }
-@media (max-width: 1080px) {
-  .desk-head { grid-template-columns: minmax(0, 1fr) auto auto; padding: 0 20px; }
-}
-@media (max-width: 860px) {
-  .desk-head { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 4px 16px 10px; }
-  .desk-head-side { grid-column: 2; grid-row: 1; }
-  .desk-head .seg { grid-column: 1 / -1; }
-}
-.desk-main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 32px 24px 96px; }
+.desk-main { width: calc(100% - 2 * var(--gutter)); min-height: calc(100dvh - var(--head-h) - var(--gutter)); margin: 0 auto var(--gutter); padding: var(--s-6) max(var(--board-pad), (100vw - 1240px) / 2) 72px; background: var(--board); border: 1px solid var(--board-edge); border-radius: var(--r-panel); }
 .desk-main:focus { outline: none; }
-@media (max-width: 1080px) {
-  .desk-main { padding-left: 20px; padding-right: 20px; }
-}
-@media (max-width: 860px) {
-  .desk-head { position: static; min-height: 64px; }
-  .desk-main { padding: 20px 16px 72px; }
-}
-@media (max-width: 640px) {
-  .desk-head[data-inside] .desk-head-side { display: none; }
-  .desk-home { padding: 12px 0; }
+@media screen and (max-width: 720px) {
+  .desk-main { --head-h: 0px; width: 100%; padding: var(--s-5) var(--s-4) 72px; border-width: 1px 0 0; border-radius: var(--r-panel) var(--r-panel) 0 0; } /* the header scrolls away here, so nothing has to stay clear of it */
 }
 }
