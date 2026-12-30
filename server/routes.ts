@@ -335,7 +335,7 @@ async function inTime<T>(answer: Promise<T>): Promise<T> {
 
 const text = (what: string, longest: number) =>
   z.string({ error: `${what} has to be text.` }).max(longest, { error: `${what} is too long. Keep it under ${longest} letters.` });
-const needed = (what: string, longest: number) => text(what, longest).trim().min(1, { error: `${what} is missing.` });
+const needed = (what: string, longest: number) => text(what, longest).trim().min(1, { error: `${what} is missing. Fill it in and try again.` });
 const ratingOrNone = z.union([z.null(), ...RATINGS.map((r) => z.literal(r.value))], { error: "A rating has to be a whole number from 1 to 5." }) as z.ZodType<Rating | null>;
 const label = z.enum(["wear", "damage", "maintenance"], { error: "The label has to be Normal wear, Damage or Maintenance." });
 
@@ -359,8 +359,8 @@ const NewItemBody = z.object({
   note: text("The note", 2000).trim().default(""),
 });
 const DecisionBody = z.object({ label: label.nullable(), note: text("The note", 2000).trim().default("") });
-const TradeBody = z.object({ trade: z.enum(TRADES.map((t) => t.value) as [Trade, ...Trade[]], { error: "That isn’t one of the trades on the list." }) });
-const share = z.number({ error: "A place on the plan has to be a number." }).min(0, { error: "That place is outside the plan." }).max(1, { error: "That place is outside the plan." });
+const TradeBody = z.object({ trade: z.enum(TRADES.map((t) => t.value) as [Trade, ...Trade[]], { error: "That isn’t one of the trades on the list. Pick one from the list." }) });
+const share = z.number({ error: "A place on the plan has to be a number." }).min(0, { error: "That place is outside the plan. Pick a place on the plan." }).max(1, { error: "That place is outside the plan. Pick a place on the plan." });
 const SpotBody = z.object({ spot: z.object({ x: share, y: share }).nullable() });
 const PlanRoomsBody = z.object({ rooms: z.record(z.string().max(80), z.object({ x: share, y: share, w: share, h: share })) });
 const OriginField = z.object({ found: z.enum(["ai", "record", "none"]), by: z.string().max(60) });
@@ -437,7 +437,7 @@ export function createApp(parts: Parts) {
 
   app.use(async (c, next) => {
     if (!["GET", "HEAD", "OPTIONS"].includes(c.req.method) && fromAnotherSite(c))
-      throw new Problem("Changes can only be made from the tool’s own pages.", 403);
+      throw new Problem("Changes can only be made from the tool’s own pages. Open Handover and make the change there.", 403);
     await next();
     c.header("x-content-type-options", "nosniff");
   });
@@ -457,7 +457,7 @@ export function createApp(parts: Parts) {
   const roomForForm = 1; // the form around a file takes a little space too
   const fileLimit = limit(MAX_FILE_BYTES / 1024 / 1024 + roomForForm, "This file is bigger than 10 MB. Remove any pictures from it and load it again.");
   const photoLimit = limit(MAX_PHOTO_BYTES / 1024 / 1024 + roomForForm, "That photo is bigger than 12 MB. Choose a smaller one.");
-  const textLimit = limit(1, "That is too much text to save at once.");
+  const textLimit = limit(1, "That is too much text to save at once. Make it shorter and try again.");
 
   /** Edits one item, clears what no longer fits, saves, and asks the AI about it if needed. */
   async function changeItem(c: Context, edit: (item: Item, stamp: string) => void): Promise<Inspection> {
@@ -554,7 +554,7 @@ export function createApp(parts: Parts) {
 
   app.patch("/api/inspections/:id/items/:itemId/move-out", textLimit, async (c) => {
     const edit = await bodyOf(c, MoveOutBody);
-    if (Object.entries(edit).every(([name, v]) => name === "ifEnteredAt" || v === undefined)) throw new Problem("There was nothing to save.");
+    if (Object.entries(edit).every(([name, v]) => name === "ifEnteredAt" || v === undefined)) throw new Problem("There was nothing to save. Change something first, then save.");
     return c.json(await changeItem(c, (item, stamp) => enterMoveOut(item, edit, stamp)));
   });
 
@@ -592,7 +592,7 @@ export function createApp(parts: Parts) {
   app.post("/api/inspections/:id/items/:itemId/photos/:when", photoLimit, async (c) => {
     const { id, itemId, when } = c.req.param();
     const form = await formOf(c); // always read to the end, or the connection can't be used again
-    if (when !== "moveIn" && when !== "moveOut") throw new Problem("A photo is either from move-in or from move-out.");
+    if (when !== "moveIn" && when !== "moveOut") throw new Problem("A photo is either from move-in or from move-out. Pick one of the two.");
     itemOf(store.get(id!), itemId!); // before saving a file for an item that isn't there
     if (store.hasApplied(id!, changeIdOf(c))) return c.json(store.get(id!));
     mustBeOpen(store.get(id!)); // before saving a file that would only be thrown away
@@ -625,7 +625,7 @@ export function createApp(parts: Parts) {
         gone.push(...side.photos.filter((p) => p.id === photoId).map((p) => p.file));
         side.photos = side.photos.filter((p) => p.id !== photoId);
       }
-      if (gone.length === 0) throw new Problem("This photo was already removed.", 404);
+      if (gone.length === 0) throw new Problem("This photo was already removed. Reload the page to see what is there now.", 404);
     });
     await photos.remove(gone);
     return c.json(saved);
@@ -635,7 +635,7 @@ export function createApp(parts: Parts) {
     const { id, itemId } = c.req.param();
     const item = itemOf(store.get(id), itemId);
     mustBeOpen(store.get(id));
-    if (!questionFor(item)) throw new Problem("There is nothing to suggest for this item.", 409);
+    if (!questionFor(item)) throw new Problem("There is nothing to suggest for this item. Choose the label yourself.", 409);
     const failed = await assistant.suggest(id, itemId, true);
     if (failed) throw new Problem(`${failed} The earlier suggestion is still here.`, 503);
     return c.json(mustBeOpen(store.get(id)));
@@ -655,7 +655,7 @@ export function createApp(parts: Parts) {
     const inspection = mustBeOpen(store.get(c.req.param("id"))); // the entries couldn't be saved
     const { room, transcript } = await bodyOf(c, DraftBody);
     const here = inspection.items.filter((i) => i.room.toLowerCase() === room.toLowerCase());
-    if (here.length === 0) throw new Problem(`There is no room called “${room}” in this inspection.`, 404);
+    if (here.length === 0) throw new Problem(`There is no room called “${room}” in this inspection. Reload the page and try again.`, 404);
     try {
       return c.json(await inTime(ai.draftRoom(here[0]!.room, structuredClone(here), transcript)));
     } catch (error) {
@@ -719,7 +719,7 @@ export function createApp(parts: Parts) {
       if (!inspection.floorPlan) throw new Problem("Add a floor plan first.", 409);
       const known = new Set([...inspection.rooms, ...inspection.items.map((i) => i.room)]);
       for (const [name, b] of Object.entries(rooms)) {
-        if (!known.has(name)) throw new Problem(`There is no room called “${name}” in this inspection.`, 404);
+        if (!known.has(name)) throw new Problem(`There is no room called “${name}” in this inspection. Reload the page and try again.`, 404);
         if (b.w < 0.02 || b.h < 0.02 || b.x + b.w > 1.001 || b.y + b.h > 1.001) throw new Problem(`${name} doesn’t fit on the plan. Move it or make it smaller.`);
       }
       inspection.floorPlan.rooms = rooms;
@@ -806,7 +806,7 @@ export function createApp(parts: Parts) {
 
   app.get("/api/accuracy", async (c) => {
     const results = parts.accuracyFile && (await readFile(parts.accuracyFile, "utf8").catch(() => null));
-    if (!results) throw new Problem("The test set hasn’t been run yet. Run “npm run eval” to see how well the AI does.", 404);
+    if (!results) throw new Problem("The AI hasn’t been tested yet, so there is no result to show. You can still choose every label yourself.", 404);
     return c.body(results, 200, { "content-type": "application/json" });
   });
 
@@ -817,7 +817,7 @@ export function createApp(parts: Parts) {
   });
 
   app.all("/api/*", () => {
-    throw new Problem("There is nothing at this address.", 404);
+    throw new Problem("There is nothing at this address. Go back to the list of apartments.", 404);
   });
 
   // ---- The screens. Any other address is a page inside the tool. ----

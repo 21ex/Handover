@@ -8,7 +8,7 @@ import { arrange, EMPTY, GAP, MOST_CUT } from "../web/src/review/pictures.ts";
 import { Saves, type Want } from "../web/src/review/saves.ts";
 import { sayFor } from "../web/src/review/suggest.ts";
 import {
-  aiLine, aiOffLine, alsoLine, clearedBecause, endOf, heldBack, lowerFirst, progressOf, ratingsLine, readsLine, standing, twoAnswers,
+  aiLine, aiOffLine, alsoLine, clearedBecause, endOf, heldBack, lowerFirst, progressOf, ratingsLine, readsLine, reasonOf, standing, twoAnswers,
 } from "../web/src/review/words.ts";
 
 let count = 0;
@@ -232,6 +232,15 @@ describe("what AI said, from what was saved", () => {
     expect(twoAnswers({ ...base, secondRead, reason: "Two separate reads of the notes disagree. The first says a new mark: A chip. The second says nothing new." })![1]).toEqual({ said: "nothing new", why: "" });
     expect(twoAnswers({ ...base, secondRead, reason: "They differ." })).toBeNull();
     expect(twoAnswers({ ...base, reason: "One reason." })).toBeNull();
+  });
+
+  it("shows the saved reason and the exact words under the item, and says when the two reads disagree", () => {
+    const evidence = [{ when: "moveOut", quote: "Swollen by the sink" }, { when: "moveOut", quote: "Swollen by the sink" }, { when: "moveIn", quote: "Fine" }] as Suggestion["evidence"];
+    expect(reasonOf({ state: "agree", label: "damage", s: { ...base, reason: "It is swollen.", evidence } })).toEqual({ why: "It is swollen.", differ: "", quotes: [{ said: "Swollen by the sink", when: "move-out" }, { said: "Fine", when: "move-in" }] });
+    const split = { ...base, evidence: [], secondRead: { label: "wear", mark: null, agrees: false } as const, reason: "Two separate reads of the notes disagree. The first says Damage: It is swollen. The second says Normal wear: It is old." };
+    expect(reasonOf({ state: "unsure", s: split })).toEqual({ why: "", differ: "The two AI reads disagree. One says damage, the other says normal wear.", quotes: [] });
+    expect(reasonOf({ state: "unsure", s: { ...split, reason: "They differ." } })!.differ).toBe("The two AI reads disagree.");
+    expect([reasonOf({ state: "off" }), reasonOf({ state: "waiting" }), reasonOf({ state: "none" })]).toEqual([null, null, null]);
   });
 
   it("says which check kept a label from being picked, once", () => {

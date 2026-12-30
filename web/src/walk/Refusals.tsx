@@ -37,6 +37,7 @@ function Refusal({ change, inspection }: { change: Change; inspection: Inspectio
   return (
     <Glass as="section" flat className="w-refusal" aria-label="Couldn’t be saved">
       <h2>{change.kind === "addItem" ? change.entry.name : (item?.name ?? "An item that is no longer here")}</h2>
+      {item && <p className="g-dim">{item.room}</p>}
       <p>{change.problem}</p>
       <p className="g-dim">{edit ? "You entered: " : ""}{describe(change)}</p>
       <div className="w-two">

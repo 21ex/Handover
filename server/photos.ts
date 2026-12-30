@@ -135,7 +135,7 @@ export class PhotoFiles {
   async read(file: string): Promise<{ data: Buffer; type: string }> {
     const kind = SAFE_NAME.exec(file)?.[1] as Kind | undefined;
     const data = kind && (await readFile(path.join(this.folder, file)).catch(() => null));
-    if (!data) throw new Problem("This photo isn’t here any more.", 404);
+    if (!data) throw new Problem("This photo isn’t here any more. Reload the page to see what is there now.", 404);
     return { data, type: MIME[kind] };
   }
 

@@ -22,6 +22,7 @@
   .rep-about { display: block; color: var(--ink-2); font: var(--t-small); }
   .rep-ask + .rep-ask { margin-top: var(--s-5); }
   .rep-ask h3 { padding-bottom: var(--s-1); color: var(--ink-2); font: var(--t-small-name); }
+  .rep-ways { margin-top: var(--s-4); } .rep-ways > .g-go { flex-basis: 130px; }
   .rep-said { margin-top: var(--s-2); color: var(--ink-2); font: var(--t-small); overflow-wrap: anywhere; }
   .rep-said:empty { display: none; }
   .rep-trouble { margin: var(--s-4) 0 0; padding: var(--s-4); border-radius: var(--r-card); }

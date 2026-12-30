@@ -59,7 +59,7 @@ function Photos({ inspection, item, ai, more }: { inspection: Inspection; item: 
   const again = more && ready && (c || slow) && <button type="button" className="rv-text" aria-disabled={busy || undefined} onClick={() => void act(() => actions.checkPhotos(inspection.id, item.id))}>{busy ? "Comparing" : "Compare again"}</button>;
   let found: ReactNode;
   if (!c) found = <p>{slow ? "AI hasn’t compared them yet." : "AI is comparing them."}</p>;
-  else if (c.status === "failed") found = <p>{c.mismatch || "AI didn’t compare them."}</p>;
+  else if (c.status === "failed") found = <p>{c.mismatch || "AI didn’t compare them. Compare the photos yourself, or ask again."}</p>;
   else found = <>
     {c.sameView !== "yes" && <p>{c.sameView === "no" ? "They don’t show the same view." : "They only partly show the same view."}</p>}
     {c.differences.length > 0 ? <ul>{c.differences.map((d, x) => <li key={x}><Said>{d.what}</Said>{more && d.where && <small> <Said>{d.where}</Said></small>}{!d.alsoInNote && <em>Not in the note</em>}</li>)}</ul> : c.sameView !== "no" && <p>No clear difference.</p>}

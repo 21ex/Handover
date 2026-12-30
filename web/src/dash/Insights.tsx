@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Problem } from "../desk/Page.tsx";
-import { Bars, barsTable, ChartCard, kindsIn, RatingColumns } from "./charts.tsx";
-import { agreement, byRating, byRoom, byTrade, mostOften } from "./data.ts";
+import { Bars, barsTable, ChartCard, kindsIn, NO_PAIR, ratedWords, RatingColumns } from "./charts.tsx";
+import { agreement, byRating, byRoom, byTrade, mostOften, ratedTwice } from "./data.ts";
 import { DashPage } from "./Shell.tsx";
 import { useApartments } from "./useApartments.ts";
 
@@ -10,7 +10,7 @@ export default function Insights(_: { id: string; room?: string }) {
   const { all, problem } = useApartments();
   const n = useMemo(() => {
     const list = all ?? [], items = list.flatMap((i) => i.items);
-    return { rooms: byRoom(list), trades: byTrade(list), often: mostOften(list), ratings: byRating(items), ai: agreement(list), checked: items.some((i) => i.moveOut.status !== "todo") };
+    return { rooms: byRoom(list), trades: byTrade(list), often: mostOften(list), ratings: byRating(items), twice: ratedTwice(items).length, ai: agreement(list) };
   }, [all]);
   const none = "Nothing checked yet.";
   return (
@@ -24,7 +24,7 @@ export default function Insights(_: { id: string; room?: string }) {
             <ChartCard title="AI suggestions people kept" legend={kindsIn(n.ai.byLabel)} table={barsTable(n.ai.byLabel, "AI suggested")} empty={n.ai.total ? "" : "Nobody has decided on a suggestion yet."} aside={n.ai.total > 0 ? <span className="d-dim">{n.ai.kept} of {n.ai.total}</span> : undefined}><Bars bars={n.ai.byLabel} /></ChartCard>
           </div>
           <div>
-            <ChartCard title="Ratings" legend={[{ key: "before", name: "Move-in" }, { key: "after", name: "Move-out" }]} table={{ head: ["Rating", "Move-in", "Move-out"], rows: n.ratings.map((r) => [`${r.rating} ${r.word}`, r.moveIn, r.moveOut]) }} empty={n.checked ? "" : none}><RatingColumns ratings={n.ratings} /></ChartCard>
+            <ChartCard title="Ratings" legend={[{ key: "before", name: "Move-in" }, { key: "after", name: "Move-out" }]} table={{ head: ["Rating", "Move-in", "Move-out"], rows: n.ratings.map((r) => [`${r.rating} ${r.word}`, r.moveIn, r.moveOut]) }} empty={n.twice ? "" : NO_PAIR} aside={n.twice > 0 && <span className="d-dim">{ratedWords(n.twice)}</span>}><RatingColumns ratings={n.ratings} /></ChartCard>
             <ChartCard title="Got worse most often" table={barsTable(n.often, "Item")} empty={n.often.length ? "" : none}><Bars bars={n.often} /></ChartCard>
           </div>
         </div>

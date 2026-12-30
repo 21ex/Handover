@@ -38,7 +38,7 @@ export async function checkPhotos(item: Item, read: (p: Photo) => Promise<Buffer
       }
     }
   } catch {
-    return failed("One of the photos couldn’t be opened.");
+    return failed("One of the photos couldn’t be opened. Add it again, then ask again.");
   }
   const facts = { item: item.name, room: item.room, moveInNote: item.moveIn.note.trim() || null, moveOutNote: item.moveOut.note.trim() || null };
   content.push({ type: "text", text: `${asData("notes", facts)}\n\nCompare the photos.` });

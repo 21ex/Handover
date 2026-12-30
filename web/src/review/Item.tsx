@@ -10,7 +10,7 @@ import { canBeNothing, type Go } from "./act.ts";
 import { Pictures, RatingTags } from "./Pictures.tsx";
 import type { Say } from "./suggest.ts";
 import { useAfter } from "./useReview.ts";
-import { aiLine, nothingNew, ratingsLine, standing, type AiLine, type Chosen } from "./words.ts";
+import { aiLine, nothingNew, ratingsLine, reasonOf, standing, type AiLine, type Chosen } from "./words.ts";
 
 export interface ItemProps {
   inspection: Inspection;
@@ -70,6 +70,7 @@ function Words({ inspection, item, say, chosen, slow, cleared, wide, onAi, onNot
   const before = item.moveIn.note.trim();
   const none = standing(item);
   const twins = inspection.items.filter((i) => i.name === item.name && i.room === item.room).length > 1;
+  const ai = reasonOf(say);
   const said = written || (before ? `Was: ${before}` : ratingsLine(item));
   return (
     <div className="rv-words">
@@ -79,6 +80,7 @@ function Words({ inspection, item, say, chosen, slow, cleared, wide, onAi, onNot
         {!none && line && <span className="rv-ai" data-busy={say.state === "waiting" && !slow && !chosen ? true : undefined}><AiTag onPress={onAi}>{line.live || line.under ? <><span className="sr-only">{line.text} {line.under}</span><span aria-hidden>Why?</span></> : line.text}</AiTag></span>}
       </header>
       <div className="g-line">{none && <p className="rv-none">{none}</p>}<button type="button" className="rv-note" aria-haspopup="dialog" aria-label={`Both notes. ${said}`} onClick={onNotes} dir="auto">{said}</button></div>
+      {ai && <p className="rv-why"><span className="rv-why-in"><b>{ai.differ ? "" : "AI: "}</b>{(ai.differ || ai.why).replace(/(\p{L})'(\p{L})/gu, "$1’$2")}</span>{ai.quotes.length > 0 && <span className="rv-why-in" dir="auto">From the note{ai.quotes.length > 1 && "s"}: {ai.quotes.map((q, n) => <span key={n}>{n > 0 && ", "}<q>{q.said}</q>{q.when === "move-in" && " (move-in)"}</span>)}</span>}</p>}
       {wide && written && before && <p className="rv-was" dir="auto">Move-in: {before}</p>}
       {cleared && !chosen && <p className="rv-cleared" role="status">{cleared}</p>}
     </div>

@@ -75,7 +75,7 @@ function explain(error: unknown): Extract<Answer<never>, { ok: false }> {
   if (error instanceof Anthropic.APIConnectionError) return { ok: false, problem: "unreachable", why: WHY.unreachable };
   if (error instanceof Anthropic.APIError) {
     if (error.status === 402 || /credit balance/i.test(error.message)) return { ok: false, problem: "sign_in", why: WHY.billing };
-    if (error.status === 404) return { ok: false, problem: "refused", why: "The model named in AI_MODEL wasn’t found." };
+    if (error.status === 404) return { ok: false, problem: "refused", why: "The model named in AI_MODEL wasn’t found. Correct the name in .env, then restart." };
     return { ok: false, problem: "refused", why: WHY.request };
   }
   // The SDK found no key, or a saved sign-in it can't use any more.

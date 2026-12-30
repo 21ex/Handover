@@ -29,8 +29,9 @@ function Result({ half: { labels, cases } }: { half: Half }) {
   return (
     <>
       <div className="g-stage acc-stage"><div className="acc-tower" aria-hidden>{tested.map((c, n) => <i key={n} data-on={c.outcome === "right" || undefined} style={{ animationDelay: `${n * 22}ms` }} />)}</div></div>
-      <Panel title={`${labels.right} of ${labels.total} right`} line="Made-up items. Real ones may be harder.">
-        <p className="acc-rule"><span>Simple rule</span><b>{best.right} of {labels.total}</b></p>
+      <Panel title={`${labels.right} of ${labels.total} right`} line={`We tested it on ${labels.total} made-up notes. ${labels.right === labels.total ? "Each square is one note it labelled correctly." : "Each square is one note. The bright ones it labelled correctly."}`}>
+        <p className="acc-more">Real notes may be harder. A simple rule without AI got {best.right} of {labels.total} right.</p>
+        <p className="acc-more">The AI is sent each item’s name, room, age, ratings, notes and photos, and any floor plan or spoken words you give it. A person decides every label.</p>
       </Panel>
     </>
   );

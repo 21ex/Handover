@@ -11,8 +11,8 @@ import { go } from "../router.ts";
 import { nextStep, Steps } from "../steps.tsx";
 import { actions, useInspection } from "../store.ts";
 import { Link } from "../ui.tsx";
-import { Bars, barsTable, ChartCard, kindsIn, RatingColumns } from "./charts.tsx";
-import { byRating, byRoom, byTrade } from "./data.ts";
+import { Bars, barsTable, ChartCard, kindsIn, NO_PAIR, ratedWords, RatingColumns } from "./charts.tsx";
+import { byRating, byRoom, byTrade, ratedTwice } from "./data.ts";
 import { Inspector } from "./Inspector.tsx";
 import { PlanPicture, PlanSheet } from "./Plan.tsx";
 import { DashPage } from "./Shell.tsx";
@@ -51,7 +51,7 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
   const s = summarize(items);
   const clean = rooms.filter((r) => r.lit && !all.some((m) => m.item.room === r.name)).length;
   const dates = [inspection.building, inspection.moveInDate && `in ${day(inspection.moveInDate)}`, inspection.moveOutDate && `out ${day(inspection.moveOutDate)}`].filter(Boolean).join(" · ");
-  const roomBars = byRoom([inspection]), tradeBars = byTrade([inspection]), ratings = byRating(items);
+  const roomBars = byRoom([inspection]), tradeBars = byTrade([inspection]), ratings = byRating(items), twice = ratedTwice(items).length;
 
   return (
     <DashPage
@@ -100,7 +100,7 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
         <ChartCard title="By room" legend={kindsIn(roomBars)} table={barsTable(roomBars, "Room")} empty={all.length ? "" : s.entered ? "Nothing marked in any room." : "Nothing checked yet."} aside={clean > 0 && all.length > 0 ? <span className="d-dim">{clean} clean</span> : undefined}>
           <Bars bars={roomBars} openName={room} onOpen={(name) => { setRoom(name === room ? "" : name); if (desk) document.querySelector(".d-map")?.scrollIntoView({ block: "center" }); }} />
         </ChartCard>
-        <ChartCard title="Ratings" legend={[{ key: "before", name: "Move-in" }, { key: "after", name: "Move-out" }]} table={{ head: ["Rating", "Move-in", "Move-out"], rows: ratings.map((r) => [`${r.rating} ${r.word}`, r.moveIn, r.moveOut]) }}>
+        <ChartCard title="Ratings" legend={[{ key: "before", name: "Move-in" }, { key: "after", name: "Move-out" }]} table={{ head: ["Rating", "Move-in", "Move-out"], rows: ratings.map((r) => [`${r.rating} ${r.word}`, r.moveIn, r.moveOut]) }} empty={twice ? "" : NO_PAIR} aside={twice > 0 && <span className="d-dim">{ratedWords(twice)}</span>}>
           <RatingColumns ratings={ratings} />
         </ChartCard>
         <ChartCard title="Jobs by trade" table={barsTable(tradeBars, "Trade")} empty={tradeBars.length ? "" : "Nothing to fix so far."} aside={tradeBars.length > 0 ? <Link to={`/i/${id}/fix`} className="d-text">Fix list</Link> : undefined}>

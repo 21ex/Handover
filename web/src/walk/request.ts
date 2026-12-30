@@ -5,7 +5,7 @@ export class NoSignal extends Error {
     super(
       typeof navigator !== "undefined" && navigator.onLine === false
         ? "No signal. Try again when you’re back online."
-        : "Can’t reach the server. Check your connection and try again.",
+        : "Can’t reach Handover. Check the Wi-Fi and that Handover is running on the computer, then try again.",
     );
   }
 }
@@ -68,11 +68,11 @@ export async function request<T>(method: string, path: string, body?: unknown, o
     setSignal(true);
     throw new Refused(data.error, res.status, res.status < 500 && ![408, 425, 429].includes(res.status));
   }
-  if (res.status === 413) throw new Refused("This photo is too large for the server.", 413, true);
+  if (res.status === 413) throw new Refused("This file is too large to send. Choose a smaller one.", 413, true);
   // A Wi-Fi login page or a proxy answered, not Handover.
   if (res.ok || res.status >= 500) {
     setSignal(false);
     throw new NoSignal();
   }
-  throw new Refused("Something went wrong. Try again.", res.status, false);
+  throw new Refused("That didn’t go through. Reload the page and try again.", res.status, false);
 }

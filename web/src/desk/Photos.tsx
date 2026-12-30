@@ -113,7 +113,7 @@ export function PhotoViewer({ item, dates, start, onClose, onRemove, onEarlier, 
   return (
     <dialog ref={dialog} className="g-viewer" aria-labelledby={title} onClose={onClose} onKeyDown={(e) => { e.stopPropagation(); /* a key pressed here never decides the item behind it */ (e.key === "ArrowLeft" ? onEarlier : e.key === "ArrowRight" ? onLater : undefined)?.(); }}>
       <header>
-        <h2 id={title}>{item.name}</h2>
+        <h2 id={title}>{item.name} <small>{item.room}</small></h2>
         {removable && !asking && <button type="button" className="g-round g-plain" aria-label="Remove this photo" title="Remove this photo" onClick={() => setAsking(true)}><Glyph name="trash" /><span>Remove</span></button>}
         {(onEarlier || onLater) && <>
           <button type="button" className="g-round g-plain" aria-label="Item before" title="Item before" aria-disabled={!onEarlier || undefined} onClick={onEarlier}><Glyph name="back" /><span>Before</span></button>

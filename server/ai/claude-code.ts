@@ -59,7 +59,7 @@ export function askClaudeCode<T>(request: Ask<T> & { model: string }): Promise<A
       children.delete(child);
       resolve(answer);
     };
-    child.on("error", () => finish({ ok: false, problem: "unreachable", why: "Claude Code couldn’t be started on this computer." }));
+    child.on("error", () => finish({ ok: false, problem: "unreachable", why: "Claude Code couldn’t be started on this computer. Check that it is installed, then try again." }));
     child.stdout.setEncoding("utf8").on("data", (chunk: string) => (output += chunk));
     child.on("close", () => finish(timedOut ? { ok: false, problem: "timeout", why: WHY.timeout } : readOutput(output, request.schema)));
     child.stdin.on("error", () => {}); // it can close early; the result line says why

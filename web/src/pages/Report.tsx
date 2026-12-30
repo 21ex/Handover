@@ -9,7 +9,7 @@ import { day, fromTo, plainError } from "../desk/format.ts";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
 import { Dock, GoButton, MenuSheet, Panel, ReadAloud, RoundButton, Screen, Sheet, SheetRow, TopBar, useBackCloses, useModal, useWide, WaitScreen } from "../kit/index.tsx";
 import { reviewPath } from "../router.ts";
-import { STEPS } from "../steps.tsx";
+import { checkedWords, STEPS } from "../steps.tsx";
 import { actions, useInspection } from "../store.ts";
 
 export default function Report({ id }: { id: string; room?: string }) {
@@ -59,7 +59,7 @@ export function spokenReport({ unit, building, items }: Inspection): string {
   const labels = countTones(marksOf(items)).filter((t) => t.tone === "damage" || t.tone === "maintenance" || t.tone === "wear");
   return [
     `${[unit, building].filter(Boolean).join(", ") || "This apartment"}.`,
-    s.entered < s.total ? `${s.entered} of ${n(s.total, "item")} checked so far.` : `${n(s.total, "item")} checked.`,
+    `${checkedWords(items)}.`,
     s.worse ? `${s.worse} got worse.` : "Nothing got worse.",
     labels.length ? `${labels.map((t) => `${t.count} ${labelName(t.tone as Label).toLowerCase()}`).join(", ")}.` : "",
     s.decided < s.toDecide ? `${n(s.toDecide - s.decided, "change")} still to decide.` : "",
@@ -226,7 +226,6 @@ function Finished({ inspection, stale }: Says) {
 
   const extra = (close: () => void) => (
     <>
-      <SheetRow icon="print" onPress={() => { close(); print(); }}>Print</SheetRow>
       <SheetRow icon="download" onPress={() => { close(); void run("html"); }}>Save as web page</SheetRow>
       <SheetRow icon="again" onPress={() => { close(); void reopenIt(); }}>Reopen</SheetRow>
     </>
@@ -234,7 +233,7 @@ function Finished({ inspection, stale }: Says) {
   return (
     <>
       <Shell
-        inspection={inspection} stale={stale} title="Finished" line={day(inspection.finishedAt)} onOpen={() => setOpen("read")} beside={<Preview inspection={inspection} frame={frame} />} menu={wide ? undefined : extra}
+        inspection={inspection} stale={stale} title="Report finished" line={`${day(inspection.finishedAt)}. Download it, print it, or go to the fix list.`} onOpen={() => setOpen("read")} beside={<Preview inspection={inspection} frame={frame} />} menu={wide ? undefined : extra}
         dock={trouble?.kind === "pdf" ? (
           <Dock>
             <RoundButton big name="Try the PDF again" icon="again" busy={making === "pdf"} onPress={() => run("pdf")} />
@@ -247,6 +246,10 @@ function Finished({ inspection, stale }: Says) {
           </Dock>
         )}
       >
+        <div className="g-two-ways rep-ways">
+          <GoButton quiet icon={null} first="print" onPress={print}>Print</GoButton>
+          <GoButton quiet icon={null} first="maintenance" to={`/i/${inspection.id}/fix`}>Fix list</GoButton>
+        </div>
         <p className="rep-said" role="status">{making === "html" ? "Making the web page" : said}</p>
         <Problem>{reopen.problem}</Problem>
         {trouble && <p className="rep-trouble g-glass flat" role="alert">{trouble.why}</p>}

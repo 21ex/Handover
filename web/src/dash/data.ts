@@ -26,8 +26,11 @@ export const byRoom = (all: Inspection[]): Bar[] => roomNames(all).map((room) =>
   return bar(room, TONES.map((t) => ({ key: t.tone, name: t.name, n: items.filter((i) => toneNow(i) === t.tone).length })));
 });
 
-/** How many items had each rating, at move-in and at move-out. */
-export const byRating = (items: Item[]) => RATINGS.map((r) => ({
+/** Only these can be compared: rated at move-in and again at move-out. */
+export const ratedTwice = (items: Item[]) => items.filter((i) => i.moveIn.rating !== null && i.moveOut.rating !== null);
+
+/** How many items had each rating at move-in and at move-out, counting the same items both times. */
+export const byRating = (all: Item[], items = ratedTwice(all)) => RATINGS.map((r) => ({
   rating: r.value, word: r.word,
   moveIn: items.filter((i) => i.moveIn.rating === r.value).length,
   moveOut: items.filter((i) => i.moveOut.rating === r.value).length,

@@ -199,7 +199,8 @@
   .d-table tr[data-open] { box-shadow: inset 3px 0 0 var(--pick); }
   .d-table tbody th { font: var(--t-row-name); }
   .d-table tbody th :is(a, button) { display: inline-block; min-height: 44px; padding: 9px 0; font: inherit; text-decoration: none; }
-  .d-table tbody th small { display: block; max-width: min(44ch, 24vw); overflow: hidden; color: var(--ink-2); font: var(--t-small); text-overflow: ellipsis; white-space: nowrap; }
+  .d-table tbody th small { display: block; color: var(--ink-2); font: var(--t-small); overflow-wrap: anywhere; }
+  .d-table tbody th small.d-where { display: none; }
   .d-table [data-col="number"] { width: 1%; color: var(--ink-2); font-variant-numeric: tabular-nums; }
   .d-table td:is([data-col="change"], [data-col="trade"], [data-col="room"]) { color: var(--ink-2); } .d-table [data-col="room"] { white-space: nowrap; } .d-table td[data-worse] { color: var(--ink); }
   .d-tag { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -280,9 +281,9 @@
   }
   @media screen and (max-width: 699px) {
     .d-table :is([data-col="room"], [data-col="trade"], [data-col="photos"], [data-col="change"], [data-col="number"]) { display: none; }
-    .d-table tbody th small { max-width: 40vw; }
+    .d-table tbody th small.d-where { display: block; }
     .d-table :is(th, td) { padding: 10px 6px; }
-    .d-tag { font-size: 0; gap: 0; }
+    .d-table .d-tag { white-space: normal; }
   }
 }
 @layer print { @media print { .d-app { display: block; } .d-nav, .d-actions, .d-tools { display: none; } } }

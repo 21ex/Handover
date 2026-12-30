@@ -42,7 +42,7 @@ function Table({ inspection, itemId }: { inspection: Inspection; itemId: string 
   return (
     <DashPage
       title="All items" todo="Search or sort. Press an item to open it." name={`All items · ${inspection.unit}`} inspection={inspection} line={shown.length === inspection.items.length ? `${shown.length} items` : `${shown.length} of ${inspection.items.length} items`}
-      actions={<a className="d-btn" href={`/api/inspections/${inspection.id}/items.csv`} download><Glyph name="download" />Export</a>}
+      actions={<a className="d-btn" href={`/api/inspections/${inspection.id}/items.csv`} download><Glyph name="download" />Download for Excel</a>}
     >
       <div className="d-tools">
         <SearchBox value={filter.text} onChange={(text) => set({ text })} name="Search items and notes" />
@@ -75,7 +75,7 @@ function Line({ item, open, onOpen }: { item: Item; open: boolean; onOpen: () =>
   return (
     <tr data-open={open || undefined} onClick={(e) => { if (!(e.target as Element).closest("button")) onOpen(); }}>
       <td data-col="number">{item.number}</td>
-      <th scope="row" data-col="name"><button type="button" aria-expanded={open} onClick={onOpen}>{item.name}</button><small dir="auto">{item.moveOut.note || item.moveOut.notCheckedReason}</small></th>
+      <th scope="row" data-col="name"><button type="button" aria-expanded={open} onClick={onOpen}>{item.name}</button><small className="d-where">{item.room}</small><small dir="auto">{item.moveOut.note || item.moveOut.notCheckedReason}</small></th>
       <td data-col="room">{item.room}</td>
       <td data-col="moveIn"><RatingDot rating={item.moveIn.rating} /></td>
       <td data-col="moveOut">{change === "to_do" ? <span className="d-dim" aria-label="Not checked yet">–</span> : <RatingDot rating={item.moveOut.rating} />}</td>

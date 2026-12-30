@@ -76,7 +76,7 @@ function Changes({ inspection, itemId, stale }: { inspection: Inspection; itemId
       side={<div className="rv-side"><h2>{listTitle(inspection)}</h2><List {...list} onOpen={(i) => r.open(i)} /></div>}
     >
       {stale && <p className="rv-alert" role="status">{stale} This may be out of date.</p>}
-      {failed && <p className="rv-alert" role="alert"><span><b>{failed.name}</b> isn’t saved.</span><button type="button" className="rv-text" onClick={() => r.retry(failed)}>Try again</button></p>}
+      {failed && <p className="rv-alert" role="alert"><span><b>{failed.name}</b> ({failed.room}) isn’t saved.</span><button type="button" className="rv-text" onClick={() => r.retry(failed)}>Try again</button></p>}
       {item && say && way ? (
         <div className="rv-touch" onPointerDown={r.touched}>
           <ItemView

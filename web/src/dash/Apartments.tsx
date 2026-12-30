@@ -8,6 +8,7 @@ import { Key } from "../floor/Key.tsx";
 import { Glyph, UnsafeTag } from "../kit/index.tsx";
 import { DeleteSheet, EMPTY, nameOf, roomsOf, useLoadFile } from "../pages/Home.tsx";
 import { go } from "../router.ts";
+import { checkedWords } from "../steps.tsx";
 import { photoUrl } from "../store.ts";
 import { Link } from "../ui.tsx";
 import { Split } from "./charts.tsx";
@@ -116,7 +117,7 @@ function Line({ inspection, shown, onShow, onDelete }: { inspection: Inspection;
     <tr onClick={(e) => { if (!(e.target as Element).closest("button, a")) open(); }}>
       <th scope="row"><Link to={spotPath(inspection.id)}>{nameOf(inspection)}</Link><small>{inspection.building}</small></th>
       <td><span className="d-stage" data-stage={stage}>{STAGES.find((x) => x.value === stage)!.name}{stage === "decide" && ` ${s.toDecide - s.decided}`}</span></td>
-      <td><span className="d-prog"><i className="d-meter" aria-hidden><i style={{ scale: `${s.total ? s.entered / s.total : 0} 1` }} /></i>{s.entered} of {s.total}</span></td>
+      <td><span className="d-prog"><i className="d-meter" aria-hidden><i style={{ scale: `${s.total ? s.entered / s.total : 0} 1` }} /></i>{checkedWords(inspection.items)}</span></td>
       <td>{tones.length > 0 ? <Split parts={tones.map((t) => ({ key: t.tone, n: t.count }))} says={tones.map((t) => `${t.count} ${t.name.toLowerCase()}`).join(", ")} /> : <span className="d-dim">None yet</span>}</td>
       <td>{day(inspection.moveOutDate)}</td>
       <td className="d-row-do">

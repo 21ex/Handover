@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agreement, attention, byRating, byRoom, byTrade, filterItems, mostOften, NO_FILTER, photoItems, sortItems, sortPhotos, stageOf, totals } from "../web/src/dash/data.ts";
+import { agreement, attention, byRating, byRoom, byTrade, filterItems, mostOften, NO_FILTER, photoItems, ratedTwice, sortItems, sortPhotos, stageOf, totals } from "../web/src/dash/data.ts";
 import type { Inspection, Item, Label, Rating } from "../shared/types.ts";
 
 const thing = (number: number, was: Rating | null, now: Rating | null, more: Partial<Item> = {}): Item => ({
@@ -25,10 +25,12 @@ describe("the dashboard's numbers", () => {
     expect(byRoom([place(items)]).map((b) => [b.name, b.total])).toEqual([["Hall", 0], ["Kitchen", 5]]);
     expect(byRoom([place(items)])[1]!.parts.map((p) => [p.key, p.n])).toEqual([["damage", 1], ["wear", 2], ["gap", 1], ["open", 1]]);
   });
-  it("never counts a missing rating as a rating", () => {
-    const r = byRating(items);
-    expect(r.reduce((n, x) => n + x.moveIn, 0)).toBe(6);
-    expect(r.reduce((n, x) => n + x.moveOut, 0)).toBe(6);
+  it("only counts items rated on both dates, the same ones each time", () => {
+    const r = byRating(items), both = ratedTwice(items).length;
+    expect(both).toBe(items.filter((i) => i.moveIn.rating !== null && i.moveOut.rating !== null).length);
+    expect(both).toBeLessThan(items.length);
+    expect(r.reduce((n, x) => n + x.moveIn, 0)).toBe(both);
+    expect(r.reduce((n, x) => n + x.moveOut, 0)).toBe(both);
   });
   it("only judges AI where it suggested something and a person answered", () => {
     expect(agreement(all)).toMatchObject({ total: 2, kept: 1 });

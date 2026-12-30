@@ -129,12 +129,12 @@ export async function ask<T>(request: Ask<T>): Promise<Answer<T>> {
 export const WHY = {
   sign_in_key: "The Anthropic API key or sign-in wasn’t accepted. Check .env, then restart.",
   sign_in_code: "Claude Code isn’t signed in on this computer. Open it and sign in, then try again.",
-  billing: "The Anthropic account has no credit left for this.",
+  billing: "The Anthropic account can’t be used right now. Choose the labels yourself, or check the account.",
   busy: "Claude is busy or the usage limit was reached. Try again in a few minutes.",
   timeout: "Claude took too long to answer. Try again.",
-  refused: "Claude declined to answer this one.",
+  refused: "Claude declined to answer this one. Choose the label yourself.",
   bad_answer: "Claude’s answer wasn’t in a form the tool could read. Try again.",
   too_long: "Claude’s answer was cut off. Try again with less text.",
   unreachable: "Claude couldn’t be reached. Check the internet connection and try again.",
-  request: "Claude couldn’t use this request.",
+  request: "Claude couldn’t use this request. Try again, or choose the label yourself.",
 } as const;

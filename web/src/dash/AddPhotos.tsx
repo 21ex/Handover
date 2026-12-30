@@ -144,7 +144,7 @@ function Which({ photo, left, last, inspection, onSave, onSkip, onRemove }: {
   return (
     <section ref={box} className="d-card d-which" aria-labelledby="which">
       <header><div><h2 id="which">Which item is this?</h2><p>{left} {plural(left, "photo")} left to place. Not saved yet.</p></div></header>
-      <div className="d-which-pic">{unseen ? <p>This picture can’t be shown.</p> : <img src={photo.url} alt={photo.file.name} onError={() => setUnseen(true)} />}<small>{photo.file.name}</small></div>
+      <div className="d-which-pic">{unseen ? <p>This picture can’t be shown. Press Remove, then choose another.</p> : <img src={photo.url} alt={photo.file.name} onError={() => setUnseen(true)} />}<small>{photo.file.name}</small></div>
       <div className="d-which-ask">
         {(when || room) && (
           <ul className="d-which-so" aria-label="Your answers">

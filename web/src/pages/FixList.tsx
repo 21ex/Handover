@@ -6,7 +6,7 @@ import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
 import { lightOfAll } from "../art/index.tsx";
 import { FloorMap } from "../floor/FloorMap.tsx";
-import { Dock, Glass, Glyph, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, useWide, WaitScreen } from "../kit/index.tsx";
+import { Dock, Glass, Glyph, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, WaitScreen } from "../kit/index.tsx";
 import { actions, photoUrl, useInspection } from "../store.ts";
 import { STEPS } from "../steps.tsx";
 import { nameOf, roomsOf } from "./Home.tsx";
@@ -47,7 +47,6 @@ type Open = { what: "menu" | "trades" } | { what: "trade" | "photo"; id: string 
 function Fixes({ inspection, stale }: { inspection: Inspection; stale: string }) {
   const [open, setOpen] = useState<Open>(null);
   const [only, setOnly] = useState<Trade | null>(null);
-  const wide = useWide();
   const s = summarize(inspection.items);
   const all = fixList(inspection.items);
   const unsafe = all.filter(isUnsafe).length;
@@ -76,7 +75,7 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
       {trades.map((t) => {
         const n = all.filter((i) => i.trade === t.value).length;
         return (
-          <button key={t.value} type="button" aria-pressed={only === t.value} aria-label={`${t.name}, ${n} ${plural(n, "job")}`} onClick={() => { setOnly(only === t.value ? null : t.value); if (!wide) document.querySelector("dialog.g-sheet")?.dispatchEvent(new Event("cancel", { cancelable: true })); }}>
+          <button key={t.value} type="button" aria-pressed={only === t.value} aria-label={`${t.name}, ${n} ${plural(n, "job")}`} onClick={() => { setOnly(only === t.value ? null : t.value); document.querySelector("dialog.g-sheet")?.dispatchEvent(new Event("cancel", { cancelable: true })); }}>
             <TradeIcon trade={t.value} /><span>{t.name}</span><b>{n}</b>
           </button>
         );
@@ -93,11 +92,10 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
 
   return (
     <Screen
-      className="fix" title={title} top={top} sideName="Trades" light={lightOfAll(roomsOf(inspection))}
-      side={<div className="fix-side">{head}{filter}</div>}
-      dock={all.length > 0 ? <Dock>{!wide && filter && <RoundButton big name="Show one trade" icon="filter" on={only !== null} onPress={() => setOpen({ what: "trades" })} />}<RoundButton big name="Print" icon="print" onPress={() => print()} /><GoButton icon={null} href={`/api/inspections/${inspection.id}/fix-list.csv`}>Export</GoButton></Dock> : undefined}
+      className="fix" title={title} top={top} light={lightOfAll(roomsOf(inspection))}
+      dock={all.length > 0 ? <Dock>{filter && <RoundButton big name="Show one trade" icon="filter" on={only !== null} onPress={() => setOpen({ what: "trades" })} />}<RoundButton big name="Print" icon="print" onPress={() => print()} /><GoButton icon={null} href={`/api/inspections/${inspection.id}/fix-list.csv`}>Download for Excel</GoButton></Dock> : undefined}
     >
-      {!wide && head}
+      {head}
       {stale && <p className="fix-line" role="status">{stale} What you see here may be out of date.</p>}
       {[shown.filter(isUnsafe), shown.filter((i) => !isUnsafe(i))].map((jobs, n) => jobs.length > 0 && <ul key={n} className="g-group">
         {jobs.map((i) => <Job key={i.id} item={i} ai={byAi(inspection.id, i)} onTrade={() => setOpen({ what: "trade", id: i.id })} onPhoto={() => setOpen({ what: "photo", id: i.id })} />)}
@@ -119,12 +117,14 @@ function Job({ item, ai, onTrade, onPhoto }: { item: Item; ai: boolean; onTrade:
   return (
     <li className={isUnsafe(item) ? "fix-job unsafe" : "fix-job"}>
       <div className="fix-what">
-        <h2>{item.name}<span className="sr-only">, {item.room}</span></h2>
-        {isUnsafe(item) ? <UnsafeTag>{item.moveOut.note || "Unsafe"}</UnsafeTag> : <p>{item.moveOut.note || item.room}</p>}
+        <h2>{item.name}</h2>
+        <p className="fix-where">{item.room}</p>
+        {isUnsafe(item) ? <UnsafeTag>{item.moveOut.note || "Unsafe"}</UnsafeTag> : item.moveOut.note && <p>{item.moveOut.note}</p>}
       </div>
       {photos[0] && <button type="button" className="fix-photo" aria-label={`Open the photos of ${item.name}`} onClick={onPhoto}><img src={photoUrl(photos[0])} alt="" loading="lazy" /></button>}
-      <button type="button" className="g-round fix-trade" aria-haspopup="dialog" aria-label={`Who should do ${item.name}, ${item.room}: ${tradeName(item.trade)}${ai ? ", AI suggests" : ""}`} onClick={onTrade}>
+      <button type="button" className="fix-trade" data-set={item.trade ? "" : undefined} aria-haspopup="dialog" aria-label={`Who should do ${item.name}, ${item.room}: ${tradeName(item.trade)}${ai ? ", AI suggests" : ""}`} onClick={onTrade}>
         {item.trade ? <TradeIcon trade={item.trade} /> : <Glyph name="plus" />}
+        <span>{item.trade ? tradeName(item.trade) : "Choose trade"}{ai && <small>AI suggests</small>}</span>
       </button>
     </li>
   );

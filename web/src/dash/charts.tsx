@@ -53,6 +53,8 @@ export const barsTable = (bars: Bar[], head: string) => {
   return { head: [head, ...kinds.map(([, n]) => n), ...(kinds.length > 1 ? ["Total"] : [])], rows: bars.map((b) => [b.name, ...kinds.map(([k]) => b.parts.find((p) => p.key === k)?.n ?? 0), ...(kinds.length > 1 ? [b.total] : [])]) };
 };
 /** Upright bars in pairs: how many things had each rating at move-in, and now. */
+export const NO_PAIR = "No item has a rating from both dates yet.";
+export const ratedWords = (n: number) => `${n} ${n === 1 ? "item" : "items"} rated on both dates`;
 export function RatingColumns({ ratings }: { ratings: ReturnType<typeof byRating> }) {
   const most = Math.max(1, ...ratings.flatMap((r) => [r.moveIn, r.moveOut]));
   return (

@@ -54,6 +54,10 @@
   .rv-note { display: -webkit-box; min-height: 48px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .g-line .rv-note { margin: 0; padding: 0; }
   .rv-ai button { min-width: 48px; justify-content: flex-end; }
+  @media screen and (max-height: 820px) { .rv-why + .rv-was { display: none; } }
+  .rv-why { display: grid; gap: 2px; margin: 6px 0 var(--s-3); color: var(--ink); font: var(--t-small); overflow-wrap: anywhere; }
+  .rv-why-in { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .rv-why b { color: var(--ai-word); } .rv-why q { quotes: "“" "”"; color: var(--ai-word); }
   .rv-was { margin-top: 4px; color: var(--ink-2); font: var(--t-small); }
   .rv-cleared { margin-top: 6px; font: var(--t-small); }
 

@@ -128,6 +128,15 @@ export function twoAnswers(s: Suggestion): { said: string; why: string }[] | nul
   return m ? [{ said: m[1]!, why: m[2]! }, { said: m[3]!, why: m[4] ?? "" }] : null;
 }
 
+/** What AI went by, in a line or two under the item. All of it was saved with the suggestion. The rest is behind "Why?". */
+export function reasonOf(say: Say): { why: string; differ: string; quotes: { said: string; when: string }[] } | null {
+  if (say.state !== "agree" && say.state !== "unsure") return null;
+  const { s } = say, two = twoAnswers(s);
+  const differ = two ? `The two AI reads disagree. One says ${lowerFirst(two[0]!.said)}, the other says ${lowerFirst(two[1]!.said)}.` : s.secondRead?.agrees === false ? "The two AI reads disagree." : "";
+  const quotes = s.evidence.filter((e, n, all) => e.quote.trim() && all.findIndex((x) => x.quote === e.quote) === n).slice(0, 2);
+  return { differ, why: differ ? "" : s.reason, quotes: quotes.map((e) => ({ said: e.quote, when: e.when === "moveIn" ? "move-in" : "move-out" })) };
+}
+
 /** What kept a label from being picked, in the words of the check that stopped it. */
 export function heldBack(s: Suggestion): string {
   if (s.secondRead?.agrees === false) return "";
