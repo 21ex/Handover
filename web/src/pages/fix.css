@@ -1,0 +1,42 @@
+@layer legacy {
+.job-what b { font-weight: 600; }
+.sec-head.with-seg { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.fix-group + .fix-group { margin-top: 32px; }
+.fix-group h2 .muted { font-weight: 500; margin-left: 4px; }
+.fix-trade h3 { padding: 16px 16px 4px; font-size: 0.9375rem; }
+.fix-trade h3 .muted { font-weight: 500; margin-left: 2px; }
+.fix-trade + .fix-trade { border-top: 1px solid var(--line); }
+.fix-group ul { margin: 0; padding: 0; list-style: none; }
+.job { display: grid; grid-template-columns: 76px minmax(0, 1fr) minmax(0, 1.5fr) 168px 222px; align-items: center; gap: 4px 18px; padding: 12px 16px; }
+.job + .job { border-top: 1px solid var(--line-soft); }
+.job .thumb { width: 76px; height: 57px; }
+.job-what, .job-state { display: grid; justify-items: start; gap: 2px; }
+.job-note { font-size: 0.9375rem; line-height: 1.45; }
+.job-rate { font-weight: 600; font-size: 0.9375rem; }
+.job-rate.unsafe { color: var(--unsafe); }
+.job-who .field { min-height: 44px; padding-top: 8px; padding-bottom: 8px; font-size: 0.9375rem; }
+@media (max-width: 1160px) {
+  .job { grid-template-columns: 76px minmax(0, 1fr) minmax(0, 1.2fr) 210px; }
+  .job-photo { grid-row: span 2; align-self: start; }
+  .job-state { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .job-note { grid-column: 3; grid-row: 1 / span 2; }
+  .job-who { grid-column: 4; grid-row: 1 / span 2; }
+}
+@media (max-width: 640px) {
+  .job { grid-template-columns: 76px minmax(0, 1fr); gap: 8px 14px; padding: 14px; }
+  .job-photo { grid-row: 1; }
+  .job-what { grid-column: 2; grid-row: 1; align-self: center; }
+  .job-note, .job-state, .job-who { grid-column: 1 / -1; grid-row: auto; }
+  .job-who .field { min-height: 48px; }
+}
+@media print {
+  .job { grid-template-columns: 70px 1fr 1.6fr 130px 130px; break-inside: avoid; padding: 8px 0; }
+  .job-photo, .job-what, .job-note, .job-state, .job-who { grid-column: auto; grid-row: auto; }
+  .job-state { display: grid; }
+  .job .thumb { width: 70px; height: 52px; }
+  .job-who .field { min-height: 0; padding: 0; border: 0; background: none; color: #000; opacity: 1; }
+  .fix-group { break-inside: auto; }
+  .fix-trade h3 { break-after: avoid; }
+  .fix-trade h3 { padding: 12px 0 2px; }
+}
+}

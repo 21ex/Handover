@@ -1,6 +1,5 @@
 import type { Inspection } from "../../../shared/types.ts";
 import { Link } from "../ui.tsx";
-import "./desk.css";
 
 export type DeskView = "record" | "walk" | "review" | "fix" | "report";
 

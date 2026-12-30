@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./styles.css";
+import "./styles/index.css";
 import { usePath } from "./router.ts";
 import Accuracy from "./pages/Accuracy.tsx";
 import FixList from "./pages/FixList.tsx";

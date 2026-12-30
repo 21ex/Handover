@@ -7,7 +7,6 @@ import { DeskPage, Problem, useAct } from "../desk/Page.tsx";
 import { go } from "../router.ts";
 import { actions } from "../store.ts";
 import { Busy, Link } from "../ui.tsx";
-import "./report.css";
 
 export default function Report({ id }: { id: string; room?: string }) {
   return (

@@ -1,3 +1,4 @@
+@layer legacy {
 /* The Report screen. The report itself is a separate white page with its own styles (server/report/style.ts). */
 .rep { display: grid; gap: 20px; }
 .rep .lead { margin-bottom: 4px; }
@@ -41,4 +42,5 @@
   .rep .lead-actions .btn { min-height: 48px; }
   .rep-files { grid-template-columns: 1fr; }
   .rep-thin dd a { min-height: 48px; }
+}
 }

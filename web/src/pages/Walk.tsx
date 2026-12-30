@@ -11,7 +11,6 @@ import { AddItem, RestOfRoom, RoomList } from "../walk/RoomViews.tsx";
 import { resumeTalks } from "../walk/talk.ts";
 import { TalkScreen } from "../walk/TalkScreen.tsx";
 import { isDone, paths, roomsOf, useWhere } from "../walk/where.ts";
-import "../walk/walk.css";
 
 /** The phone side: one apartment, room by room, one item at a time. */
 export default function Walk({ id, room: roomName }: { id: string; room?: string }) {

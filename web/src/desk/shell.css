@@ -1,0 +1,34 @@
+@layer legacy {
+.desk-head { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; min-height: 64px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--line-soft); }
+.desk-head .skip { position: absolute; left: 12px; top: -60px; z-index: 2; padding: 10px 14px; border-radius: var(--radius-s); background: #eef4f9; color: #0b1825; font-weight: 600; }
+.desk-head .skip:focus { top: 10px; }
+.desk-head-where { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+.desk-home { color: var(--text); font-weight: 700; letter-spacing: -0.01em; text-decoration: none; padding: 10px 0; }
+.desk-home:hover { color: var(--ice); }
+.desk-unit { min-width: 0; padding-left: 14px; border-left: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-size: 0.9375rem; }
+.desk-unit b { color: var(--text); font-weight: 600; }
+.desk-head-side { display: flex; justify-content: flex-end; grid-column: 3; }
+.desk-side-link { padding: 10px 0; color: var(--text-2); font-size: 0.875rem; text-decoration: none; white-space: nowrap; }
+.desk-side-link:hover { color: var(--text); text-decoration: underline; }
+@media (max-width: 1080px) {
+  .desk-head { grid-template-columns: minmax(0, 1fr) auto auto; padding: 0 20px; }
+}
+@media (max-width: 860px) {
+  .desk-head { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 4px 16px 10px; }
+  .desk-head-side { grid-column: 2; grid-row: 1; }
+  .desk-head .seg { grid-column: 1 / -1; }
+}
+.desk-main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 32px 24px 96px; }
+.desk-main:focus { outline: none; }
+@media (max-width: 1080px) {
+  .desk-main { padding-left: 20px; padding-right: 20px; }
+}
+@media (max-width: 860px) {
+  .desk-head { position: static; }
+  .desk-main { padding: 20px 16px 72px; }
+}
+@media (max-width: 640px) {
+  .desk-head[data-inside] .desk-head-side { display: none; }
+  .desk-home { padding: 12px 0; }
+}
+}

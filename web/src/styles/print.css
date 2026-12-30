@@ -1,0 +1,11 @@
+@layer legacy {
+@media print {
+  .desk-head { display: none; }
+  body { font-size: 11pt; }
+  .no-print { display: none !important; }
+  .print-only { display: block; }
+  .desk-main { max-width: none; padding: 0; }
+  .card { border: 0; border-top: 1px solid #999; border-radius: 0; }
+  .sec-head { break-after: avoid; }
+}
+}

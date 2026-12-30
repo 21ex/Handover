@@ -1,3 +1,4 @@
+@layer legacy {
 /* The phone side. One column, thumb-sized targets, the main button always in the same place. */
 .walk { --pad: 16px; width: 100%; max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }
 .walk h1 { font-size: 1.5rem; overflow-wrap: anywhere; }
@@ -143,4 +144,5 @@
   .w-line .w-line-tip { grid-column: 2; }
   .w-line .w-line-tools { grid-column: 2; justify-content: flex-end; }
   .w-line .w-sheet-bar { flex-direction: column-reverse; }
+}
 }
