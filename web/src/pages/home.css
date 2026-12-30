@@ -53,6 +53,8 @@
   }
   @media (hover: hover) and (min-width: 700px) { .home-card:hover { translate: 0 -4px; } }
   @media screen and (min-width: 900px) {
+    /* The dark behind the top bar has no hard sides where the page is wider than the column */
+    :is(.home, .rec, .fix, .acc) .g-top::before { inset-inline: -40px; -webkit-mask: linear-gradient(90deg, transparent, black 12%, black 88%, transparent); mask: linear-gradient(90deg, transparent, black 12%, black 88%, transparent); }
     .home .g-top { padding-top: 20px; }
     .home-first .g-main { flex-direction: row; align-items: center; gap: 40px; padding: 0 40px 40px; }
     .home-first .home-start { flex: 1; padding: 0; }
