@@ -1,5 +1,5 @@
 import { changeOf, needsDecision, plural, summarize } from "../../../shared/compare.ts";
-import { labelName, type Decision, type Inspection, type Item, type Label, type Suggestion, type When } from "../../../shared/types.ts";
+import { labelName, type Decision, type Inspection, type Item, type Label, type Suggestion } from "../../../shared/types.ts";
 import { list } from "../desk/format.ts";
 import { ratingWord } from "../ui.tsx";
 import type { Say } from "./suggest.ts";
@@ -53,7 +53,7 @@ export function endOf(inspection: Inspection): End {
   if (s.entered < s.total) return say(`${s.total - s.entered} left to walk`, "walk", counts || "No label to choose yet");
   if (unseen.length === s.total) {
     const reasons = [...new Set(unseen.map((i) => i.moveOut.notCheckedReason.trim()).filter(Boolean))];
-    return say(s.total === 1 ? "Nobody could check it" : `Nobody could check the ${s.total} items`, "walk", reasons.length === 1 ? `“${reasons[0]}”` : "");
+    return say(s.total === 1 ? "Not checked" : `0 of ${s.total} checked`, "walk", reasons.length === 1 ? `“${reasons[0]}”` : "");
   }
   const missed = unseen.length ? `Not checked: ${unseen.length === 1 ? `${unseen[0]!.name} (${unseen[0]!.room})` : n(unseen.length, "item")}` : "";
   if (compared === 0) return say("Nothing to compare", "report", missed, unsafe, unseen.length < s.total ? "No move-in ratings" : "");
@@ -156,12 +156,6 @@ export function heldBack(s: Suggestion): string {
 
 /** "Look closely" becomes "look closely", after "To be sure:". Initials such as "TV" stay as they are. */
 export const lowerFirst = (text: string) => (/^\p{Lu}(?!\p{Lu})/u.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text);
-
-/** AI's quoted words, only when they are a smaller part of the note. Marking all of it would mark nothing. */
-export function quotesToMark(note: string, s: Suggestion | null, when: When): string[] {
-  if (!s) return [];
-  return s.evidence.filter((e) => e.when === when && e.quote.trim().length <= note.trim().length * 0.6).map((e) => e.quote);
-}
 
 /** The line about AI being off never denies suggestions that are on the screen. */
 export function aiOffLine(items: Item[]): string {

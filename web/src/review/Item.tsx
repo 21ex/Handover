@@ -1,17 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { needsDecision } from "../../../shared/compare.ts";
-import { labelName, type Inspection, type Item, type Label, type When } from "../../../shared/types.ts";
+import { LABELS, labelName, type Inspection, type Item, type Label, type When } from "../../../shared/types.ts";
 import { RoomArt } from "../art/index.tsx";
 import { Problem, useAct } from "../desk/Page.tsx";
 import { AiTag, ChoiceTiles, Glyph, GoldButton, UnsafeTag } from "../kit/index.tsx";
 import { actions } from "../store.ts";
-import { Quoted } from "../ui.tsx";
 import { paths } from "../walk/where.ts";
 import { canBeNothing, type Go } from "./act.ts";
 import { Pictures } from "./Pictures.tsx";
 import type { Say } from "./suggest.ts";
 import { useAfter } from "./useReview.ts";
-import { aiLine, nothingNew, quotesToMark, ratingsLine, standing, type AiLine, type Chosen } from "./words.ts";
+import { aiLine, nothingNew, ratingsLine, standing, type AiLine, type Chosen } from "./words.ts";
 
 export interface ItemProps {
   inspection: Inspection;
@@ -62,7 +61,7 @@ export function ItemView(p: ItemProps) {
         <Words key={`words ${item.id}`} {...p} finished={finished} pictured={pictured} unsafe={unsafe} />
         <div className="rv-do" role="group" aria-label={`Your decision for ${item.name}`}>
           {deciding && !finished && <Tiles item={item} say={p.say} chosen={chosen} onPick={p.onPick} />}
-          {finished && chosen && <p className="g-tile rv-final" aria-label={`${chosen.label ? labelName(chosen.label) : nothingNew}. This report is finished.`}><Glyph name={chosen.label ?? "check"} />{chosen.label ? labelName(chosen.label) : nothingNew}</p>}
+          {finished && chosen && <Settled chosen={chosen} />}
           <NextRow {...p} finished={finished} deciding={deciding} key={`next ${item.id}`} />
         </div>
       </article>
@@ -75,7 +74,6 @@ function Words({ inspection, item, say, chosen, slow, cleared, note, onAi, onNot
   const line = lineOf({ say, chosen, slow }, finished);
   const written = item.moveOut.note.trim() || item.moveOut.notCheckedReason.trim();
   const before = item.moveIn.note.trim();
-  const quotes = quotesToMark(written, item.suggestion, "moveOut");
   const [box, over] = useOverflows();
   const [was, wasOver] = useOverflows();
   const none = standing(item);
@@ -90,7 +88,7 @@ function Words({ inspection, item, say, chosen, slow, cleared, note, onAi, onNot
         )}
       </div>
       <h1 id="rv-name" tabIndex={-1} data-size={sizeOf(item.name)} title={item.name.length > 40 ? item.name : undefined} dir="auto">{item.name}</h1>
-      {written && <p className="rv-note" ref={box} dir="auto">{quotes.length ? <Quoted text={written} quotes={quotes} /> : written}</p>}
+      {written && <p className="rv-note" ref={box} dir="auto">{written}</p>}
       {!pictured && <p className="rv-went">{unsafe && `${item.room}, `}{ratingsLine(item)}</p>}
       {before && <p className="rv-was" ref={was} dir="auto"><b>Move-in</b> {before}</p>}
       {(over || wasOver) && <button type="button" className="rv-text" onClick={onNotes}>Read all of it</button>}
@@ -107,6 +105,17 @@ function Tiles({ item, say, chosen, onPick }: Pick<ItemProps, "item" | "say" | "
     <div className="rv-tiles" data-four={four || undefined}>
       <ChoiceTiles chosen={chosen?.label ?? null} suggested={chosen ? chosen.suggested : say.state === "agree" ? say.label : null} decided={chosen !== null} onPick={onPick} />
       {four && <button type="button" className="g-tile g-glass" aria-pressed={chosen !== null && chosen.label === null} onClick={() => onPick(null)}><Glyph name="compare" /><span>{nothingNew}</span></button>}
+    </div>
+  );
+}
+
+/** The same places once the report is finished: only to look at, with the chosen one lit. */
+function Settled({ chosen }: { chosen: Chosen }) {
+  const name = chosen.label ? labelName(chosen.label) : nothingNew;
+  return (
+    <div className="rv-tiles rv-settled" role="img" aria-label={`Chosen: ${name}`}>
+      {chosen.label ? <div className="g-tiles">{LABELS.map((l) => <div key={l.value} className="g-tile" data-chosen={l.value === chosen.label || undefined}><Glyph name={l.value} /><span>{l.name}</span></div>)}</div>
+        : <div className="g-tile" data-chosen><Glyph name="check" /><span>{name}</span></div>}
     </div>
   );
 }
@@ -154,7 +163,8 @@ function Reopen({ inspectionId }: { inspectionId: string }) {
   const { act, busy, problem } = useAct();
   return (
     <>
-      <GoldButton quiet icon={null} first="lock" busy={busy} onPress={() => { void act(() => actions.finish(inspectionId, false)).then((ok) => { if (ok) document.getElementById("rv-name")?.focus({ preventScroll: true }); }); }}>Reopen</GoldButton>
+      <p className="rv-lock"><Glyph name="lock" />Finished</p>
+      <GoldButton quiet icon={null} busy={busy} onPress={() => { void act(() => actions.finish(inspectionId, false)).then((ok) => { if (ok) document.getElementById("rv-name")?.focus({ preventScroll: true }); }); }}>Reopen</GoldButton>
       <Problem>{problem}</Problem>
     </>
   );

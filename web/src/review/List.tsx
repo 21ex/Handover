@@ -22,7 +22,7 @@ function Row({ item, room, choice, open, onOpen }: { item: Item; room: boolean; 
   const state = stateOf(item, choice);
   const under = needsDecision(item) ? (room ? item.room : "") : [room && item.room, why(item)].filter(Boolean).join(", ");
   return (
-    <button type="button" className="rv-row" aria-current={open || undefined} aria-label={[item.name, item.room, why(item), state].filter(Boolean).join(", ")} onClick={onOpen}>
+    <button type="button" className="rv-row" aria-current={open || undefined} aria-label={[item.name, item.room, why(item), state].filter(Boolean).join(". ")} onClick={onOpen}>
       <span><b dir="auto">{item.name}</b>{under && <small dir="auto">{under}</small>}</span>
       {choice?.failed ? <small>Not saved</small> : choice ? <i className="rv-mark" data-chosen><Glyph name={choice.label ?? "check"} /></i> : needsDecision(item) && <i className="rv-mark" />}
     </button>

@@ -4,10 +4,11 @@ import type { Inspection, Item, Rating, Suggestion } from "../shared/types.ts";
 import { goFor, keyMeans, savedWords, tooSoon, type Now } from "../web/src/review/act.ts";
 import { isUnsaved, keep, reasonShown } from "../web/src/review/kept.ts";
 import { firstToOpen, foldedGroups, groupsOf, hold, needsLabelGroups, nextUndecided, orderOf, stepFrom } from "../web/src/review/order.ts";
+import { arrange, EMPTY, GAP, MOST_CUT } from "../web/src/review/pictures.ts";
 import { Saves, type Want } from "../web/src/review/saves.ts";
 import { sayFor } from "../web/src/review/suggest.ts";
 import {
-  aiLine, aiOffLine, alsoLine, clearedBecause, endOf, heldBack, lowerFirst, moveInEvidence, progressOf, quotesToMark, ratingsLine, readsLine, restLine, standing, twoAnswers,
+  aiLine, aiOffLine, alsoLine, clearedBecause, endOf, heldBack, lowerFirst, moveInEvidence, progressOf, ratingsLine, readsLine, restLine, standing, twoAnswers,
 } from "../web/src/review/words.ts";
 
 let count = 0;
@@ -154,7 +155,7 @@ describe("the last screen", () => {
   });
 
   it("never says nothing for something nobody looked at", () => {
-    expect(words(locked)).toBe("Nobody could check the 20 items. “Tenant had changed the lock”");
+    expect(words(locked)).toBe("0 of 20 checked. “Tenant had changed the lock”");
     expect(end(locked).go).toBe("walk");
     expect(end([item(4, 4), item(5, null)]).title).toBe("No label to choose");
     expect(words([item(4, 4), item(5, "todo")])).toBe("1 left to walk. No label to choose yet");
@@ -241,13 +242,6 @@ describe("what AI said, from what was saved", () => {
     const checks = [{ name: "a", passed: true, detail: "" }, { name: "b", passed: false, detail: "No move-in note." }];
     expect(heldBack({ ...base, checks })).toBe("No move-in note.");
     expect(heldBack({ ...base, checks, secondRead: { label: null, mark: null, agrees: false } })).toBe("");
-  });
-
-  it("marks quoted words only when they are part of a note", () => {
-    const s = { ...base, evidence: [{ when: "moveOut" as const, quote: "burn" }] };
-    expect(quotesToMark("Deep burn mark in the middle", s, "moveOut")).toEqual(["burn"]);
-    expect(quotesToMark("burn", s, "moveOut")).toEqual([]);
-    expect(quotesToMark("Deep burn mark in the middle", s, "moveIn")).toEqual([]);
   });
 
   it("never proposes a label from an old, failed or split answer", () => {
@@ -426,5 +420,30 @@ describe("a typed reason", () => {
     expect(clearedBecause(before, { ...x, decision: null, moveOut: { ...x.moveOut, note: "Now worse" } })).toContain("The note changed");
     expect(clearedBecause(before, { ...x, decision: null })).toBe("The label was cleared on another screen. It was Normal wear.");
     expect(clearedBecause(before, x)).toBe("");
+  });
+});
+
+describe("two photos in the space there is", () => {
+  const flat = { width: 1200, height: 900 }, tall = { width: 900, height: 1200 }, strip = { width: 1600, height: 200 };
+
+  it("stacks them on a tall phone and fills the width", () => {
+    expect(arrange({ width: 374, height: 430 }, [flat, flat])).toEqual({ way: "stacked", heights: [212, 212], whole: [false, false] });
+  });
+
+  it("puts them beside each other when there is little height, never cutting off more than allowed", () => {
+    const short = arrange({ width: 374, height: 280 }, [flat, flat]);
+    expect([short.way, short.whole]).toEqual(["beside", [false, false]]);
+    expect(1 - 184.5 / short.heights[0]! / (4 / 3)).toBeLessThanOrEqual(MOST_CUT + 0.01);
+    expect(arrange({ width: 374, height: 430 }, [tall, tall]).way).toBe("beside");
+  });
+
+  it("shows the whole photo where filling would hide too much of it", () => {
+    expect(arrange({ width: 374, height: 430 }, [flat, strip]).whole).toContain(true);
+    expect(arrange({ width: 900, height: 380 }, [flat, tall], true)).toMatchObject({ way: "beside", whole: [false, true] });
+  });
+
+  it("gives a photo the room that a missing one doesn't need", () => {
+    expect(arrange({ width: 374, height: 430 }, [null, flat]).heights).toEqual([EMPTY, 430 - GAP - EMPTY]);
+    expect(arrange({ width: 900, height: 380 }, [null, flat], true).way).toBe("beside");
   });
 });
