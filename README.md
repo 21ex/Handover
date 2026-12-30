@@ -70,7 +70,7 @@ Finding changes, counting, spotting missing ratings and building the report are 
 - The same AI model wrote the test notes and their answers in a separate session, so real notes may be harder.
 - Every first read matched the right answer on the held-back notes, so they don't show how well the second read catches a mistake.
 - One of the 16 marks counts as right through a second accepted answer (N24).
-- **Vague notes, to test the warnings.** A teammate wrote 8 notes that could mean more than one thing, such as "Broken". Run once, the tool warned about 5: it named a second label for 4 and picked no label for 1. It gave no warning on "Does not close properly", "Crack" and "Stuck halfway". ([`eval/unclear-results.json`](eval/unclear-results.json), run again with `npm run eval:unclear`)
+- **Vague notes, to test the warnings.** We took 8 notes from another of our team's builds that could mean more than one thing, such as "Broken". Run once, the tool warned about 5: it named a second label for 4 and picked no label for 1. It gave no warning on "Does not close properly", "Crack" and "Stuck halfway". ([`eval/unclear-results.json`](eval/unclear-results.json), run again with `npm run eval:unclear`)
 
 How the test was made is in [`eval/README.md`](eval/README.md), the numbers are in [`eval/results.md`](eval/results.md), and every answer is in `eval/results.json`. Ask everything again with `npm run eval -- --fresh`.
 
