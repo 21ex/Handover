@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { factsOf } from "../../../shared/compare.ts";
+import { factsOf, needsDecision } from "../../../shared/compare.ts";
 import { labelName, type Inspection, type Item, type Label, type When } from "../../../shared/types.ts";
 import { fromTo, plainError } from "../desk/format.ts";
 import { useAct, useHealth } from "../desk/Page.tsx";
@@ -217,9 +217,10 @@ export function useReview({ inspection, itemId, wide }: { inspection: Inspection
   const inTime = (press: () => void) => { if (!tooSoon(changedAt.current, performance.now())) press(); };
 
   const end = () => { focusNext.current = "heading"; goTo(reviewPath(id), { replace: true, keepScroll: true }); };
-  // Next arrives in an empty place, so a finger on it means it. Only a press right after the item itself changed was meant for something else.
+  // Next arrives in an empty place, so a finger on it means it. Only a press right after the item changed, or after
+  // AI found that it needs no label, was meant for something else.
   const openedAt = useRef(0);
-  useLayoutEffect(() => { openedAt.current = performance.now(); }, [openId]);
+  useLayoutEffect(() => { openedAt.current = performance.now(); }, [openId, item !== null && needsDecision(item)]);
   const press = () => { if (!tooSoon(openedAt.current, performance.now())) goOn(); };
   const goOn = () => {
     if (!item || !way) return;

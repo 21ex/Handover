@@ -31,7 +31,7 @@
   .rv-more { left: auto; right: 12px; top: auto; bottom: 12px; display: flex; align-items: center; gap: 5px; }
   .rv-more .g-i { width: 16px; height: 16px; }
   .rv-shot[data-empty] { background: var(--glass-press); }
-  .rv-shot[data-empty] p { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s-7) var(--s-4) var(--s-2); color: var(--ink-2); font: var(--t-small); text-align: center; }
+  .rv-shot[data-empty] p { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s-7) var(--s-4) var(--s-2); color: var(--ink); font: var(--t-small); text-align: center; }
   [data-way="stacked"] > .rv-shot[data-empty] p { place-items: center end; padding: 0 20px 0; }
   [data-way="stacked"] > .rv-shot[data-empty] .g-tag { top: 50%; translate: 0 -50%; }
   .rv-shot[data-empty] .g-tag { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -115,8 +115,14 @@
     .rv-tiles .g-tile { font-size: .875rem; }
     [data-way="beside"] .rv-tag { left: 8px; top: 8px; max-width: calc(100% - 16px); padding: 5px 10px; }
   }
+  @media screen and (max-height: 660px) and (max-width: 899px) {
+    .rv-see { min-height: 130px; }
+  }
   @media screen and (max-width: 339px) {
-    .rv-see { min-height: 150px; }
+    .rv-line { column-gap: 8px; }
+    .rv-line[data-two] :is(.rv-where, .g-ai) { font-size: .875rem; }
+    [data-look="room"] .rv-words { padding-inline: 4px; }
+    .rv-tiles[data-four] .g-tile { padding-inline: 6px; gap: 4px; }
     .rv-tiles[data-four] .g-tile > .g-i { display: none; }
     [data-way="beside"] .rv-tag { white-space: normal; }
     .rv-next { gap: 12px; }
@@ -127,6 +133,7 @@
   .rv-list section { margin-top: var(--s-4); }
   .rv-list h3 { color: var(--ink-2); font: var(--t-small-name); }
   .rv-list h3[data-unsafe] { color: var(--unsafe); }
+  [data-tone="unsafe"] .rv-side :is(h3, small) { color: var(--ink); } /* red on red, and grey on red, are too faint */
   .rv-row { position: relative; display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 50px; padding: 7px 0; color: var(--ink); text-align: left; }
   .rv-row > span { flex: 1; min-width: 0; }
   .rv-row b { display: block; font: var(--t-body); overflow-wrap: anywhere; }
@@ -172,6 +179,11 @@
   .rv-end[data-many] .rv-end-place { flex: none; container-type: inline-size; }
   .rv-end[data-many] .a-building { width: min(90cqw, 460px); }
 
+  /* On a tablet the whole room fits, so it is never cut off at the sides. */
+  @media screen and (min-width: 560px) and (max-width: 899px) {
+    .rv-room .a-room { width: min(100cqw, 114cqh); }
+  }
+
   /* ---------------------------------------------------------------- from 900 px: words on the left of the labels, photos beside each other */
   @media screen and (min-width: 900px) {
     .rv-see { min-height: 160px; margin-inline: 0; }
@@ -185,8 +197,13 @@
     .rv-field::placeholder { color: var(--ink-2); opacity: 1; }
     .rv-room { inset: -40px 0 -30px; }
     .rv-room .a-room { width: min(100cqw, 114cqh); }
-    [data-look="room"][data-grew] .rv-card { margin-top: -54px; } /* so the room behind it keeps its size */
-  [data-look="room"][data-grew] .rv-words, [data-look="room"][data-grew] .rv-card::before { animation: none; }
     [data-look="room"][data-grew] .rv-card { margin-top: 0; }
+    [data-look="room"][data-grew] .rv-words, [data-look="room"][data-grew] .rv-card::before { animation: none; }
+  }
+  /* Too narrow for words beside the labels: the labels go under them. */
+  @media screen and (min-width: 900px) and (max-width: 1159px) {
+    .rv-card, [data-look="room"] .rv-card { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .rv-words h1[data-size] { font-size: 1.5rem; line-height: 1.875rem; }
+    .rv-note, [data-look="room"] .rv-note { -webkit-line-clamp: 2; font: var(--t-body); }
   }
 }

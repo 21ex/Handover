@@ -12,7 +12,7 @@ const ratingOf = (item: Item, when: When) => (item[when].rating !== null ? ratin
 const Tag = ({ item, when }: { item: Item; when: When }) => <span className="g-tag rv-tag"><b>{NAME[when]}</b> {ratingOf(item, when)}</span>;
 
 /**
- * Both photos together, each with its date's name and rating. They fill their places unless that would cut off a quarter of the picture.
+ * Both photos together, each with its date's name and rating. They fill their places unless that would cut off nearly a third of the picture.
  * This is PhotoPair with the ratings in the tags, and with whole photos where the shapes don't fit.
  */
 export function Pictures({ item, wide, onOpen }: { item: Item; wide: boolean; onOpen: (when: When) => void }) {

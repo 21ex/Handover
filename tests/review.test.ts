@@ -444,6 +444,7 @@ describe("two photos in the space there is", () => {
 
   it("gives a photo the room that a missing one doesn't need", () => {
     expect(arrange({ width: 374, height: 430 }, [null, flat]).heights).toEqual([EMPTY, 430 - GAP - EMPTY]);
+    expect(arrange({ width: 304, height: 150 }, [null, flat])).toMatchObject({ way: "beside", whole: [false, false] }); // too little height for both
     expect(arrange({ width: 900, height: 380 }, [null, flat], true).way).toBe("beside");
   });
 });

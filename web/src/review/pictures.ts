@@ -40,7 +40,7 @@ export function arrange(box: Size, photos: (Size | null)[], beside = false): Arr
   const row = photos.map((): Size => ({ width, height: tall }));
 
   const sum = (places: Size[]) => photos.reduce((all, p, n) => all + (p ? shown(places[n]!, p) : 0), 0);
-  const way = beside || (!one && sum(row) > sum(stacked)) ? "beside" : "stacked";
+  const way = beside || sum(row) > sum(stacked) ? "beside" : "stacked";
   const places = way === "beside" ? row : stacked;
   return { way, heights: places.map((p) => Math.floor(p.height)), whole: photos.map((p, n) => p !== null && !fills(places[n]!, p)) };
 }
