@@ -2,6 +2,7 @@
 @layer screens {
   .acc .g-main { padding: 0 var(--side) calc(var(--s-7) + env(safe-area-inset-bottom)); }
   .acc h1 { padding: 6px 8px 0; }
+  .acc-keep { white-space: nowrap; }
   .acc-none { padding: var(--s-4) 8px; font: var(--t-body); }
 
   .acc-towers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 22px 0 0; }
@@ -17,9 +18,9 @@
   .acc-tower figcaption small { font: var(--t-name); letter-spacing: -.02em; }
   .acc-main { padding: 20px 8px 24px; font: var(--t-note); }
 
-  .acc .k-seg { display: flex; gap: 0; width: 100%; padding: 4px; border: 0; border-radius: var(--r-full); background: var(--glass); box-shadow: inset 0 0 0 .5px var(--glass-line); }
-  .acc .k-seg button { flex: 1; min-height: 48px; padding: 0 6px; border: 0; border-radius: var(--r-full); background: none; box-shadow: none; color: var(--ink); font: var(--t-tile); text-align: center; }
-  .acc .k-seg button[aria-pressed="true"] { background: var(--gold) var(--gold-flat); color: var(--on-gold); }
+  .acc-sets { display: flex; gap: 0; width: 100%; padding: 4px; border: 0; border-radius: var(--r-full); background: var(--glass); box-shadow: inset 0 0 0 .5px var(--glass-line); }
+  .acc-sets button { flex: 1; min-height: 48px; padding: 0 6px; border: 0; border-radius: var(--r-full); background: none; box-shadow: none; color: var(--ink); font: var(--t-tile); text-align: center; }
+  .acc-sets button[aria-pressed="true"] { background: var(--gold) var(--gold-flat); color: var(--on-gold); }
 
   .acc .g-card { display: grid; gap: var(--s-3); margin-top: 14px; font: var(--t-read); }
   .acc h2 { font: var(--t-name); font-size: 1.375rem; letter-spacing: -.02em; }
@@ -57,6 +58,6 @@
     .acc-tower > div { grid-template-columns: repeat(8, 1fr); gap: 8px; }
     .acc-main { max-width: 40em; margin: 0 auto; text-align: center; }
     .acc h1 { text-align: center; }
-    .acc .k-seg { max-width: 420px; margin: 0 auto; }
+    .acc-sets { max-width: 420px; margin: 0 auto; }
   }
 }

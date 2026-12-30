@@ -4,7 +4,8 @@
   .fix-head h1 b { font-size: 2em; font-weight: 700; line-height: .9; letter-spacing: -.05em; }
   .fix-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
   .fix-line { padding: var(--s-3) var(--side-words) 0; color: var(--ink-2); }
-  .fix-dark { margin: 20px 13px 0; }
+  .fix-dark { flex: 1; min-height: 240px; margin: 0 0 -108px; padding: 20px 13px 0; overflow: clip; }
+  .fix .g-main:last-child .fix-dark { margin-bottom: 0; }
 
   .fix-trades { display: flex; gap: 8px; margin-top: 18px; padding: 0 var(--side); overflow: auto hidden; scrollbar-width: none; }
   .fix-trades button { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px 0 13px; border-radius: var(--r-full); background: var(--glass); box-shadow: inset 0 0 0 .5px var(--glass-line); color: var(--ink); font: var(--t-body); }
@@ -17,9 +18,9 @@
   .fix-job h2 { font: var(--t-name); font-size: 1.375rem; letter-spacing: -.02em; overflow-wrap: anywhere; }
   .fix-job .g-unsafe { margin: 2px 0 10px -4px; }
   .fix-what p { font: var(--t-read); overflow-wrap: anywhere; }
-  .fix-photo { width: 76px; height: 76px; overflow: hidden; border-radius: 20px; background: var(--wash); }
+  .fix-photo { grid-column: 2; grid-row: 1 / span 2; width: 76px; height: 76px; overflow: hidden; border-radius: 20px; background: var(--wash); }
   .fix-photo img { width: 100%; height: 100%; object-fit: cover; }
-  .fix-note { grid-column: 1 / -1; font: var(--t-body); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+  .fix-note { grid-column: 1; font: var(--t-body); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
   .fix-trade { position: relative; grid-column: 1 / -1; justify-self: start; display: flex; align-items: center; gap: 10px; max-width: 100%; min-height: 48px; margin: 4px 0 0 -6px; padding: 4px 18px 4px 14px; border-radius: 24px; background: var(--glass-press); color: var(--ink); font: var(--t-tile); }
   .fix-trade[data-ai] { box-shadow: inset 0 0 0 1.5px var(--gold-line); background: none; color: var(--on-ai); }
   .fix-trade i .g-i { width: 16px; height: 16px; color: var(--ai-word); }

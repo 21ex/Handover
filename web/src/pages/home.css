@@ -1,5 +1,6 @@
 /* The first screen: each apartment is a tall glass card, lit as far as it has got. Before there is one, a dark building. */
 @layer screens {
+  .home, .fix { overflow-x: clip; }
   .home .g-top { align-items: center; }
   .home .g-top h1 { padding-left: 8px; font: var(--t-hero); font-size: clamp(1.75rem, 9.2vw, 2.25rem); line-height: 1.15; white-space: nowrap; }
   .home-trouble { display: flex; gap: var(--s-3); margin: 4px var(--side) var(--s-3); padding: 14px 18px; border-radius: var(--r-panel); font: var(--t-read); overflow-wrap: anywhere; }
@@ -30,7 +31,7 @@
   /* Before the first file */
   .home-start { position: relative; z-index: 1; padding: 0 var(--side-words); }
   .home-start .home-trouble { margin: var(--s-4) -8px 0; }
-  .home-dark { flex: 1; min-height: 260px; margin: 8px 13px -96px; }
+  .home-dark { flex: 1; min-height: 240px; margin: 8px 0 -108px; padding: 0 13px; overflow: clip; }   /* it stands behind the button */
 
   .home-ask { display: grid; gap: var(--s-3); }
   .home-ask p { margin-bottom: var(--s-2); font: var(--t-body); }
@@ -45,6 +46,8 @@
     .home-cards { flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; min-height: 0; padding: 12px var(--side) 40px; overflow: visible; }
     .home-card { height: min(560px, calc(100dvh - 120px)); min-height: 430px; }
     .home-cards[data-one] { grid-template-columns: minmax(0, 420px); justify-content: center; }
+    .home-words b { font-size: 1.5rem; }
+    .home-cards[data-one] .home-words b { font-size: 2rem; }
     .home-dots { display: none; }
     .home-card { transition: translate var(--move) var(--ease); }
   }
@@ -56,6 +59,6 @@
     .home-first h1[data-hero] { max-width: 11ch; font-size: clamp(3.25rem, 5.4vw, 4.75rem); line-height: 1.02; }
     .home-pick { display: flex; max-width: 320px; margin: 32px 0 14px; }
     .home-pick + p { max-width: 320px; text-align: center; font: var(--t-read); }
-    .home-dark { flex: 1; margin: 0; --building-w: min(460px, calc((100dvh - 130px) * .62)); }
+    .home-dark { flex: 1; margin: 0; padding: 0; --building-w: min(460px, calc((100dvh - 130px) * .62)); }
   }
 }
