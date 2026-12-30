@@ -1,16 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { canFinish, plural } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { Building, roomKind } from "../art/index.tsx";
 import { rowsOf } from "../art/kind.ts";
-import { Dock, GoldButton, MenuSheet, RoundButton, SheetRow, tell } from "../kit/index.tsx";
+import { Bar, Dock, GoButton, MenuSheet, Panel, RoundButton, SheetRow, tell } from "../kit/index.tsx";
 import { go } from "../router.ts";
 import { actions, useSignal } from "../store.ts";
-import { Link } from "../ui.tsx";
 import { extraKeys } from "./db.ts";
 import { useLights, WalkScreen } from "./parts.tsx";
 import { talkKey } from "./talk.ts";
-import { forBuilding, isLit, leaveCount, nextRoom, paths, roomsOf, type RoomInfo } from "./where.ts";
+import { forBuilding, isDone, isLit, leaveCount, nextRoom, paths, roomsOf, type RoomInfo } from "./where.ts";
 
 /** The apartment as a small building. A room is dark until everything in it has an answer, and then its light comes on. */
 export function Rooms({ inspection }: { inspection: Inspection }) {
@@ -21,22 +20,28 @@ export function Rooms({ inspection }: { inspection: Inspection }) {
   const on = useWayOn(inspection, next);
   return (
     <WalkScreen
-      id={id} className="w-home" tone={next ? undefined : "glow"} back={{ name: "All apartments", to: "/" }} right={<MenuButton inspection={inspection} />}
-      dock={
-        <Dock>
-          {next && <RoundButton big name={`Talk through ${next.name}`} icon="mic" to={paths.room(id, next.name, "talk")} />}
-          <GoldButton to={on.path}>{on.label}</GoldButton>
-        </Dock>
-      }
+      id={id} className="w-home" back={{ name: "All apartments", to: "/" }} right={<MenuButton inspection={inspection} />}
+      dock={<Dock><GoButton to={on.path}>{on.label}</GoButton></Dock>}
     >
-      <Name inspection={inspection} rooms={rooms} />
-      {!next && asks > 0 && <Link to={paths.leave(id)} className="w-pill g-glass w-asks"><span>Before you leave</span><b>{asks}</b></Link>}
       <Lights inspection={inspection} rooms={rooms} current={next?.name} />
+      <Panel title={nameOf(inspection)} line={checkedLine(inspection)}>
+        <Bar {...checked(inspection)} />
+        {!next && asks > 0 && <div className="w-asks"><SheetRow to={paths.leave(id)} state={String(asks)}>Before you leave</SheetRow></div>}
+      </Panel>
     </WalkScreen>
   );
 }
 
-/** The one gold button: the next room, then the changes to decide, then the report. */
+const nameOf = (i: Inspection) => i.unit || i.sourceFile || "This apartment";
+/** What nobody could check has an answer, so its room is lit, but it is never counted as checked. */
+function checked({ items }: Inspection) {
+  const missed = items.filter((i) => i.moveOut.status === "not_checked").length;
+  const answered = items.filter(isDone).length;
+  return { done: answered === items.length ? items.length - missed : answered, total: items.length };
+}
+const checkedLine = (inspection: Inspection) => { const { done, total } = checked(inspection); return `${done} of ${total} ${plural(total, "item")} checked`; };
+
+/** The one main button: the next room, then the changes to decide, then the report. */
 export function useWayOn(inspection: Inspection, next: RoomInfo | null): { label: string; path: string } {
   const { id } = inspection;
   if (next && !inspection.finishedAt) return { label: next.name, path: paths.room(id, next.name) };
@@ -50,25 +55,8 @@ export function ApartmentPanel({ inspection, current }: { inspection: Inspection
   return (
     <div className="w-panel">
       <div className="w-panel-top"><RoundButton name="All apartments" icon="back" to="/" /><MenuButton inspection={inspection} /></div>
-      <Name inspection={inspection} rooms={rooms} aside />
       <Lights beside inspection={inspection} rooms={rooms} current={current} />
-    </div>
-  );
-}
-
-function Name({ inspection, rooms, aside }: { inspection: Inspection; rooms: RoomInfo[]; aside?: boolean }) {
-  const { items } = inspection;
-  const done = rooms.reduce((n, r) => n + r.done, 0);
-  const missed = items.filter((i) => i.moveOut.status === "not_checked").length;
-  const name = inspection.unit || inspection.sourceFile || "This apartment";
-  const all = done === items.length && items.length > 0;
-  const Tag = aside ? "p" : "h1";
-  // Once every room is lit, the count is the news. What nobody could check is said in words, because its light is on too.
-  return (
-    <div className="w-title">
-      <p className="g-dim">{all ? name : inspection.building}</p>
-      <Tag className="w-unit" data-hero>{!all ? name : missed ? `${items.length - missed} of ${items.length} checked` : items.length === 1 ? "Checked" : `All ${items.length} checked`}</Tag>
-      {!all && <p className="sr-only">{done} of {items.length} {plural(items.length, "item")} checked</p>}
+      <div><p className="w-unit">{nameOf(inspection)}</p><p className="g-line">{checkedLine(inspection)}</p><Bar {...checked(inspection)} /></div>
     </div>
   );
 }
@@ -114,10 +102,10 @@ export function Lights({ inspection, rooms, current, beside }: { inspection: Ins
     if (room && room.getBoundingClientRect().bottom > innerHeight - 110) room.scrollIntoView({ block: "center", behavior: "instant" });
   }, []);
   return (
-    <div ref={box} className="w-building" data-tall={rows > 7 || undefined} style={{ "--rows": rows } as CSSProperties}>
-      <Building rooms={forBuilding(rooms).map((r) => ({ ...r, lit: shown.includes(r.name) }))} current={current} names={names} onOpen={(name) => go(paths.room(id, name))} />
+    <div className="g-stage w-stand" data-tall={rows > 7 || undefined}><div ref={box} className="w-building">
+      <Building rooms={forBuilding(rooms).map((r) => ({ ...r, lit: shown.includes(r.name) }))} current={current} names={names} fit={rows > 7 ? undefined : "100cqh"} onOpen={(name) => go(paths.room(id, name))} />
       {fresh && <i key={fresh} ref={bloom} className="w-bloom" aria-hidden />}
-    </div>
+    </div></div>
   );
 }
 

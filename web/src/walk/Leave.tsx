@@ -1,6 +1,6 @@
 import { beforeYouLeave, changeOf, plural } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
-import { Dock, Glass, GoldButton } from "../kit/index.tsx";
+import { Dock, Glass, GoButton } from "../kit/index.tsx";
 import { useSaveState } from "../store.ts";
 import { Link } from "../ui.tsx";
 import { WalkScreen } from "./parts.tsx";
@@ -26,7 +26,7 @@ export function Leave({ inspection }: { inspection: Inspection }) {
   return (
     <WalkScreen
       id={id} className="w-list" side={<ApartmentPanel inspection={inspection} />} back={{ name: "Back to the building", to: paths.home(id) }}
-      dock={<Dock><GoldButton to={on.path}>{on.label}</GoldButton></Dock>}
+      dock={<Dock><GoButton to={on.path}>{on.label}</GoButton></Dock>}
     >
       <div className="w-lead">
         <h1>Before you leave</h1>

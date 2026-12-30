@@ -10,8 +10,10 @@ const NAME: Record<When, string> = { moveIn: "Move-in", moveOut: "Move-out" };
 
 const Tag = ({ item, when }: { item: Item; when: When }) => {
   const { rating } = item[when];
-  return <span className="g-tag rv-tag">{NAME[when]}{rating !== null && <> <b aria-hidden>{rating}</b><span className="sr-only">{ratingWord(rating)}</span></>}</span>;
+  return <span className="g-tag rv-tag" data-unsafe={rating === 1 || undefined}>{NAME[when]}{rating !== null && <> <b aria-hidden>{rating === 1 ? "Unsafe" : rating}</b><span className="sr-only">{ratingWord(rating)}</span></>}</span>;
 };
+/** The same two tags on the picture of the room, when nobody took a photo. */
+export const RatingTags = ({ item }: { item: Item }) => <div className="rv-tags">{SIDES.filter((w) => item[w].rating !== null).map((w) => <Tag key={w} item={item} when={w} />)}</div>;
 
 /**
  * Both photos together, each with its date's name and rating. They fill their places unless that would cut off nearly a third of the picture.

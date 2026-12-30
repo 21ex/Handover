@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
-import { canFinish, changeOf, plural, summarize } from "../../../shared/compare.ts";
+import { canFinish, changeOf, summarize } from "../../../shared/compare.ts";
 import type { Health, Inspection } from "../../../shared/types.ts";
 import { Building, type BuildingRoom } from "../art/index.tsx";
 import { rowsOf } from "../art/kind.ts";
 import { plainError } from "../desk/format.ts";
 import { Problem, useAct, useHealth } from "../desk/Page.tsx";
-import { Dock, Glyph, GoldButton, MenuSheet, RoundButton, Screen, Sheet, SheetRow, TopBar, useWide } from "../kit/index.tsx";
+import { Dock, Glyph, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, TopBar, useWide } from "../kit/index.tsx";
 import { go } from "../router.ts";
 import { actions } from "../store.ts";
 import { Link } from "../ui.tsx";
@@ -43,28 +43,25 @@ export default function Home(_: { id: string; room?: string }) {
   useEffect(() => { void load(); }, []);
 
   const first = all?.length === 0;
-  const more = <RoundButton name="More" icon="more" onPress={() => setOpen({ what: "menu" })} />;
-  const pick = <GoldButton icon={null} busy={Boolean(file.loading)} onPress={file.choose}>{file.loading ? `Reading ${file.loading}` : "Load an Excel file"}</GoldButton>;
+  const more = <RoundButton name="More" icon="info" onPress={() => setOpen({ what: "menu" })} />;
+  const pick = <GoButton icon={null} busy={Boolean(file.loading)} onPress={file.choose}>{file.loading ? `Reading ${file.loading}` : "Load an Excel file"}</GoButton>;
   const trouble = <Trouble>{file.problem || listProblem}</Trouble>;
 
   return (
     <div {...file.drop}>
       <Screen
         className={first ? "home home-first" : "home"}
-        top={<TopBar left={first ? undefined : <h1>Apartments</h1>} right={<>{more}{!first && <RoundButton name="Load an Excel file" icon="plus" busy={Boolean(file.loading)} onPress={file.choose} />}</>} />}
-        dock={first && !wide ? <Dock>{pick}</Dock> : undefined}
+        top={<TopBar left={more} title={first ? undefined : "Apartments"} right={!first && <RoundButton name="Load an Excel file" icon="plus" busy={Boolean(file.loading)} onPress={file.choose} />} />}
+        dock={first ? <Dock>{pick}</Dock> : undefined}
       >
         {first ? (
           <>
-            <div className="home-start">
-              <h1 data-hero>What changed since move-in?</h1>
-              {trouble}
-              {wide && <><div className="home-pick">{pick}</div><p className="g-dim">or drag it here</p></>}
-            </div>
-            <div className="home-dark"><Building mini rooms={EMPTY} /></div>
+            <div className="g-stage home-dark"><Building mini rooms={EMPTY} fit="100cqh" /></div>
+            <Panel title="What changed since move-in?" line={wide && "Drag a file here, or"}>{trouble}</Panel>
           </>
         ) : (
           <>
+            <h1 className="sr-only">Apartments</h1>
             {trouble}
             {all && <Cards all={all} onMore={(inspection) => setOpen({ what: "card", inspection })} />}
           </>
@@ -136,7 +133,7 @@ function useLoadFile() {
 
 const MOST_DOTS = 8;
 
-/** One apartment at a time with a peek of the next on a phone, and a grid when there is room. */
+/** One apartment at a time on a phone, and a grid when there is room. */
 function Cards({ all, onMore }: { all: Inspection[]; onMore: (inspection: Inspection) => void }) {
   const row = useRef<HTMLUListElement>(null);
   const [at, setAt] = useState(0);
@@ -166,7 +163,8 @@ function Card({ inspection, onMore }: { inspection: Inspection; onMore: () => vo
         <span className="home-art" style={{ "--shape": shape } as CSSProperties}><Building mini rooms={rooms} /></span>
         <span className="home-words">
           <b>{nameOf(inspection)}</b>
-          <span className="g-dim">{whatIsNext(inspection, rooms)}</span>
+          <span className="g-line">{whatIsNext(inspection, rooms)}</span>
+          <span className="g-go main" aria-hidden><span>Open</span><Glyph name="forward" /></span>
         </span>
       </Link>
       <button type="button" className="g-round home-more" aria-label={`More about ${nameOf(inspection)}`} aria-haspopup="dialog" onClick={onMore}><Glyph name="more" /></button>
@@ -182,8 +180,8 @@ function DeleteSheet({ inspection, onClose, onGone }: { inspection: Inspection; 
         <div className="home-ask">
           <p>Its ratings, notes, photos and decisions will be gone for good.</p>
           <Problem>{problem}</Problem>
-          <GoldButton icon={null} onPress={close}>Keep it</GoldButton>
-          <GoldButton quiet icon={null} first="trash" busy={busy} onPress={() => void act(() => actions.remove(inspection.id).then(onGone)).then((ok) => ok && close())}>Delete</GoldButton>
+          <GoButton icon={null} onPress={close}>Keep it</GoButton>
+          <GoButton quiet icon={null} first="trash" busy={busy} onPress={() => void act(() => actions.remove(inspection.id).then(onGone)).then((ok) => ok && close())}>Delete</GoButton>
         </div>
       )}
     </Sheet>
@@ -205,10 +203,10 @@ function AppSheet({ health, onClose }: { health: Health | null; onClose: () => v
 /** What to type on a phone. "localhost" only works on this computer, so it is never shown. */
 export function PhoneAddress({ address }: { address: string }) {
   const [copied, setCopied] = useState(false);
-  if (!address) return <p className="home-note">To use a phone, connect it to the same Wi-Fi and open the phone address shown in the window where you started this tool.</p>;
+  if (!address) return <p className="home-note">The address for a phone is in the window where you started this tool.</p>;
   return (
     <div className="home-phone">
-      <p>To use a phone, open this on the same Wi-Fi before you set off, and keep it open.</p>
+      <p>On a phone, same Wi-Fi</p>
       <p className="home-address">{address}</p>
       {navigator.clipboard && <button type="button" className="g-go g-glass flat" onClick={() => navigator.clipboard.writeText(address).then(() => setCopied(true), () => {})}>{copied ? "Copied" : "Copy the address"}</button>}
     </div>

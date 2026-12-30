@@ -1,6 +1,5 @@
 import { changeOf, needsDecision, plural, summarize } from "../../../shared/compare.ts";
 import { labelName, type Decision, type Inspection, type Item, type Label, type Suggestion } from "../../../shared/types.ts";
-import { list } from "../desk/format.ts";
 import { ratingWord } from "../ui.tsx";
 import type { Say } from "./suggest.ts";
 
@@ -16,17 +15,6 @@ export function progressOf(items: Item[]): { text: string; done: number; total: 
   if (s.entered === 0) return { text: `0 of ${n(s.total, "item")} walked`, done: 0, total: s.total, finished: false };
   if (s.toDecide > 0) return { text: `${s.decided} of ${s.toDecide} decided`, done: s.decided, total: s.toDecide, finished: s.decided === s.toDecide && s.entered === s.total };
   return { text: s.entered < s.total ? `${s.entered} of ${n(s.total, "item")} walked` : "No label to choose", done: s.entered, total: s.total, finished: false };
-}
-
-/** "4 unchanged, 1 got better, 2 can’t be compared" */
-export function restLine(items: Item[]): string {
-  const count = (c: ReturnType<typeof changeOf>) => items.filter((i) => changeOf(i) === c).length;
-  return [
-    count("same") && `${count("same")} unchanged`,
-    count("better") && `${count("better")} got better`,
-    count("cannot_compare") && `${count("cannot_compare")} can’t be compared`,
-    count("worse") && `${count("worse")} got worse`,
-  ].filter(Boolean).join(", ");
 }
 
 /* ---- The last screen ---- */
@@ -64,14 +52,6 @@ export function endOf(inspection: Inspection): End {
 
 /* ---- One item ---- */
 
-/** What there is from move-in to compare with, in one plain line. */
-export function moveInEvidence(item: Item): string {
-  const { rating, note, photos } = item.moveIn;
-  const has = [note.trim() && "a note", photos.length === 1 ? "a photo" : photos.length > 1 && `${photos.length} photos`].filter((x): x is string => Boolean(x));
-  if (rating === null) return has.length ? `From move-in: ${list(has)}, but no rating.` : "There is no rating, note or photo from move-in.";
-  return has.length ? `From move-in: ${list(["a rating", ...has])}.` : "From move-in: only a rating.";
-}
-
 export interface Chosen {
   label: Label | null;
   suggested: Label | null;
@@ -101,8 +81,8 @@ export interface AiLine {
   text: string;
   /** A second short line under the first, when a person chose something else. */
   under?: string;
-  /** Gold and a star: only while AI's suggestion is waiting for a person, or is what they chose. */
-  gold: boolean;
+  /** Only while AI's suggestion is waiting for a person, or is what they chose. */
+  live: boolean;
 }
 
 /** The one line about AI beside the name of the item. Null when there is nothing to say. */
@@ -110,16 +90,16 @@ export function aiLine(say: Say, chosen: Chosen | null, slow: boolean, finished 
   const lower = (l: Label | null) => (l ? labelName(l).toLowerCase() : "nothing new");
   if (chosen) {
     const who = chosen.mine && !finished ? "You" : "A person";
-    if (chosen.suggested && chosen.suggested !== chosen.label) return { text: `${who} chose ${lower(chosen.label)}.`, under: `AI suggested ${lower(chosen.suggested)}.`, gold: false };
-    if (chosen.suggested) return { text: `AI suggested ${lower(chosen.suggested)}`, gold: true };
-    if (say.state === "unsure") return { text: "AI wasn’t sure", gold: false };
-    return chosen.mine || finished ? null : { text: `A person chose ${lower(chosen.label)}`, gold: false };
+    if (chosen.suggested && chosen.suggested !== chosen.label) return { text: `${who} chose ${lower(chosen.label)}.`, under: `AI suggested ${lower(chosen.suggested)}.`, live: false };
+    if (chosen.suggested) return { text: `AI suggested ${lower(chosen.suggested)}`, live: true };
+    if (say.state === "unsure") return { text: "AI wasn’t sure", live: false };
+    return chosen.mine || finished ? null : { text: `A person chose ${lower(chosen.label)}`, live: false };
   }
-  if (say.state === "agree") return { text: `AI suggests ${lower(say.label)}`, gold: true };
-  if (say.state === "unsure") return { text: "AI isn’t sure", gold: false };
-  if (say.state === "failed") return { text: "AI didn’t answer", gold: false };
-  if (say.state === "off") return { text: "AI is off", gold: false };
-  if (say.state === "waiting") return { text: slow ? "AI hasn’t answered" : "AI is reading", gold: false };
+  if (say.state === "agree") return { text: `AI suggests ${lower(say.label)}`, live: true };
+  if (say.state === "unsure") return { text: "AI isn’t sure", live: false };
+  if (say.state === "failed") return { text: "AI didn’t answer", live: false };
+  if (say.state === "off") return { text: "AI is off", live: false };
+  if (say.state === "waiting") return { text: slow ? "AI hasn’t answered" : "AI is reading", live: false };
   return null;
 }
 

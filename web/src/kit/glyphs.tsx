@@ -22,6 +22,8 @@ const PATHS = {
   list: <path d="M9 7h11M9 12h11M9 17h11M4.5 7h.1M4.5 12h.1M4.5 17h.1" />,
   pencil: <path d="m4.5 19.5.9-4L16 5l3 3L8.5 18.6zM13.8 7.2l3 3" />,
   again: <path d="M19 12a7 7 0 1 1-2.2-5.1M19 4v3.5h-3.5" />,
+  undo: <path d="M8.5 5 4.5 9l4 4M5 9h9a5 5 0 0 1 0 10h-3" />,
+  filter: <path d="M4 7h16M7 12h10M10 17h4" />,
   trash: <path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.5 10.5v5.5M13.5 10.5v5.5" />,
   search: <><circle cx="10.8" cy="10.8" r="6" /><path d="m15.3 15.3 4.7 4.7" /></>,
   info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11.2V16M12 8v.1" /></>,

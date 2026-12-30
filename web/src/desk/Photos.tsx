@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import type { Item, Photo, When } from "../../../shared/types.ts";
-import { Glyph, GoldButton, UnsafeTag, useBackCloses, useModal } from "../kit/index.tsx";
+import { Glyph, GoButton, UnsafeTag, useBackCloses, useModal } from "../kit/index.tsx";
 import { actions, photoUrl as src, shrinkPhoto } from "../store.ts";
 import { day, ratingText } from "./format.ts";
 import { Problem, useAct } from "./Page.tsx";
@@ -105,7 +105,7 @@ export function PhotoViewer({ item, dates, start, onClose, onRemove }: {
         <div className="g-ask" role="group" aria-label="Remove this photo">
           <p>Remove this {WHEN[start.when].toLowerCase()} photo for good?</p>
           <div>
-            <GoldButton quiet icon={null} busy={busy} onPress={() => void act(() => onRemove(start.when, removable)).then((ok) => ok && close())}>Remove photo</GoldButton>
+            <GoButton quiet icon={null} busy={busy} onPress={() => void act(() => onRemove(start.when, removable)).then((ok) => ok && close())}>Remove photo</GoButton>
             <button type="button" className="g-go g-glass" autoFocus {...pending} onClick={() => setAsking(false)}><span>Keep it</span></button>
           </div>
           <Problem>{problem}</Problem>

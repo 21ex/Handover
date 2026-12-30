@@ -4,7 +4,7 @@ import { nextUndecided } from "./order.ts";
 import type { Say } from "./suggest.ts";
 import { nothingNew } from "./words.ts";
 
-/* ---- The way on: what Enter does, and what the gold button says once there is a choice ---- */
+/* ---- The way on: what Enter does, and what the main button says once there is a choice ---- */
 
 /** `title` is what it is called. `short` is what a button shows, because the name of the next item is a tap away. */
 export type Go =

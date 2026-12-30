@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { questionFor } from "../../../shared/compare.ts";
 import { LABELS, labelName, type Health, type Inspection, type Item, type Label } from "../../../shared/types.ts";
 import { Problem, useAct } from "../desk/Page.tsx";
-import { GoldButton, Sheet } from "../kit/index.tsx";
+import { GoButton, Sheet } from "../kit/index.tsx";
 import { actions } from "../store.ts";
 import type { Say } from "./suggest.ts";
 import { useAfter } from "./useReview.ts";
@@ -27,8 +27,8 @@ export function AiSheet({ inspection, item, ai, say, line, chosen, slow, ask, on
     <Sheet
       title={line.under ? line.under.replace(/\.$/, "") : line.text} onClose={onClose}
       actions={(agree || canAsk) && <>
-        {canAsk && <GoldButton quiet icon={null} first="again" busy={ask.busy} onPress={ask.run}>{ask.busy ? "Asking" : "Ask again"}</GoldButton>}
-        {agree && <GoldButton icon="check" onPress={() => onAgree(agree)}>{`Agree: ${labelName(agree).toLowerCase()}`}</GoldButton>}
+        {canAsk && <GoButton quiet icon={null} first="again" busy={ask.busy} onPress={ask.run}>{ask.busy ? "Asking" : "Ask again"}</GoButton>}
+        {agree && <GoButton icon="check" onPress={() => onAgree(agree)}>{`Agree: ${labelName(agree).toLowerCase()}`}</GoButton>}
       </>}
     >
       <div className="rv-ai-in">
@@ -82,7 +82,7 @@ export function NoteSheet({ text, onWrite, onClose }: { text: string; onWrite: (
             onChange={(e) => onWrite(e.target.value.replace(/\n/g, " "))}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); close(); } }}
           />
-          <GoldButton submit icon={null}>Save</GoldButton>
+          <GoButton submit icon={null}>Save</GoButton>
         </form>
       )}
     </Sheet>

@@ -1,35 +1,31 @@
 /* The report screen: its cover as an object to pick up, and the real report on white paper. */
 @layer screens {
   /* ---- The cover, the same drawing as page 1 of the report. Sizes follow the sheet, so it looks the same at any size. */
-  .rep-cover { --high: clamp(212px, calc(100dvh - 322px - var(--under)), min(500px, (100vw - 48px) * 1.294)); position: relative; width: calc(var(--high) / 1.294); height: var(--high); margin: 2px auto 0; }
+  .rep-stage { margin: 0 var(--side) var(--s-5); }
+  .rep-cover { --high: min(100cqh - 12px, 100cqw * 1.294 - 40px, 520px); position: relative; width: calc(var(--high) / 1.294); height: var(--high); }
   .rep-cover::before, .rep-cover::after { content: ""; position: absolute; inset: 0; border-radius: 10px; background: var(--on-tag); }
   .rep-cover::before { transform: rotate(3.2deg) translate(5px, 3px); opacity: .5; }
   .rep-cover::after { transform: rotate(1.4deg) translate(2px, 2px); opacity: .8; }
   .rep-cover > button { position: absolute; z-index: 1; inset: 0; display: block; width: 100%; border-radius: 10px; transition: scale var(--quick) var(--ease); }
   .rep-cover > button:active { scale: .985; }
-  .rep-sheet { position: absolute; z-index: 1; inset: 0; container-type: size; overflow: hidden; border-radius: 10px; background: var(--camera); box-shadow: var(--lift); color: var(--on-camera); text-align: left; }
-  .rep-gold, .rep-title, .rep-home { position: absolute; left: 8.5cqw; right: 8.5cqw; display: block; }
-  .rep-gold { top: 7.5cqh; height: 1px; background: var(--gold-line); }
-  .rep-title { top: 11.5cqh; right: 5cqw; color: var(--on-camera-2); font: 400 max(5.6cqw, 13px)/1.3 var(--font); }
-  .rep-title > b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-bottom: 1cqh; color: var(--on-camera); font: 700 13.6cqw/1.04 var(--font-big); letter-spacing: -.03em; overflow-wrap: anywhere; }
+  .rep-sheet { position: absolute; z-index: 1; inset: 0; container-type: size; overflow: hidden; border-radius: 10px; background: var(--base); box-shadow: var(--lift); color: var(--ink); text-align: left; }
+  .rep-title, .rep-home { position: absolute; left: 8.5cqw; right: 8.5cqw; display: block; }
+  .rep-title { top: 8cqh; right: 5cqw; color: var(--ink-2); font: 400 max(5.6cqw, 13px)/1.3 var(--font); }
+  .rep-title > b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-bottom: 1cqh; color: var(--ink); font: 700 11.8cqw/1.04 var(--font-big); letter-spacing: -.03em; overflow-wrap: anywhere; }
   .rep-sheet[data-long] b { font-size: 8cqw; line-height: 1.1; }
   .rep-sheet > .rep-home { left: auto; right: 5cqw; bottom: 4.5cqh; --building-w: min(64cqw, 65cqh * var(--shape)); width: var(--building-w); }
   .rep-home .a-building { width: 100%; }
-  .rep-open { position: absolute; z-index: 2; left: 16px; bottom: 18px; min-width: 64px; padding: 8px 16px; border-radius: 20px; font: var(--t-tile); color: var(--on-tag); text-align: center; }
+  .rep-open { position: absolute; z-index: 2; left: 14px; bottom: 14px; min-width: 64px; padding: 8px 14px; border-radius: var(--r-small); font: var(--t-tile); color: var(--on-tag); text-align: center; }
 
   /* ---- Words under it, or in the panel */
-  .rep-words { position: relative; z-index: 2; padding: 30px var(--side-words) 0; }
-  @media screen and (max-width: 899px) { .rep .g-main { justify-content: center; padding-bottom: 8px; } .rep-words { text-align: center; } }
-  .rep .rep-words h1 { font: var(--t-item); }
-  .rep-line { margin-top: 3px; color: var(--ink-2); font: var(--t-body); }
-  .rep-left { display: block; margin: 16px -8px 0; padding: 2px 18px; border-radius: var(--r-card); }
-  .rep-see { min-height: 48px; color: var(--ink-2); font: var(--t-read); }
+  .rep-left { display: block; margin: var(--s-4) 0 0; }
+  .rep-see { min-height: 48px; margin: 0 0 -20px; color: var(--ai-word); font: var(--t-press); }
   .rep-about { display: block; color: var(--ink-2); font: var(--t-small); }
   .rep-ask + .rep-ask { margin-top: var(--s-5); }
   .rep-ask h3 { padding-bottom: var(--s-1); color: var(--ink-2); font: var(--t-small-name); }
   .rep-said { margin-top: var(--s-2); color: var(--ink-2); font: var(--t-small); overflow-wrap: anywhere; }
   .rep-said:empty { display: none; }
-  .rep-trouble { margin: 16px -8px 0; padding: 18px; border-radius: var(--r-card); }
+  .rep-trouble { margin: var(--s-4) 0 0; padding: var(--s-4); border-radius: var(--r-card); }
 
   /* ---- The report on its paper */
   .rep-paper { position: relative; display: grid; place-items: center; overflow: hidden; background: var(--on-tag); color: var(--on-paper); }
@@ -49,10 +45,10 @@
     .rep-panel { display: flex; flex-direction: column; height: 100%; }
     .rep-panel .g-top { position: relative; top: auto; margin: 0; padding: 18px 18px 6px; }
     .rep-panel .g-edge, .rep-panel .g-end { display: none; }
-    .rep-panel .g-top::before, .rep-panel .g-dock::before { content: none; }
-    .rep-panel .g-dock { position: static; margin: 0; padding: 14px 18px 18px; }
-    .rep-panel .rep-words { flex: 1; min-height: 0; padding-block: 12px 16px; overflow: hidden auto; -webkit-mask: linear-gradient(black calc(100% - 28px), transparent); mask: linear-gradient(black calc(100% - 28px), transparent); }
-    .rep-panel .rep-left { margin-inline: 0; padding: 0; background: none; box-shadow: none; }
+    .rep-panel .g-top::before { content: none; }
+    .rep-panel .g-dock { position: static; }
+    .rep-panel .g-panel { flex: 1; min-height: 0; margin: 0; padding-block: 12px 16px; overflow: hidden auto; border-radius: 0; }
+    .rep-panel .rep-left { background: none; }
     .rep-parts { display: block; margin-top: 14px; }
     .rep-parts .g-row { min-height: 48px; font: var(--t-read); }
     .rep-parts + .rep-parts { padding-top: 14px; border-top: .5px solid var(--glass-line); }

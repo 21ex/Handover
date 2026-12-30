@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { isUnsafe, summarize } from "../../../shared/compare.ts";
+import { summarize } from "../../../shared/compare.ts";
 import type { Inspection, When } from "../../../shared/types.ts";
 import { LostScreen } from "../desk/Page.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
@@ -12,7 +12,7 @@ import { reasonShown } from "./kept.ts";
 import { List, ListSheet, listTitle } from "./List.tsx";
 import { AiSheet, LabelsSheet, NotesSheet, NoteSheet } from "./Sheets.tsx";
 import { useReview } from "./useReview.ts";
-import { endOf, progressOf } from "./words.ts";
+import { progressOf } from "./words.ts";
 
 /** What changed: one item at a time, each with its own address, and the last screen once every change has a decision. */
 export function ReviewPage({ id, itemId }: { id: string; itemId: string }) {
@@ -58,18 +58,18 @@ function Changes({ inspection, itemId, stale }: { inspection: Inspection; itemId
   const progress = progressOf(items);
   const list = { inspection, groups, openId, choiceOf };
   const line = item && say ? lineOf({ say, chosen, slow }, finished) : null;
-  const end = item ? null : endOf(inspection);
 
   const top = (
     <TopBar
       left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${id}/walk`} />}
       right={<RoundButton name="More" icon="more" onPress={() => setSheet("menu")} />}
+      title={item?.room}
       progress={summarize(items).toDecide > 0 && item ? { done: progress.done, total: progress.total, name: wide ? progress.text : `${progress.text}. All changes`, onOpen: wide ? undefined : () => setSheet("list") } : undefined}
     />
   );
   return (
     <Screen
-      tone={item ? (isUnsafe(item) ? "unsafe" : "night") : end!.go === "report" ? "glow" : "night"} className="rv-screen" top={top} sideName="Changes"
+      className="rv-screen" top={top} sideName="Changes"
       side={<div className="rv-side"><h2>{listTitle(inspection)}</h2><List {...list} onOpen={(i) => r.open(i)} /></div>}
     >
       {stale && <p className="rv-alert" role="status">{stale} This may be out of date.</p>}

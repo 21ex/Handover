@@ -1,13 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useLayoutEffect, useRef, type RefObject } from "react";
 import { needsDecision } from "../../../shared/compare.ts";
 import { LABELS, labelName, type Inspection, type Item, type Label, type When } from "../../../shared/types.ts";
-import { RoomArt, roomKind } from "../art/index.tsx";
+import { RoomArt } from "../art/index.tsx";
 import { Problem, useAct } from "../desk/Page.tsx";
-import { AiTag, ChoiceTiles, Glyph, GoldButton, UnsafeTag } from "../kit/index.tsx";
+import { AiTag, ChoiceTiles, Glyph, GoButton, RoundButton } from "../kit/index.tsx";
 import { actions } from "../store.ts";
 import { paths } from "../walk/where.ts";
 import { canBeNothing, type Go } from "./act.ts";
-import { Pictures } from "./Pictures.tsx";
+import { Pictures, RatingTags } from "./Pictures.tsx";
 import type { Say } from "./suggest.ts";
 import { useAfter } from "./useReview.ts";
 import { aiLine, nothingNew, ratingsLine, standing, type AiLine, type Chosen } from "./words.ts";
@@ -36,29 +36,21 @@ export interface ItemProps {
 /** Why AI is or isn't suggesting something, as one line that opens the rest. */
 export const lineOf = (p: Pick<ItemProps, "say" | "chosen" | "slow">, finished: boolean): AiLine | null => aiLine(p.say, p.chosen, p.slow, finished);
 
-const sizeOf = (name: string) => (name.length <= 16 ? "big" : name.length <= 40 ? "mid" : "small");
-
 /** One change: what it looked like and looks like now, what somebody wrote, and the three labels. */
 export function ItemView(p: ItemProps) {
   const { inspection, item, chosen, way, wide } = p;
   const finished = Boolean(inspection.finishedAt);
   const pictured = item.moveIn.photos.length + item.moveOut.photos.length > 0;
   const deciding = needsDecision(item) || chosen !== null;
-  const unsafe = item.moveOut.rating === 1;
   const lit = inspection.items.every((i) => i.room !== item.room || i.moveOut.status !== "todo");
 
-  // On a phone the card grows upwards to make room for Next, and the labels stay where they are.
-  const first = useRef({ id: item.id, chosen: chosen !== null });
-  if (first.current.id !== item.id) first.current = { id: item.id, chosen: chosen !== null };
-  const grew = chosen !== null && !first.current.chosen;
-
   return (
-    <div className="rv" data-look={pictured ? "photos" : "room"} data-chosen={chosen ? true : undefined} data-grew={grew || undefined}>
-      <div className="rv-see" key={`see ${item.id}`}>
-        {pictured ? <Pictures item={item} wide={wide} onOpen={p.onPhoto} /> : <div className="rv-room"><RoomArt name={item.room} lit={lit} unsafe={unsafe} big fade /></div>}
+    <div className="rv">
+      <div className="g-stage rv-see" key={`see ${item.id}`}>
+        {pictured ? <Pictures item={item} wide={wide} onOpen={p.onPhoto} /> : <><div className="rv-room"><RoomArt name={item.room} lit={lit} big /></div><RatingTags item={item} /></>}
       </div>
-      <article className="rv-card" data-rv-item aria-label={item.name}>
-        <Words key={`words ${item.id}`} {...p} finished={finished} pictured={pictured} unsafe={unsafe} />
+      <article className="g-panel rv-card" data-rv-item aria-label={item.name}>
+        <Words key={`words ${item.id}`} {...p} finished={finished} />
         <div className="rv-do" role="group" aria-label={`Your decision for ${item.name}`}>
           {deciding && !finished && <Tiles item={item} say={p.say} chosen={chosen} onPick={p.onPick} />}
           {finished && chosen && <Settled chosen={chosen} />}
@@ -70,29 +62,22 @@ export function ItemView(p: ItemProps) {
   );
 }
 
-function Words({ inspection, item, say, chosen, slow, cleared, note, onAi, onNotes, finished, pictured, unsafe }: ItemProps & { finished: boolean; pictured: boolean; unsafe: boolean }) {
+/** The name, and one line: what was written at move-out. Both notes in full are one press away. */
+function Words({ inspection, item, say, chosen, slow, cleared, onAi, onNotes, finished }: ItemProps & { finished: boolean }) {
   const line = lineOf({ say, chosen, slow }, finished);
   const written = item.moveOut.note.trim() || item.moveOut.notCheckedReason.trim();
   const before = item.moveIn.note.trim();
-  const [box, over] = useOverflows();
-  const [was, wasOver] = useOverflows();
   const none = standing(item);
   const twins = inspection.items.filter((i) => i.name === item.name && i.room === item.room).length > 1;
+  const said = written || (before ? `Was: ${before}` : ratingsLine(item));
   return (
     <div className="rv-words">
-      <div className="rv-line">
-        {unsafe && <UnsafeTag />}
-        {pictured || twins || roomKind(item.room) === "room" ? <p className="rv-where" dir="auto">{item.room}{twins && `, item ${item.number}`}</p> : !unsafe && <span className="sr-only">{item.room}</span>}
-        {none ? <p className="rv-none">{none}</p> : line && (
-          <span className="rv-ai" data-quiet={!line.gold || undefined} data-busy={say.state === "waiting" && !slow && !chosen ? true : undefined}><AiTag onPress={onAi}>{line.gold || line.under ? <><span className="sr-only">{line.text} {line.under}</span><span aria-hidden>Why?</span></> : line.text}</AiTag></span>
-        )}
-      </div>
-      <h1 id="rv-name" tabIndex={-1} data-size={sizeOf(item.name)} title={item.name.length > 40 ? item.name : undefined} dir="auto">{item.name}</h1>
-      {written && <p className="rv-note" ref={box} dir="auto">{written}</p>}
-      {(before || !pictured) && <p className="rv-was" ref={was} dir="auto">{!pictured && <span>{ratingsLine(item)}</span>}{before && <span><span className="sr-only">Move-in: </span>Was: {before}</span>}</p>}
-      {(over || wasOver) && <button type="button" className="rv-text" onClick={onNotes}>Read all of it</button>}
+      <header>
+        <h1 id="rv-name" tabIndex={-1} title={item.name.length > 40 ? item.name : undefined} dir="auto">{item.name}<span className="sr-only">, {item.room}</span>{twins && <small> item {item.number}</small>}</h1>
+        {!none && line && <span className="rv-ai" data-busy={say.state === "waiting" && !slow && !chosen ? true : undefined}><AiTag onPress={onAi}>{line.live || line.under ? <><span className="sr-only">{line.text} {line.under}</span><span aria-hidden>Why?</span></> : line.text}</AiTag></span>}
+      </header>
+      <div className="g-line">{none && <p className="rv-none">{none}</p>}<button type="button" className="rv-note" aria-haspopup="dialog" aria-label={`Both notes. ${said}`} onClick={onNotes} dir="auto">{said}</button></div>
       {cleared && !chosen && <p className="rv-cleared" role="status">{cleared}</p>}
-      {chosen && note.text && <p className="rv-why" dir="auto"><Glyph name="pencil" /><span>{note.text}</span></p>}
     </div>
   );
 }
@@ -125,20 +110,19 @@ function NextRow({ inspection, item, chosen, save, way, wide, onGo, onUndo, note
   useLayoutEffect(() => { if (note.focus && wide) box.current?.focus({ preventScroll: true }); }, [note.focus]);
   const saving = useAfter(400, save?.state === "sending");
   const failed = save?.state === "failed";
-  const next = way.kind === "next" && <GoldButton onPress={onGo}><span aria-hidden>{way.short}</span><span className="sr-only">{way.title}</span></GoldButton>;
+  const next = <GoButton disabled={way.kind !== "next"} onPress={onGo}>{way.kind === "next" ? <><span aria-hidden>{way.short}</span><span className="sr-only">{way.title}</span></> : "Next"}</GoButton>;
 
-  if (failed) return <div className="rv-next" data-on><p className="rv-failed" role="alert"><b>Not saved.</b> {save.problem}</p><GoldButton icon="again" onPress={onGo}>Try again</GoldButton></div>;
-  if (finished) return <div className="rv-next" data-on><Reopen inspectionId={inspection.id} />{next}</div>;
+  if (failed) return <div className="rv-next"><p className="rv-failed" role="alert"><b>Not saved.</b> {save.problem}</p><GoButton icon="again" onPress={onGo}>Try again</GoButton></div>;
+  if (finished) return <div className="rv-next"><Reopen inspectionId={inspection.id} />{next}</div>;
   if (!deciding) {
     const gap = item.moveOut.rating === null;
-    return <div className="rv-next" data-on data-alone>{gap && <GoldButton quiet={item.moveOut.status !== "todo"} to={paths.item(inspection.id, item)}>{item.moveOut.status === "todo" ? "Check it now" : "Check it"}</GoldButton>}{item.moveOut.status !== "todo" && next}</div>;
+    return <div className="rv-next">{gap && <GoButton quiet={item.moveOut.status !== "todo"} to={paths.item(inspection.id, item)}>{item.moveOut.status === "todo" ? "Check it now" : "Check it"}</GoButton>}{item.moveOut.status !== "todo" && next}</div>;
   }
-  if (!chosen) return <div className="rv-next">{note.text && <button type="button" className="rv-text" onClick={note.open}>Edit note</button>}</div>;
   return (
-    <div className="rv-next" data-on>
-      <button type="button" className="rv-text" onClick={onUndo}>Undo</button>
-      {wide ? <NoteField ref={box} note={note} /> : <button type="button" className="rv-text" onClick={note.open}>{saving ? "Saving" : note.text ? "Edit note" : "Add a note"}</button>}
-      {next || <span className="rv-text" role="status">{saving && "Saving"}</span>}
+    <div className="rv-next">
+      {(chosen || note.text) && (wide && chosen ? <NoteField ref={box} note={note} /> : <RoundButton big on={Boolean(note.text)} name={saving ? "Saving" : note.text ? "Edit note" : "Add a note"} icon="pencil" onPress={note.open} />)}
+      {chosen && <RoundButton big name="Undo" icon="undo" onPress={onUndo} />}
+      {next}
     </div>
   );
 }
@@ -163,23 +147,8 @@ function Reopen({ inspectionId }: { inspectionId: string }) {
   return (
     <>
       <p className="rv-lock"><Glyph name="lock" />Finished</p>
-      <GoldButton quiet icon={null} busy={busy} onPress={() => { void act(() => actions.finish(inspectionId, false)).then((ok) => { if (ok) document.getElementById("rv-name")?.focus({ preventScroll: true }); }); }}>Reopen</GoldButton>
+      <GoButton quiet icon={null} busy={busy} onPress={() => { void act(() => actions.finish(inspectionId, false)).then((ok) => { if (ok) document.getElementById("rv-name")?.focus({ preventScroll: true }); }); }}>Reopen</GoButton>
       <Problem>{problem}</Problem>
     </>
   );
-}
-
-/** A text in the space it has, and whether some of it doesn't fit. */
-function useOverflows(): [(el: HTMLElement | null) => void, boolean] {
-  const [el, setEl] = useState<HTMLElement | null>(null);
-  const [over, setOver] = useState(false);
-  useEffect(() => {
-    if (!el) return setOver(false);
-    const look = () => setOver(el.scrollHeight > el.clientHeight + 2);
-    look();
-    const watch = new ResizeObserver(look);
-    watch.observe(el);
-    return () => watch.disconnect();
-  }, [el]);
-  return [setEl, over];
 }

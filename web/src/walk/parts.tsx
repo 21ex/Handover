@@ -1,19 +1,19 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { plural } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { RoomArt } from "../art/index.tsx";
-import { Glass, Glyph, GoldButton, RoundButton, Screen, TopBar, useModal, type Tone } from "../kit/index.tsx";
+import { Glyph, GoButton, Panel, RoundButton, Screen, TopBar, useModal } from "../kit/index.tsx";
 import { actions, useSaveState, useSignal } from "../store.ts";
 import { Link } from "../ui.tsx";
 import { isLit, paths, type RoomInfo } from "./where.ts";
 
 /** Every screen of the walk: a way back, whether it is saved, and the main button within thumb reach. `side` is the building, from 900 px. */
-export function WalkScreen({ id, back, title, right, side, tone, dock, className, children }: {
-  id: string; back?: { name: string; to: string }; title?: string; right?: ReactNode; side?: ReactNode; tone?: Tone; dock?: ReactNode; className?: string; children: ReactNode;
+export function WalkScreen({ id, back, title, right, side, dock, className, children }: {
+  id: string; back?: { name: string; to: string }; title?: string; right?: ReactNode; side?: ReactNode; dock?: ReactNode; className?: string; children: ReactNode;
 }) {
   return (
     <Screen
-      className={className ? `w-screen ${className}` : "w-screen"} tone={tone} title={title && `${title} · Walk`} side={side} sideName="The apartment" dock={dock}
+      className={className ? `w-screen ${className}` : "w-screen"} title={title && `${title} · Walk`} side={side} sideName="The apartment" dock={dock}
       top={<><TopBar left={back && <RoundButton name={back.name} icon="back" to={back.to} />} title={title} right={right} /><SaveStatus id={id} /></>}
     >
       <Refused id={id} />
@@ -73,7 +73,7 @@ export function Finished({ inspection }: { inspection: Inspection }) {
   return (
     <div className="w-finished" role="note">
       <p>This report is finished. Reopen it to change anything.</p>
-      <GoldButton quiet icon={null} busy={busy} disabled={!signal} onPress={reopen}>Reopen</GoldButton>
+      <GoButton quiet icon={null} busy={busy} disabled={!signal} onPress={reopen}>Reopen</GoButton>
     </div>
   );
 }
@@ -108,23 +108,14 @@ export function useLights(place: "building" | "room", id: string, lit: readonly 
 }
 
 /** One room, large. Its light comes on when its last item gets an answer. */
-export function RoomPicture({ id, room, unsafe }: { id: string; room: RoomInfo; unsafe?: boolean }) {
+export function RoomPicture({ id, room }: { id: string; room: RoomInfo }) {
   const { shown } = useLights("room", `${id}/${room.name}`, isLit(room) ? [room.name] : []);
-  return <div className="w-hero" data-lit={shown.length > 0 || undefined}><RoomArt name={room.name} lit={shown.length > 0} unsafe={unsafe} big /></div>;
+  return <div className="w-hero" data-lit={shown.length > 0 || undefined}><RoomArt name={room.name} lit={shown.length > 0} big /></div>;
 }
 
-/** The room behind, and a glass card with everything about it. `float` sits on the edge between them. */
-export function RoomCard({ id, room, title, more, float, small, children }: { id: string; room: RoomInfo; title: string; more?: ReactNode; float?: ReactNode; small?: boolean; children: ReactNode }) {
-  return (
-    <div className="w-room" data-small={small || undefined} style={{ "--n": room.items.length } as CSSProperties}>
-      <RoomPicture id={id} room={room} />
-      <Glass as="section" aria-label={title} className="w-card">
-        {float}
-        <header className="w-card-top"><h1>{title}</h1>{more}</header>
-        {children}
-      </Glass>
-    </div>
-  );
+/** The room on the stage, and everything about it in the panel. `float` lies on the picture, just over the panel. */
+export function RoomCard({ id, room, title, line, more, float, children }: { id: string; room: RoomInfo; title: string; line?: ReactNode; more?: ReactNode; float?: ReactNode; children: ReactNode }) {
+  return <><div className="g-stage"><RoomPicture id={id} room={room} />{float}</div><Panel title={title} line={line} aside={more} className="w-rise">{children}</Panel></>;
 }
 
 /** A press that lands just after the item changed was meant for the one before. */

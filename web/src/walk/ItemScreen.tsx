@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { changeOf, worthALook } from "../../../shared/compare.ts";
 import type { Inspection, Item, Rating } from "../../../shared/types.ts";
 import { ageText } from "../desk/format.ts";
-import { AiTag, Dock, GoldButton, PhotoPair, RatingBar, RatingDot, RoundButton, Sheet, SheetRow, tell, UnsafeTag } from "../kit/index.tsx";
+import { AiTag, Dock, GoButton, Panel, PhotoPair, RatingBar, RatingDot, RoundButton, Sheet, SheetRow, tell } from "../kit/index.tsx";
 import { enter } from "../store.ts";
 import { ratingWord } from "../ui.tsx";
 import { Finished, RoomPicture, TextBox, useSettled, WalkScreen } from "./parts.tsx";
@@ -11,7 +11,7 @@ import { ApartmentPanel } from "./Rooms.tsx";
 import { isDone, moveOn, paths, roomsOf, stepAfter } from "./where.ts";
 
 const QUICK_REASONS = ["Blocked or covered", "Locked", "Couldn’t reach it"];
-const TITLES = { why: "Couldn’t check", before: "At move-in", look: "Worth a closer look" };
+const TITLES = { why: "Couldn’t check", before: "At move-in", look: "Worth a closer look", note: "Add a note" };
 type Open = "" | "more" | keyof typeof TITLES;
 
 /** One item: its photos, five ratings, a note and the way on. The buttons stay where they are, whatever is above them. */
@@ -50,11 +50,12 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
   // Upright photos stand side by side, where stacked they would lose their top and bottom.
   const shots = [item.moveIn.photos[0], out.photos[0] ?? item.moveIn.photos[0]];
   const upright = shots.every((p) => p && p.height > p.width * 1.15);
+  const worse = changeOf(item) === "worse";
   const offerSame = was !== null && !isDone(item);
 
   return (
     <WalkScreen
-      id={id} className="w-item" title={item.room} tone={out.rating === 1 ? "unsafe" : undefined} side={<ApartmentPanel inspection={inspection} current={room.name} />}
+      id={id} className="w-item" title={item.room} side={<ApartmentPanel inspection={inspection} current={room.name} />}
       back={fromLeave ? { name: "Back to the list", to: paths.leave(id) } : { name: "Back to the room", to: paths.room(id, item.room) }}
       right={!locked && <RoundButton name="More" icon="more" onPress={() => setOpen("more")} />}
       dock={
@@ -62,44 +63,42 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
           {locked ? <Finished inspection={inspection} /> : <>
             <RoundButton big name={photos.name} icon="camera" onPress={photos.shoot} />
             {offerSame
-              ? <GoldButton onPress={same} icon={was === 1 ? null : "forward"}>Same as move-in</GoldButton>
-              : <GoldButton quiet onPress={() => void next()} icon={step.label === "Done" ? "check" : "forward"}>{step.label}</GoldButton>}
+              ? <GoButton onPress={same} icon={was === 1 ? null : "forward"}>Same as move-in</GoButton>
+              : <GoButton onPress={() => void next()} icon={step.label === "Done" ? "check" : "forward"}>{step.label}</GoButton>}
           </>}
         </Dock>
       }
     >
-      <div key={screenKey} className="w-pics w-slide" data-upright={upright || undefined}>
+      <div key={screenKey} className="g-stage w-pics w-slide" data-upright={upright || undefined}>
         <PhotoPair
           item={item} now="Now" missing={locked || !item.moveIn.photos.length ? undefined : { moveOut: <CameraPlace item={item} photos={photos} /> }}
           onRemove={locked ? undefined : async (when, photo) => void enter.removePhoto(id, item.id, photo.id)}
         >
-          <RoomPicture id={id} room={room} unsafe={out.rating === 1} />
+          <RoomPicture id={id} room={room} />
         </PhotoPair>
       </div>
 
-      <div className="w-about">
-        <div className="w-name">
-          <h1 aria-live="polite"><span key={screenKey} className="w-slide">{item.name}</span></h1>
-          <div role="status">{look && <AiTag onPress={() => setOpen("look")}>AI suggests a look</AiTag>}</div>
-        </div>
-        {out.rating === 1 ? <p className="w-alarm" role="alert"><UnsafeTag>Unsafe. Get this fixed today.</UnsafeTag></p>
-          : out.status === "not_checked" ? <button type="button" className="w-chosen" aria-pressed="true" disabled={locked} onClick={() => setOpen("why")}><b>Couldn’t check</b><span>{out.notCheckedReason}</span></button>
-          : <button type="button" className="w-before" aria-haspopup="dialog" onClick={() => setOpen("before")}>{was === null ? "Not rated at move-in" : <><b>{was}</b> at move-in</>}{item.moveIn.note && <> · {item.moveIn.note}</>}</button>}
-      </div>
-
-      <div className="w-hands">
-        <TextBox
-          key={screenKey} id="note" bare label={changeOf(item) === "worse" ? "What changed?" : "Add a note"} placeholder={changeOf(item) === "worse" ? "What changed?" : "Add a note"}
-          value={out.note} disabled={locked} onChange={(note) => enter.moveOut(id, item.id, { note })}
-        />
+      <Panel
+        live title={<span key={screenKey} className="w-slide">{item.name}</span>} aside={<div role="status">{look && <AiTag onPress={() => setOpen("look")}>AI suggests a look</AiTag>}</div>}
+        line={out.rating === 1 ? <p role="alert" className="w-alarm">Unsafe. Get this fixed today.</p>
+          : out.status === "not_checked" ? <button type="button" className="w-chosen" aria-pressed="true" disabled={locked} onClick={() => setOpen("why")}><b>Couldn’t check</b> {out.notCheckedReason}</button>
+          : <button type="button" className="w-before" aria-haspopup="dialog" onClick={() => setOpen("before")}>{was === null ? "Not rated at move-in" : item.moveIn.note || "At move-in"}</button>}
+      >
         <RatingBar value={out.rating} before={was} onPick={rate} disabled={locked} name={`Move-out rating for ${item.name}`} />
-      </div>
+        {(out.rating !== null || out.note) && (
+          <TextBox
+            key={screenKey} id="note" bare label={worse ? "What changed?" : "Add a note"} placeholder={worse ? "What changed?" : "Add a note"}
+            value={out.note} disabled={locked} onChange={(note) => enter.moveOut(id, item.id, { note })}
+          />
+        )}
+      </Panel>
       {photos.parts}
 
       {/* One sheet that changes what it shows, so Back closes it in one step wherever it was opened. */}
       {open && (
         <Sheet title={open === "more" ? item.name : TITLES[open]} onClose={close}>
           {(shut) => open === "why" ? <WhyNot inspectionId={id} item={item} onDone={shut} />
+            : open === "note" ? <div className="w-why"><TextBox id="early-note" bare rows={3} autoFocus label="Add a note" value={out.note} onChange={(note) => enter.moveOut(id, item.id, { note })} /><GoButton icon={null} onPress={shut}>Done</GoButton></div>
             : open === "before" ? <Before item={item} />
             : open === "look" ? <div className="w-then"><p>{look || "This was settled in the meantime."}</p><AiTag>From AI, not checked by a person</AiTag></div>
             : (
@@ -107,6 +106,7 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
                 <SheetRow icon="close" state={out.status === "not_checked" ? "Chosen" : undefined} onPress={() => setOpen("why")}>Couldn’t check</SheetRow>
                 <SheetRow icon="picture" onPress={() => { photos.choose(); shut(); }}>Choose photo</SheetRow>
                 {photos.guided && <SheetRow icon="camera" onPress={() => { photos.take(); shut(); }}>Just take one</SheetRow>}
+                {out.rating === null && !out.note && <SheetRow icon="pencil" onPress={() => setOpen("note")}>Add a note</SheetRow>}
                 <SheetRow icon="record" onPress={() => setOpen("before")}>At move-in</SheetRow>
                 {earlier && <SheetRow icon="back" to={paths.item(id, earlier)}>{earlier.name}</SheetRow>}
                 {later && <SheetRow icon="forward" to={paths.item(id, later)}>{later.name}</SheetRow>}
@@ -142,7 +142,7 @@ function WhyNot({ inspectionId, item, onDone }: { inspectionId: string; item: It
       </div>
       <TextBox id="why" label="Why couldn’t you check it?" value={out.notCheckedReason} maxLength={500} onChange={save} />
       {out.rating !== null && <p className="g-dim">This replaces the {out.rating} {ratingWord(out.rating)}.</p>}
-      <GoldButton icon={null} disabled={out.status !== "not_checked"} onPress={onDone}>Done</GoldButton>
+      <GoButton icon={null} disabled={out.status !== "not_checked"} onPress={onDone}>Done</GoButton>
     </div>
   );
 }

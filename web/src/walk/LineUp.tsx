@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Photo } from "../../../shared/types.ts";
-import { GoldButton, RoundButton } from "../kit/index.tsx";
+import { GoButton, RoundButton } from "../kit/index.tsx";
 import { photoUrl } from "../store.ts";
 import { drawOutline } from "./outline.ts";
 import { FullScreen } from "./parts.tsx";
@@ -84,7 +84,7 @@ export function LineUp({ before, name, onKeep, onClose, onPhoneCamera }: { befor
       <img src={photoUrl(before)} alt={`${name} at move-in`} />
       <div className="w-line-do">
         <RoundButton big name="Cancel" icon="close" onPress={onClose} />
-        <GoldButton first="camera" icon={null} onPress={onPhoneCamera}>Open the camera</GoldButton>
+        <GoButton first="camera" icon={null} onPress={onPhoneCamera}>Open the camera</GoButton>
       </div>
     </FullScreen>
   );
@@ -114,7 +114,7 @@ export function LineUp({ before, name, onKeep, onClose, onPhoneCamera }: { befor
         <div className="w-line-do">
           {taken ? <>
             <RoundButton big name="Take again" icon="again" onPress={() => { setStrength(45); setState("live"); }} />
-            <GoldButton icon="check" onPress={keep}>Keep this photo</GoldButton>
+            <GoButton icon="check" onPress={keep}>Keep this photo</GoButton>
           </> : <>
             <button type="button" className="w-guide" aria-pressed={guide === "outline"} onClick={() => setGuide(guide === "outline" ? "photo" : "outline")}>Outline</button>
             <button type="button" className="w-shutter" aria-label="Take photo" disabled={state !== "live"} onClick={shoot} />

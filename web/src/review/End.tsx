@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { changeOf } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { Building, type BuildingRoom } from "../art/index.tsx";
-import { Dock, GoldButton, RoundButton, tell } from "../kit/index.tsx";
+import { Dock, GoButton, Panel } from "../kit/index.tsx";
 import { go } from "../router.ts";
 import { endOf } from "./words.ts";
 
@@ -28,20 +28,6 @@ function useLights(rooms: BuildingRoom[]): BuildingRoom[] {
   return rooms.map((r, n) => ({ ...r, lit: r.lit && n < on }));
 }
 
-/** Sends the address of the report with the phone's own share sheet, or copies it where there is none. */
-async function share(inspection: Inspection) {
-  const url = `${location.origin}/i/${inspection.id}/report`;
-  if (navigator.share) {
-    try { return await navigator.share({ title: `${inspection.unit}, report`, url }); } catch (e) { if ((e as Error).name === "AbortError") return; }
-  }
-  try {
-    await navigator.clipboard.writeText(url);
-    tell("Link copied", { show: true });
-  } catch {
-    tell(`Couldn’t copy it. The address is ${url}`, { show: true });
-  }
-}
-
 /** The last screen: the whole apartment lit as far as it was checked, what came out of it, and the way on. */
 export function End({ inspection }: { inspection: Inspection }) {
   const end = endOf(inspection);
@@ -50,17 +36,14 @@ export function End({ inspection }: { inspection: Inspection }) {
   const many = rooms.length > 9; // then it scrolls instead of getting smaller
   const walk = `/i/${inspection.id}/walk`;
   return (
-    <div className="rv-end" data-many={many || undefined}>
-      <div className="rv-end-words">
-        <h1 id="rv-name" tabIndex={-1} data-hero>{end.title}</h1>
-        {end.lines.map((l) => <p key={l} dir="auto">{l}</p>)}
-      </div>
-      <div className="rv-end-place"><Building rooms={shown} fit={many ? undefined : "98cqh"} onOpen={(name) => go(`${walk}/${encodeURIComponent(name)}`)} /></div>
+    <>
+      <div className="g-stage rv-end" data-many={many || undefined}><Building rooms={shown} fit={many ? undefined : "100cqh"} onOpen={(name) => go(`${walk}/${encodeURIComponent(name)}`)} /></div>
+      <Panel title={end.title} line={end.lines.length > 0 && end.lines.map((l) => <p key={l} dir="auto">{l}</p>)} />
       <Dock>
         {end.go === "report"
-          ? <><RoundButton big name="Share the report" icon="share" onPress={() => void share(inspection)} /><GoldButton icon={null} to={`/i/${inspection.id}/report`}>Open the report</GoldButton></>
-          : <GoldButton to={walk}>{end.title === "Nothing walked yet" ? "Start the walk" : "Go on with the walk"}</GoldButton>}
+          ? <GoButton to={`/i/${inspection.id}/report`}>Open the report</GoButton>
+          : <GoButton to={walk}>{end.title === "Nothing walked yet" ? "Start the walk" : "Go on with the walk"}</GoButton>}
       </Dock>
-    </div>
+    </>
   );
 }

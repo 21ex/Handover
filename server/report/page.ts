@@ -5,7 +5,7 @@ import { roomKind, rowsOf } from "../../web/src/art/kind.ts";
 import { problemOf, tradeOf } from "./csv.ts";
 import { html, toText, trusted, type Markup, type Part } from "./markup.ts";
 import { reportStyle } from "./style.ts";
-import { ageText, count, dateText, daysOf, daysText, kindOf, list, localDay, ratingText, timeBetween, type Kind } from "./words.ts";
+import { ageText, count, dateText, daysOf, daysText, kindOf, list, localDay, ratingText, type Kind } from "./words.ts";
 
 export type ReadPhoto = (p: Photo) => Promise<Buffer>;
 
@@ -59,8 +59,6 @@ ${body}
 }
 
 const of = (c: Ctx, ...kinds: Kind[]) => c.items.filter((x) => kinds.includes(kindOf(x)));
-const names = (items: Item[]) =>
-  items.length > 4 ? `items ${list(items.map((x) => x.number).sort((a, b) => a - b).map(String))}` : list(items.map((x) => `item ${x.number} (${x.name}, ${x.room})`));
 /** For the fix list: enough of a long note to know what it is about. The whole note is under the item. */
 function brief(text: string, item: Item): string {
   if (text.length <= 240) return text;
@@ -71,7 +69,7 @@ function brief(text: string, item: Item): string {
 
 const PATHS = {
   wear: `<path d="M12 4a8 8 0 1 0 8 8"/><path d="M12 7.5V12l3 2"/><path d="M15.5 4.7l.1 0M18.7 7.5l.1 0" stroke-width="2.6"/>`,
-  damage: `<path d="M13.5 3L6 13.5h5.5L10 21l8-11h-5.5z"/>`,
+  damage: `<path d="M4.5 4.5h15v15h-15zM13.5 4.5l-3 4.5 3.5 2.5-3 4 1.5 4"/>`,
   maintenance: `<path d="M14.7 6.3a4.3 4.3 0 0 1 5.1-1.6l-2.9 2.9.5 2.1 2.1.5 2.3-2.3a4.3 4.3 0 0 1-6.1 4.7l-7 7a2 2 0 0 1-2.9-2.9l7-7a4.3 4.3 0 0 1 1.9-3.4z" transform="translate(-1.2 .3)"/>`,
   unsafe: `<path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M12 7.5v5.5M12 16.3v.1"/>`,
 };
@@ -80,10 +78,10 @@ const labelTag = (l: Label) => html`<span class="tag ${l}">${icon(l)}${labelName
 const unsafeTag = html`<span class="tag unsafe">${icon("unsafe")}Unsafe</span>`;
 
 const diamond = (x: number, y: number, r: number, fill: string, line: number) =>
-  `<path d="M${x} ${y - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}z" fill="${fill}" stroke="#0d0f14" stroke-width="${line}" stroke-linejoin="round"/>`;
-const GOLD = "#f2b93b";
+  `<path d="M${x} ${y - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}z" fill="${fill}" stroke="#0b1825" stroke-width="${line}" stroke-linejoin="round"/>`;
+const NOW = "#2f7fc1";
 
-/** Where the item stood on both dates, from 1 at the left to 5. Hollow is move-in, gold is move-out. The words beside it say the same. */
+/** Where the item stood on both dates, from 1 at the left to 5. Hollow is move-in, blue is move-out. The words beside it say the same. */
 function scale(item: Item, size: "small" | "large"): Markup {
   const was = item.moveIn.rating, now = item.moveOut.rating;
   const large = size === "large";
@@ -92,13 +90,13 @@ function scale(item: Item, size: "small" | "large"): Markup {
   const width = edge * 2 + step * 4;
   const marks = ([1, 2, 3, 4, 5] as Rating[]).map((n) => {
     const on = n === was || n === now;
-    return `<path d="M${x(n)} ${y - 2.5}v5" stroke="#8b9098" stroke-width=".75"/>` +
-      (large ? `<text x="${x(n)}" y="28" text-anchor="middle" font-size="8.5" font-weight="${on ? 700 : 400}" fill="${on ? "#0d0f14" : "#6a7079"}">${n}</text>` : "");
+    return `<path d="M${x(n)} ${y - 2.5}v5" stroke="#8296a8" stroke-width=".75"/>` +
+      (large ? `<text x="${x(n)}" y="28" text-anchor="middle" font-size="8.5" font-weight="${on ? 700 : 400}" fill="${on ? "#0b1825" : "#5a6d7f"}">${n}</text>` : "");
   }).join("");
-  const between = was && now && was !== now ? `<path d="M${x(was)} ${y}H${x(now)}" stroke="#0d0f14" stroke-width="${large ? 2.6 : 1.7}"/>` : "";
+  const between = was && now && was !== now ? `<path d="M${x(was)} ${y}H${x(now)}" stroke="#0b1825" stroke-width="${large ? 2.6 : 1.7}"/>` : "";
   const both = was !== null && was === now;
-  return trusted(`<svg class="scale" viewBox="0 0 ${width} ${large ? 31 : 12}" aria-hidden="true"><path d="M${x(1)} ${y}H${x(5)}" stroke="#a9aeb6" stroke-width=".75"/>${marks}${between}` +
-    `${was ? diamond(x(was), y, both ? r + (large ? 2.2 : 1.6) : r, "#fff", line) : ""}${now ? diamond(x(now), y, both ? r - (large ? 1.2 : 0.9) : r, GOLD, line) : ""}</svg>`);
+  return trusted(`<svg class="scale" viewBox="0 0 ${width} ${large ? 31 : 12}" aria-hidden="true"><path d="M${x(1)} ${y}H${x(5)}" stroke="#a9b8c6" stroke-width=".75"/>${marks}${between}` +
+    `${was ? diamond(x(was), y, both ? r + (large ? 2.2 : 1.6) : r, "#fff", line) : ""}${now ? diamond(x(now), y, both ? r - (large ? 1.2 : 0.9) : r, NOW, line) : ""}</svg>`);
 }
 
 /** The drawing of one kind of room, lit or dark. The report is fine without them. */
@@ -145,8 +143,7 @@ function building(c: Ctx): Part {
 
 // ------------------------------------------------------------------ page 1
 
-const night = (glow: [string, string]) => trusted(`<svg class="night" viewBox="0 0 816 1056" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="560" cy="690" r="430"><stop offset="0" stop-color="${glow[0]}"/><stop offset=".45" stop-color="${glow[1]}"/><stop offset="1" stop-color="#0b0c11"/></radialGradient></defs><rect width="816" height="1056" fill="#0b0c11"/><rect width="816" height="1056" fill="url(#glow)"/></svg>`);
-const LINE = trusted(`<svg class="line" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="1" fill="${GOLD}"/></svg>`);
+const NIGHT = trusted(`<svg class="night" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="1" fill="#0b1825"/></svg>`);
 
 function cover(c: Ctx): Markup {
   const { i, dates } = c;
@@ -157,15 +154,12 @@ function cover(c: Ctx): Markup {
   const under = i.unit.trim() ? i.building.trim() : "";
   const longest = Math.max(...title.split(/\s+/).map((w) => w.length));
   const size = title.length > 46 || longest > 17 ? "longer" : title.length > 22 || longest > 10 ? "long" : "";
-  const nothing = n("gap", "todo") === c.items.length;
-  const gap = ["gap", "Can’t be compared"] as const;
-  const rows = [...(nothing ? [gap] : []), ["worse", "Got worse"] as const, ["mark", "Same rating, new mark"] as const, ["better", "Got better"] as const, ["same", "Unchanged"] as const, ...(nothing ? [] : [gap]), ["todo", "Not walked yet"] as const];
+  const rows = [["changed", n("worse", "mark"), "changed"], ["gap", n("gap"), "can’t be compared"], ["todo", n("todo"), "not walked yet"], ["red", unsafe, "unsafe"]] as const;
   const entered = daysOf(c.items.map((x) => (x.moveOut.rating === null ? null : x.moveOut.enteredAt)));
   return html`<section class="cover">
-${night(c.items.some((x) => x.moveOut.rating !== null) ? ["#6a4218", "#33230f"] : ["#1d2c52", "#121a30"])}
+${NIGHT}
 ${building(c)}
 <div class="words">
-${LINE}
 <p class="kind-of">Move-out inspection report</p>
 <h1 class="${size}">${title}</h1>
 ${under && html`<p class="building ${under.length > 30 && "long"}">${under}</p>`}
@@ -173,14 +167,12 @@ ${under && html`<p class="building ${under.length > 30 && "long"}">${under}</p>`
 ${!i.finishedAt && html`<p class="draft"><b>Draft.</b> This inspection isn’t finished${missing.length > 0 && `: ${list(missing)}`}.</p>`}
 ${c.items.every((x) => x.moveOut.rating === null) && c.items.length > 0 && html`<p class="say">${n("todo") ? "Nothing has been checked at move-out yet." : "Nobody could check anything at move-out."}</p>`}
 <dl class="tally ${c.items.length > 99 && "wide"}">
-<div class="gold"><dt>${c.items.length === 1 ? "item" : "items"} in ${count(new Set(c.items.map((x) => x.room)).size, "room")}</dt><dd>${c.items.length}</dd></div>
-${rows.filter(([k]) => n(k) > 0).map(([k, words]) => html`<div><dt>${words}</dt><dd>${n(k)}</dd></div>`)}
-${unsafe > 0 && html`<div class="red"><dt>Unsafe now</dt><dd>${unsafe}</dd></div>`}
+<div><dt>${c.items.length === 1 ? "item" : "items"} in ${count(new Set(c.items.map((x) => x.room)).size, "room")}</dt><dd>${c.items.length}</dd></div>
+${rows.filter(([, many]) => many > 0).map(([kind, many, words]) => html`<div class="${kind === "red" && "red"}"><dt>${words}</dt><dd>${many}</dd></div>`)}
 </dl>
 <dl class="facts">
 <div><dt>Move-in</dt><dd>${dates.moveIn}</dd></div>
 <div><dt>Move-out</dt><dd>${dates.moveOut}</dd></div>
-${i.finishedAt && html`<div><dt>Time between</dt><dd>${timeBetween(i.moveInDate, i.moveOutDate)}</dd></div>`}
 <div><dt>Ratings entered</dt><dd>${entered.length ? daysText(entered) : "None"}</dd></div>
 </dl>
 </div>
@@ -190,25 +182,14 @@ ${i.finishedAt && html`<div><dt>Time between</dt><dd>${timeBetween(i.moveInDate,
 
 // ------------------------------------------------------------------ page 2
 
-/** What was found, in a sentence or two. What nobody saw comes first, and "nothing" is only said about items that were compared. */
+/** Only what the table can't show by itself: that nothing changed, or that nobody could tell. "Nothing" is only said about items that were compared. */
 function findings(c: Ctx): string {
   const n = (...k: Kind[]) => of(c, ...k).length;
   const all = c.items.length;
-  const rated = c.items.filter((x) => x.moveOut.rating !== null).length;
   const compared = all - n("gap", "todo");
-  const said: string[] = [];
-  if (n("todo")) said.push(`${count(n("todo"), "item")} ${n("todo") === 1 ? "hasn’t" : "haven’t"} been walked yet.`);
-  else if (rated === 0) said.push(`Nobody could check ${all === 1 ? "the one item" : `any of the ${all} items`} at move-out, so this report can’t say if anything changed.`);
-  else if (compared === 0) said.push(`Nothing could be compared: ${all === 1 ? "the one item is" : `all ${all} items are`} missing a rating.`);
-  if (compared > 0) {
-    if (n("worse")) said.push(`${count(n("worse"), "item")} got worse${n("mark") ? `, and ${n("mark")} more ${n("mark") === 1 ? "has a new mark even though its rating" : "have a new mark even though their ratings"} didn’t fall` : ""}.`);
-    else if (n("mark")) said.push(`${count(n("mark"), "item")} ${n("mark") === 1 ? "has a new mark even though its rating" : "have a new mark even though their ratings"} didn’t fall.`);
-    else said.push(compared === all ? "Nothing got worse." : `Nothing got worse among the ${count(compared, "item")} that could be compared.`);
-    if (n("better")) said.push(`${count(n("better"), "item")} got better.`);
-    if (n("gap")) said.push(`${n("gap")} can’t be compared because a rating is missing.`);
-  }
-  if (rated > 0 && !c.items.some(isUnsafe)) said.push(rated === all ? "No item was rated unsafe." : `Of the ${rated} that ${rated === 1 ? "was" : "were"} rated at move-out, none is unsafe.`);
-  return said.join(" ");
+  if (n("worse", "mark")) return "";
+  if (compared === 0) return n("todo") ? "" : c.items.every((x) => x.moveOut.rating === null) ? "Nobody could check anything at move-out, so this report can’t say if anything changed." : "Nothing could be compared. Every item is missing a rating.";
+  return compared === all ? "Nothing got worse." : `Nothing got worse among the ${count(compared, "item")} that could be compared.`;
 }
 
 /** The last column at a glance: the label a person chose, or why there is none. */
@@ -237,8 +218,8 @@ function glance(c: Ctx): Markup {
   });
   return html`<section class="new-page">
 <h2 id="all">Condition at a glance</h2>
-<p class="lead">${findings(c)}</p>
-<p class="keys"><span>${trusted(`<svg viewBox="0 0 12 12" aria-hidden="true">${diamond(6, 6, 4.6, "#fff", 1.2)}</svg>`)}Move-in</span><span>${trusted(`<svg viewBox="0 0 12 12" aria-hidden="true">${diamond(6, 6, 4.6, GOLD, 1.2)}</svg>`)}Move-out</span><span>5 excellent, 4 good, 3 fair, 2 poor, 1 unsafe</span></p>
+${findings(c) && html`<p class="lead">${findings(c)}</p>`}
+<p class="keys"><span>${trusted(`<svg viewBox="0 0 12 12" aria-hidden="true">${diamond(6, 6, 4.6, "#fff", 1.2)}</svg>`)}Move-in</span><span>${trusted(`<svg viewBox="0 0 12 12" aria-hidden="true">${diamond(6, 6, 4.6, NOW, 1.2)}</svg>`)}Move-out</span><span>5 excellent, 4 good, 3 fair, 2 poor, 1 unsafe</span></p>
 <table class="all ${c.items.length > 32 && "dense"}" aria-labelledby="all">
 ${parts.map((part) => html`<tbody>${part.items.map((x, n) => html`<tr>${n === 0 && html`<th class="room" scope="rowgroup" rowspan="${part.items.length}">${part.room}</th>`}
 <td><a href="#item-${x.number}">${x.name}</a></td><td class="scale-in">${scale(x, "small")}</td><td class="was">${fromTo(x)}</td><td class="is">${outcome(x)}</td></tr>`)}</tbody>`)}
@@ -270,7 +251,7 @@ function itemBlock(c: Ctx, item: Item): Markup {
   const label = kind !== "gap" && kind !== "todo" ? item.decision?.label : null;
   const why = kind === "gap" || kind === "todo" ? gapWords(item) : verdict(item);
   return html`<article class="item ${(written > 1400 || shots > 6) && "long"}" id="item-${item.number}">
-<header><div class="name"><h3 class="${item.name.length > 44 && "longname"}">${item.name}</h3>${isUnsafe(item) && unsafeTag}${label ? labelTag(label) : html`<span class="tag none">${kind === "gap" ? "Can’t be compared" : kind === "todo" ? "Not walked yet" : item.decision || !needsDecision(item) ? "No label needed" : "Not decided yet"}</span>`}${kind !== "gap" && kind !== "todo" && item.decision && html`<p class="by">${chosenBy(c, item)}</p>`}</div>${scale(item, "large")}</header>
+<header><div class="name"><h3 class="${item.name.length > 44 && "longname"}">${item.name}</h3>${isUnsafe(item) && unsafeTag}${label ? labelTag(label) : html`<span class="tag none">${kind === "gap" ? "Can’t be compared" : kind === "todo" ? "Not walked yet" : item.decision || !needsDecision(item) ? "No label needed" : "Not decided yet"}</span>`}</div>${scale(item, "large")}</header>
 <div class="where">${whereOf(item).map((line) => html`<p>${line}</p>`)}</div>
 <div class="proof">
 <div class="sides ${Math.max(item.moveIn.note.length, item.moveOut.note.length) > 700 && "stack"}">${sideOf(item, "moveIn", c.dates.moveIn)}${sideOf(item, "moveOut", c.dates.moveOut)}</div>
@@ -308,36 +289,21 @@ ${data ? html`<img src="${trusted(data)}" alt="${item.name}, ${item.room}. ${sid
 </figure>`;
 }
 
-/** The tool writes straight apostrophes. A person's own words are never touched. */
-const curly = (text: string) => text.trim().replace(/(\p{L})'(\p{L})/gu, "$1’$2");
 
-/** The two short lines beside the label: who chose it, and whether the tool had said the same. */
-function chosenBy(c: Ctx, item: Item): Part {
-  const d = item.decision!;
-  const by = `Chosen by a person${c.decided.length > 1 && localDay(d.at) ? `, ${dateText(localDay(d.at))}` : "."}`;
-  const s = isCurrent(item) ? item.suggestion : null;
-  const tool = d.suggested ? (d.suggested === d.label ? "The tool suggested the same." : "")
-    : s?.status === "unsure" ? "The tool wasn’t sure and left it to a person."
-    : s?.status === "ok" && s.mark === "already_there" && d.label ? "" : "The tool made no suggestion for this item.";
-  return tool ? [by, html`<br>`, tool] : by;
-}
-
-/** What has to be said under the evidence. A label of Damage always says why, and a label a person changed always says so. */
+/** What has to be said under the evidence. A label a person changed always says so, and so does one the tool wasn’t sure about. */
 function verdict(item: Item): Part {
   const d = item.decision;
-  const held = kindOf(item) === "mark" && html`<p>${
-    item.moveOut.rating === item.moveIn.rating ? `The rating is the same on both dates (${ratingText(item.moveOut.rating)})` : "The rating went up"
-  }, but the move-out note ${d ? "describes" : "may describe"} a new mark.</p>`;
+  const held = kindOf(item) === "mark" && html`<p>${item.moveOut.rating === item.moveIn.rating ? "Same rating" : "Better rating"}, ${d ? "" : "maybe a "}new mark.</p>`;
   if (!d) {
-    const open = needsDecision(item) && html`<p><b>Not decided yet.</b> A person still has to read the note and decide.</p>`;
+    const open = needsDecision(item) && html`<p><b>Not decided yet.</b></p>`;
     return held || open ? [held, open] : null;
   }
   const s = isCurrent(item) ? item.suggestion : null;
   const changed = d.suggested && d.suggested !== d.label ? html`<p class="own">Changed by a person: the tool had suggested ${labelName(d.suggested)}.</p>`
     : !d.suggested && s?.status === "ok" && s.mark === "already_there" && d.label ? html`<p class="own">Changed by a person: the tool had read this as an old mark.</p>` : null;
-  const reason = d.label === "damage" && d.suggested === d.label && s?.reason.trim() ? html`<p>Why the tool suggested it: ${curly(s.reason)}</p>` : null;
+  const unsure = !d.suggested && s?.status === "unsure" && html`<p>The tool wasn’t sure. A person decided.</p>`;
   const note = d.note.trim() ? html`<p class="said"><b>Their note:</b> ${d.note.trim()}</p>` : null;
-  return held || changed || reason || note ? [held, changed, reason, note] : null;
+  return held || changed || unsure || note ? [held, changed, unsure, note] : null;
 }
 
 const gapWords = (item: Item): Part =>
@@ -351,7 +317,6 @@ function urgent(c: Ctx): Part {
   if (unsafe.length === 0) return null;
   return html`<section class="${!c.short && "new-page"}">
 <h2 id="urgent">Urgent <span>${unsafe.length}</span></h2>
-<p class="lead">${unsafe.length === 1 ? "This item was" : "These items were"} rated unsafe. Fix ${unsafe.length === 1 ? "it" : "them"} first.</p>
 ${unsafe.map((x) => itemBlock(c, x))}
 </section>`;
 }
@@ -361,10 +326,11 @@ function changes(c: Ctx): Part {
   if (changed.length === 0) return null;
   const here = changed.filter((x) => !isUnsafe(x));
   const above = changed.filter(isUnsafe);
-  const chosen = changed.some((x) => x.decision);
+  const helped = changed.some((x) => x.decision?.suggested);
+  const other = changed.filter((x) => x.decision?.suggested && x.decision.suggested !== x.decision.label).length;
   const lead = [
-    chosen && changed.every((x) => x.decision) && `A person chose every label${c.decided.length === 1 ? ` on ${c.decided[0]}` : ""}.`,
-    above.length > 0 && `${here.length === 0 ? "All of it is" : above.length === 1 ? "1 of them is" : `${above.length} of them are`} under Urgent.`,
+    changed.every((x) => x.decision) && (helped ? `AI suggested labels. A person chose every one${other ? ` and changed ${other}` : ""}.` : "A person chose every label."),
+    above.length > 0 && `${here.length === 0 ? "All of it is" : above.length === 1 ? "1 is" : `${above.length} are`} under Urgent.`,
   ];
   return html`<section class="${!c.short && !c.items.some(isUnsafe) && "new-page"}">
 <h2 id="changed">What changed <span>${changed.length}</span></h2>
@@ -374,7 +340,7 @@ ${here.map((x) => itemBlock(c, x))}
 </section>`;
 }
 
-// ------------------------------------------------------------------ no label: can't be compared, better, unchanged, and how it was made
+// ------------------------------------------------------------------ no label: can't be compared, better, unchanged
 
 function pair(c: Ctx, item: Item, foot: Part): Markup {
   const written = item.moveIn.note.length + item.moveOut.note.length;
@@ -401,10 +367,10 @@ function rest(c: Ctx): Markup {
   const reasons = new Set(gap.map((x) => x.moveOut.notCheckedReason.trim()));
   const oneReason = gap.length > 3 && steps.length === 1 && reasons.size === 1 && gap.every((x) => bare(x) && x.moveIn.rating !== null) ? [...reasons][0]! : "";
   const plain = same.filter((x) => bare(x) && !x.decision && !needsDecision(x)), noted = same.filter((x) => !plain.includes(x));
-  const undecided = (x: Item) => !x.decision && needsDecision(x) && html`<b>Not decided yet.</b> A person still has to read the note and decide.`;
+  const undecided = (x: Item) => !x.decision && needsDecision(x) && html`<b>Not decided yet.</b>`;
   return html`${gap.length > 0 && html`<section>
 <h2 class="small" id="gaps">Can’t be compared <span>${gap.length}</span></h2>
-<p class="lead">A rating is missing on one of the two dates, so ${gap.length === 1 ? "this item has" : "these items have"} no label. Nothing was guessed.${steps.length === 1 && ` ${steps[0]}`}</p>
+<p class="lead">A rating is missing, so there is no label.${steps.length === 1 && ` ${steps[0]}`}</p>
 ${oneReason ? html`<p class="lead"><b>The same reason for all ${gap.length}:</b> ${oneReason}</p>${still(gap, (x) => `${ratingText(x.moveIn.rating)} at move-in`)}`
     : steps.length > 1 ? steps.map((step) => html`<p class="lead step">${step}</p>${pairs(c, gap.filter((x) => stepOf(x) === step), () => null)}`)
     : pairs(c, gap, (x) => !steps.length && (kindOf(x) === "todo" ? gapWords(x) : nextStepForGap(x)))}
@@ -415,42 +381,9 @@ ${pairs(c, better, (x) => undecided(x) || (x.decision?.note.trim() && html`<b>No
 </section>`}
 ${same.length > 0 && html`<section>
 <h2 class="small">Unchanged <span>${same.length}</span></h2>
-${noted.length > 0 && pairs(c, noted, (x) => undecided(x) || (x.decision && `A person checked this and found no new mark.${x.decision.note.trim() ? ` ${x.decision.note.trim()}` : ""}`))}
-${plain.length > 0 && html`<p class="lead">${noted.length ? (plain.length === 1 ? "One more has" : `${plain.length} more have`) : plain.length === 1 ? "It has" : "They have"} no note or photo from either date.</p>${still(plain, (x) => `${ratingText(x.moveOut.rating)} on both dates`)}`}
-</section>`}
-${howMade(c)}`;
-}
-
-function howMade(c: Ctx): Markup {
-  const decided = of(c, "worse", "mark", "better", "same").filter((x) => x.decision);
-  const read = c.items.filter((x) => x.suggestion && x.suggestion.status !== "failed");
-  const same = decided.filter((x) => x.decision!.suggested && x.decision!.suggested === x.decision!.label).length;
-  const changed = decided.filter((x) => x.decision!.suggested && x.decision!.suggested !== x.decision!.label).length;
-  const unsure = decided.filter((x) => isCurrent(x) && x.suggestion?.status === "unsure");
-  const noHelp = decided.filter((x) => !isCurrent(x) || x.suggestion?.status === "failed");
-  const spoken = c.items.filter((x) => x.moveOut.via === "voice").length;
-  const added = c.items.filter((x) => x.addedLater);
-  const looked = c.items.filter((x) => x.photoCheck?.status === "ok").length;
-  const file = c.i.sourceFile.split(/[\\/]/).at(-1)?.trim();
-  const points: Part[] = [
-    `The move-in record ${file ? `was loaded from the file ${file}` : "was loaded from a file"}. A person entered the move-out ratings and notes.${spoken ? ` ${count(spoken, "entry", "entries")} started as spoken notes that a person approved.` : ""}`,
-    added.length > 0 && `Added by hand, not in the move-in file: ${names(added)}.`,
-    "Plain code compared the two ratings to find what changed. An item with a missing rating is never compared.",
-    read.length + same + changed > 0
-      ? `AI read the notes and suggested labels. A person chose every label in this report. Of the suggestions, ${same} ${same === 1 ? "was" : "were"} kept and ${changed} changed.`
-      : decided.some((x) => x.decision!.label) ? "No AI suggestions were used. A person chose every label in this report." : "No AI suggestions were used, and nothing was given a label.",
-    read.length > 0 && unsure.length > 0 && `The AI wasn’t sure about ${names(unsure)}, and said so.`,
-    read.length > 0 && noHelp.length > 0 && `The AI couldn’t help with ${names(noHelp)}. A person decided without a suggestion.`,
-    looked > 0 && `AI also compared the photos of ${count(looked, "item")} and pointed out what to look at. What it saw is only in this report if a person wrote it down.`,
-    c.photos.size > 0 && "Each photo is shown under the inspection it belongs to. If it was added to the record on another day, the line under it says so.",
-    ...c.i.importNotes.map((n) => html`Noticed while loading the move-in file: ${n}`),
-    c.i.finishedAt && `The report was finished on ${dateText(localDay(c.i.finishedAt))}.`,
-    "This report compares the move-in record with what was entered at move-out, and nothing else.",
-  ];
-  return html`<section class="how">
-<h2 class="small">How this was made</h2>
-<ul>${points.filter(Boolean).map((p) => html`<li>${p}</li>`)}</ul>
-</section>`;
+${noted.length > 0 && pairs(c, noted, (x) => undecided(x) || (x.decision && `A person found no new mark.${x.decision.note.trim() ? ` ${x.decision.note.trim()}` : ""}`))}
+${plain.length > 0 && html`${still(plain, (x) => `${ratingText(x.moveOut.rating)} on both dates`)}`}
+</section>`}`;
 }
 
 // ------------------------------------------------------------------ the last page, printable on its own
@@ -466,7 +399,7 @@ function toFix(c: Ctx): Markup {
   const place = [c.i.unit, c.i.building].filter(Boolean).join(", ");
   return html`<section class="${items.length + unseen.length > 0 && "new-page fix-page"}">
 <h2 id="fix">Fix before the next tenant ${items.length > 0 && html`<span>${items.length}</span>`}</h2>
-<p class="lead">${items.length === 0 ? (unseen.length ? `Nothing on the list yet, but ${count(unseen.length, "item")} ${unseen.length === 1 ? "has" : "have"} no move-out rating.` : "Nothing was rated poor or unsafe, and nothing was labelled maintenance.") : `${place ? `${place}. ` : ""}Rated poor or unsafe, or labelled maintenance.`}</p>
+<p class="lead">${items.length === 0 ? (unseen.length ? `Nothing on the list yet, but ${count(unseen.length, "item")} ${unseen.length === 1 ? "has" : "have"} no move-out rating.` : "Nothing was rated poor or unsafe, and nothing was labelled maintenance.") : `${place}`}</p>
 ${items.length + unseen.length > 0 && html`<table class="jobs ${items.length + unseen.length > 14 && "dense"}" aria-labelledby="fix">
 <thead><tr><th scope="col" class="tick"></th><th scope="col" class="what">What</th><th scope="col">Problem</th><th scope="col" class="trade">Trade</th><th scope="col" class="done">Done on</th></tr></thead>
 ${group(html`<span class="red">${icon("unsafe")}Unsafe, fix first</span>`, items.filter(isUnsafe), problem)}

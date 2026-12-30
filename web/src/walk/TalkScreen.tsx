@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { plural } from "../../../shared/compare.ts";
 import type { Health, Inspection } from "../../../shared/types.ts";
-import { AiTag, Dock, Glass, Glyph, GoldButton, RatingBar, RoundButton } from "../kit/index.tsx";
+import { AiTag, Dock, Glass, Glyph, GoButton, Panel, RatingBar, RoundButton } from "../kit/index.tsx";
 import { actions, useSignal } from "../store.ts";
 import { ratingWord } from "../ui.tsx";
 import { TextBox, WalkScreen } from "./parts.tsx";
@@ -39,25 +39,26 @@ function Listen({ inspection, room, talk }: { inspection: Inspection; room: Room
       id={id} className="w-talk" title={room.name} side={<ApartmentPanel inspection={inspection} current={room.name} />} back={{ name: "Back to the room", to: paths.room(id, room.name) }}
       dock={
         <Dock>
-          {talk.waiting ? <GoldButton quiet icon="pencil" onPress={() => set({ waiting: false })}>Change the words</GoldButton>
-            : listening ? <GoldButton icon="check" onPress={() => void stop()}>{off ? "Stop" : "Make the list"}</GoldButton>
-            : off ? <GoldButton to={paths.item(id, firstLeft)}>Go item by item</GoldButton>
-            : some ? <>{speech.supported && <RoundButton big name="Say more" icon="mic" onPress={() => speech.start(talk.words)} />}<GoldButton onPress={sort}>Make the list</GoldButton></>
-            : speech.supported ? <GoldButton first="mic" icon={null} onPress={() => speech.start(talk.words)}>Start talking</GoldButton>
-            : <GoldButton disabled>Make the list</GoldButton>}
+          {talk.waiting ? <GoButton quiet icon="pencil" onPress={() => set({ waiting: false })}>Change the words</GoButton>
+            : listening ? <GoButton icon="check" onPress={() => void stop()}>{off ? "Stop" : "Make the list"}</GoButton>
+            : off ? <GoButton to={paths.item(id, firstLeft)}>Go item by item</GoButton>
+            : some ? <>{speech.supported && <RoundButton big name="Say more" icon="mic" onPress={() => speech.start(talk.words)} />}<GoButton onPress={sort}>Make the list</GoButton></>
+            : speech.supported ? <GoButton first="mic" icon={null} onPress={() => speech.start(talk.words)}>Start talking</GoButton>
+            : <GoButton disabled>Make the list</GoButton>}
         </Dock>
       }
     >
-      <div className="w-lead w-middle">
-        <span className="w-orb" data-on={listening || talk.waiting || undefined} aria-hidden><Glyph name="mic" /></span>
-        <h1>{off ? "AI is off" : listening ? "Listening" : talk.waiting ? (signal ? "Making the list" : "No signal") : "Say what you see"}</h1>
-        <p className="g-dim" role="status">{talk.waiting && !signal ? "Your words are saved" : ""}</p>
-      </div>
-      {(speech.problem || talk.problem) && <p className="w-problem" role="alert">{talk.problem || speech.problem}</p>}
-      {talk.waiting ? <p className="w-said">{talk.words}</p> : (!off || some) && (
-        <TextBox id="words" bare rows={3} label="Your words" value={talk.words} maxLength={10_000} onChange={(words) => set({ words, problem: "" })}
-          placeholder={speech.supported ? `${firstLeft.name}, a few marks, 4` : "Tap here, then use the microphone on your keyboard"} />
-      )}
+      <div className="g-stage"><span className="w-orb" data-on={listening || talk.waiting || undefined} aria-hidden><Glyph name="mic" /></span></div>
+      <Panel
+        title={off ? "AI is off" : listening ? "Listening" : talk.waiting ? (signal ? "Making the list" : "No signal") : "Say what you see"}
+        line={<p role="status">{talk.waiting && !signal ? "Your words are saved" : ""}</p>}
+      >
+        {(speech.problem || talk.problem) && <p className="w-problem" role="alert">{talk.problem || speech.problem}</p>}
+        {talk.waiting ? <p className="w-said">{talk.words}</p> : (!off || some) && (
+          <TextBox id="words" bare rows={3} label="Your words" value={talk.words} maxLength={10_000} onChange={(words) => set({ words, problem: "" })}
+            placeholder={speech.supported ? `${firstLeft.name}, a few marks, 4` : "Tap here, then use the microphone on your keyboard"} />
+        )}
+      </Panel>
     </WalkScreen>
   );
 }
@@ -90,7 +91,7 @@ function Proposed({ inspection, room, talk, rows }: { inspection: Inspection; ro
     <WalkScreen
       id={id} className="w-list" title={room.name} side={<ApartmentPanel inspection={inspection} current={room.name} />} back={{ name: "Back to the room", to: back }}
       right={<RoundButton name="Throw this list away" icon="trash" onPress={() => { clearTalk(id, room.name); void moveOn(back, { replace: true }); }} />}
-      dock={<Dock><RoundButton big name="Change words" icon="pencil" onPress={() => set({ rows: null, waiting: false })} /><GoldButton icon="check" disabled={!used.length} onPress={() => void save()}>Save {used.length} {plural(used.length, "item")}</GoldButton></Dock>}
+      dock={<Dock><RoundButton big name="Change words" icon="pencil" onPress={() => set({ rows: null, waiting: false })} /><GoButton icon="check" disabled={!used.length} onPress={() => void save()}>Save {used.length} {plural(used.length, "item")}</GoButton></Dock>}
     >
       <div className="w-lead">
         <h1>{rows.length ? "Is this right?" : "No items matched"}</h1>

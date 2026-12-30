@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { reportFileName } from "../../../server/report/names.ts";
-import { beforeYouLeave, canFinish, changeOf, fixList, isDecided, isUnsafe, needsDecision, plural, summarize } from "../../../shared/compare.ts";
-import type { Inspection, Item } from "../../../shared/types.ts";
+import { beforeYouLeave, canFinish, changeOf, fixList, isDecided, isUnsafe, needsDecision } from "../../../shared/compare.ts";
+import type { Inspection } from "../../../shared/types.ts";
 import { Building } from "../art/index.tsx";
 import { rowsOf } from "../art/kind.ts";
 import { day, fromTo, plainError } from "../desk/format.ts";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
-import { Dock, GoldButton, MenuSheet, RoundButton, Screen, Sheet, SheetRow, TopBar, useBackCloses, useModal, useWide, WaitScreen } from "../kit/index.tsx";
+import { Dock, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, TopBar, useBackCloses, useModal, useWide, WaitScreen } from "../kit/index.tsx";
 import { reviewPath } from "../router.ts";
 import { actions, useInspection } from "../store.ts";
 
@@ -26,24 +26,23 @@ const roomsOf = (i: Inspection) => [...new Set([...i.rooms, ...i.items.map((x) =
  * The three states share one screen. On a phone: the cover, one title, one line, and the way on in the dock.
  * From 900 px the same words stand in the panel, and `beside` (the report itself, or a large cover) stands next to it.
  */
-function Shell({ inspection, stale, title, line, dock, menu, children, beside, under, onOpen }: Says & {
-  title: string; line: ReactNode; dock: ReactNode; menu?: (close: () => void) => ReactNode; children?: ReactNode; beside: ReactNode; under?: number; onOpen?: () => void;
+function Shell({ inspection, stale, title, line, dock, menu, children, beside, onOpen }: Says & {
+  title: string; line: ReactNode; dock: ReactNode; menu?: (close: () => void) => ReactNode; children?: ReactNode; beside: ReactNode; onOpen?: () => void;
 }) {
   const wide = useWide();
   const [more, setMore] = useState(false);
   const top = (
     <TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} right={<RoundButton name="More" icon="more" onPress={() => setMore(true)} />} />
   );
-  const words = <>{stale}<h1>{title}</h1>{line && <p className="rep-line">{line}</p>}{children}</>;
-  const all = canFinish(inspection).ok;
+  const words = <Panel title={title} line={line}>{stale}{children}</Panel>;
   return (
     <>
       <Screen
-        title={`Report · ${inspection.unit}`} tone={all ? "glow" : "night"} className="rep" sideName="The report"
+        title={`Report · ${inspection.unit}`} className="rep" sideName="The report"
         top={!wide && top} dock={!wide && dock}
-        side={<div className="rep-panel">{top}<div className="rep-words">{words}</div>{dock}</div>}
+        side={<div className="rep-panel">{top}{words}{dock}</div>}
       >
-        {wide ? beside : <><Cover inspection={inspection} under={under} onOpen={onOpen} /><div className="rep-words">{words}</div></>}
+        {wide ? beside : <><div className="g-stage rep-stage"><Cover inspection={inspection} onOpen={onOpen} /></div>{words}</>}
       </Screen>
       <p className="rep-on-paper">{inspection.finishedAt ? "To print the report, press Print on this page." : "To print the report, finish it, then press Print."}</p>
       {more && <MenuSheet inspection={inspection} current="report" onClose={() => setMore(false)}>{menu?.(() => setMore(false))}</MenuSheet>}
@@ -52,7 +51,7 @@ function Shell({ inspection, stale, title, line, dock, menu, children, beside, u
 }
 
 /** The front page of the report as an object to pick up. A drawing of the real one, so it is there before anything has loaded. */
-function Cover({ inspection, large, under = 0, onOpen }: { inspection: Inspection; large?: boolean; under?: number; onOpen?: () => void }) {
+function Cover({ inspection, large, onOpen }: { inspection: Inspection; large?: boolean; onOpen?: () => void }) {
   const rooms = roomsOf(inspection).map((r) => {
     const done = r.items.filter((x) => changeOf(x) !== "to_do").length;
     return { name: r.name, done, total: r.items.length, lit: done === r.items.length && r.items.some((x) => x.moveOut.rating !== null) };
@@ -62,13 +61,12 @@ function Cover({ inspection, large, under = 0, onOpen }: { inspection: Inspectio
   const shape = (rows.some((r) => r.length === 2) ? 2.114 : 1.114) / ((rows.length - 1) * 0.612 + 0.976); // how wide the building is for its height
   const paper = (
     <span className="rep-sheet" aria-hidden data-long={title.length > 16 || undefined} data-lit={rooms.some((r) => r.lit) || undefined}>
-      <i className="rep-gold" />
       <span className="rep-title"><b>{title}</b>{inspection.unit && inspection.building}</span>
       <span className="rep-home"><Building rooms={rooms} mini /></span>
     </span>
   );
   return (
-    <div className="rep-cover" data-large={large || undefined} style={{ "--shape": shape.toFixed(3), "--under": `${under}px` } as CSSProperties}>
+    <div className="rep-cover" data-large={large || undefined} style={{ "--shape": shape.toFixed(3) } as CSSProperties}>
       {onOpen ? <button type="button" aria-label="Open the report" aria-haspopup="dialog" onClick={onOpen}>{paper}<span className="rep-open g-glass">Open</span></button> : paper}
     </div>
   );
@@ -78,7 +76,7 @@ function Cover({ inspection, large, under = 0, onOpen }: { inspection: Inspectio
 
 type Left = { key: string; to: string; name: string; about: string; does: string };
 
-/** What is left, each with a link to where it gets done. The gold button goes to the first. */
+/** What is left, each with a link to where it gets done. The main button goes to the first. */
 function NotReady({ inspection, stale }: Says) {
   const wide = useWide();
   const [all, setAll] = useState(false);
@@ -96,8 +94,8 @@ function NotReady({ inspection, stale }: Says) {
   return (
     <>
       <Shell
-        inspection={inspection} stale={stale} title={line} line="" under={left.length > 1 ? 40 : 0} beside={<Cover inspection={inspection} large />}
-        dock={<Dock>{first && <GoldButton to={first.to}>{toWalk.length ? first.name : "Continue"}</GoldButton>}</Dock>}
+        inspection={inspection} stale={stale} title={line} line="" beside={<Cover inspection={inspection} large />}
+        dock={<Dock>{first && <GoButton to={first.to}>{toWalk.length ? first.name : "Continue"}</GoButton>}</Dock>}
       >
         {wide ? <nav className="rep-left g-glass flat" aria-label="Still to do">{left.map((x) => row(x, true))}</nav>
           : left.length > 1 && <button type="button" className="rep-see" onClick={() => setAll(true)}>See all</button>}
@@ -121,7 +119,7 @@ function Ready({ inspection, stale }: Says) {
     <>
       <Shell
         inspection={inspection} stale={stale} title="Ready" line="" menu={asks.length ? (close) => <SheetRow icon="camera" state={`${asks.length}`} onPress={() => { close(); setThin(true); }}>Worth adding</SheetRow> : undefined} onOpen={() => setOpen("read")} beside={<Preview inspection={inspection} frame={frame} />}
-        dock={<Dock><GoldButton icon="check" busy={busy} onPress={() => act(() => actions.finish(inspection.id, true))}>Finish</GoldButton></Dock>}
+        dock={<Dock><GoButton icon="check" busy={busy} onPress={() => act(() => actions.finish(inspection.id, true))}>Finish</GoButton></Dock>}
       >
         <Problem>{problem}</Problem>
       </Shell>
@@ -217,16 +215,15 @@ function Finished({ inspection, stale }: Says) {
     <>
       <Shell
         inspection={inspection} stale={stale} title="Finished" line={day(inspection.finishedAt)} onOpen={() => setOpen("read")} beside={<Preview inspection={inspection} frame={frame} />} menu={wide ? undefined : extra}
-        under={trouble ? 170 : said ? 30 : 0}
         dock={trouble?.kind === "pdf" ? (
           <Dock>
             <RoundButton big name="Try the PDF again" icon="again" busy={making === "pdf"} onPress={() => run("pdf")} />
-            <GoldButton icon={null} first="print" onPress={print}>Print it instead</GoldButton>
+            <GoButton icon={null} first="print" onPress={print}>Print it instead</GoButton>
           </Dock>
         ) : (
           <Dock>
             {canShare() && <RoundButton big name="Share the PDF" icon="share" busy={making === "share"} disabled={making !== null} onPress={() => run("share")} />}
-            <GoldButton icon={null} first="download" busy={making === "pdf"} disabled={making !== null} onPress={() => run("pdf")}>{making === "pdf" ? "Making the PDF" : "Download PDF"}</GoldButton>
+            <GoButton icon={null} first="download" busy={making === "pdf"} disabled={making !== null} onPress={() => run("pdf")}>{making === "pdf" ? "Making the PDF" : "Download PDF"}</GoButton>
           </Dock>
         )}
       >

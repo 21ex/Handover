@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 import { plural, summarize } from "../../../shared/compare.ts";
 import type { Health, Inspection, Item, Rating } from "../../../shared/types.ts";
-import { Building, RoomArt } from "../art/index.tsx";
+import { Building } from "../art/index.tsx";
 import { ageText, day, ratingText } from "../desk/format.ts";
 import { LostScreen, Problem, useAct, useHealth } from "../desk/Page.tsx";
 import { AddPhoto, PhotoViewer } from "../desk/Photos.tsx";
-import { Dock, Glass, Glyph, GoldButton, MenuSheet, RatingBar, RatingDot, RoundButton, Screen, Sheet, SheetRow, tell, TopBar, WaitScreen } from "../kit/index.tsx";
+import { Dock, Glyph, GoButton, MenuSheet, RatingBar, RatingDot, RoundButton, Screen, Sheet, SheetRow, tell, TopBar, WaitScreen } from "../kit/index.tsx";
 import { actions, photoUrl, useInspection } from "../store.ts";
 import { nameOf, PhoneAddress, phoneAddress, roomsOf } from "./Home.tsx";
 
@@ -37,14 +37,14 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
   const item = open?.what === "item" && inspection.items.find((i) => i.id === open.id);
   const close = () => setOpen(null);
   const facts = `${inspection.items.length} ${plural(inspection.items.length, "item")} in ${rooms.length} ${plural(rooms.length, "room")}`;
-  const gold = <GoldButton to={next.to}>{next.words}</GoldButton>;
+  const go = <GoButton to={next.to}>{next.words}</GoButton>;
   const address = phoneAddress(health);
 
   return (
     <Screen
       className="rec" title={`Move-in · ${nameOf(inspection)}`}
       top={<TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} right={<RoundButton name="More" icon="more" onPress={() => setOpen({ what: "menu" })} />} />}
-      dock={<Dock>{gold}</Dock>}
+      dock={<Dock>{go}</Dock>}
       sideName="Rooms"
       side={
         <div className="rec-side">
@@ -53,27 +53,21 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
         </div>
       }
     >
-      <header className="rec-head">
-        <h1 data-hero>{nameOf(inspection)}</h1>
-        <div className="rec-facts">
-          <p>{facts}</p>
-          <button type="button" className="g-round rec-about" aria-label="About this file" aria-haspopup="dialog" onClick={() => setOpen({ what: "about" })}><Glyph name="info" /></button>
-        </div>
+      <header className="g-head">
+        <h1>Move-in</h1>
+        <p>{facts}</p>
       </header>
       {stale && <p className="rec-line" role="status"><Glyph name="info" />{stale} What you see here may be out of date.</p>}
       {rooms.map((r, n) => (
         <section key={r.name} className="rec-room" id={`room-${n}`} aria-label={r.name}>
           <header>
-            <div className="rec-art"><RoomArt name={r.name} lit={r.lit} /></div>
             <h2>{r.name}</h2>
             <button type="button" className="g-round rec-add" aria-label={`Add an item to ${r.name}`} aria-haspopup="dialog" onClick={() => setOpen({ what: "add", room: r.name })}><Glyph name="plus" /></button>
           </header>
-          <Glass flat>
-            <ul>{inspection.items.filter((i) => i.room === r.name).sort((a, b) => a.number - b.number).map((i) => <Row key={i.id} item={i} fresh={i.id === added} onOpen={() => setOpen({ what: "item", id: i.id })} />)}</ul>
-          </Glass>
+          <ul>{inspection.items.filter((i) => i.room === r.name).sort((a, b) => a.number - b.number).map((i) => <Row key={i.id} item={i} fresh={i.id === added} onOpen={() => setOpen({ what: "item", id: i.id })} />)}</ul>
         </section>
       ))}
-      {open?.what === "menu" && <MenuSheet inspection={inspection} current="record" onClose={close} />}
+      {open?.what === "menu" && <MenuSheet inspection={inspection} current="record" onClose={() => setOpen((now) => (now?.what === "menu" ? null : now))}><SheetRow icon="info" onPress={() => setOpen({ what: "about" })}>About this file</SheetRow></MenuSheet>}
       {open?.what === "about" && <About inspection={inspection} unrated={unrated} onClose={close} />}
       {open?.what === "add" && <AddItem room={open.room} inspection={inspection} onClose={close} onAdded={setAdded} />}
       {item && <ItemSheet item={item} inspection={inspection} onClose={close} />}
@@ -188,7 +182,7 @@ function AddItem({ room, inspection, onClose, onAdded }: { room: string; inspect
           <Field label="Age at move-in" maxLength={60} value={entry.ageAtMoveIn} onChange={(e) => set({ ageAtMoveIn: e.target.value })} />
           {inspection.finishedAt && <p className="rec-line"><Glyph name="lock" />This reopens the finished report</p>}
           <Problem>{problem}</Problem>
-          <GoldButton submit icon={null} busy={busy} disabled={!name}>{`Add to ${room}`}</GoldButton>
+          <GoButton submit icon={null} busy={busy} disabled={!name}>{`Add to ${room}`}</GoButton>
         </form>
       )}
     </Sheet>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Health, Inspection } from "../../../shared/types.ts";
 import { RoomArt } from "../art/index.tsx";
-import { GoldButton, Glyph, Screen, TopBar, WaitScreen } from "../kit/index.tsx";
+import { GoButton, Glyph, Screen, TopBar, WaitScreen } from "../kit/index.tsx";
 import { actions, useInspection } from "../store.ts";
 import { plainError } from "./format.ts";
 import { Header, type DeskView } from "./Header.tsx";
@@ -29,7 +29,7 @@ export const Lost = ({ title = "This inspection didn’t open", why }: { title?:
     <RoomArt name="Entrance" lit={false} big fade />
     <h1>{title}</h1>
     <p className="g-dim">{why}</p>
-    <GoldButton to="/" icon={null}>See all apartments</GoldButton>
+    <GoButton to="/" icon={null}>See all apartments</GoButton>
   </div>
 );
 export const LostScreen = (says: { title?: string; why: string }) => <Screen center title="Not found" top={<TopBar />}><Lost {...says} /></Screen>;

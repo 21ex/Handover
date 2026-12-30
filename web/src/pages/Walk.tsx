@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect } from "react";
-import { GoldButton, Screen, RoundButton, TopBar, useWide, WaitScreen } from "../kit/index.tsx";
+import { GoButton, Screen, RoundButton, TopBar, useWide, WaitScreen } from "../kit/index.tsx";
 import { currentId, useInspection, useSignal } from "../store.ts";
 import { ItemScreen } from "../walk/ItemScreen.tsx";
 import { Leave } from "../walk/Leave.tsx";
@@ -33,7 +33,7 @@ export default function Walk({ id, room: roomName }: { id: string; room?: string
 
   if (!inspection) return error ? (
     <Screen center top={<TopBar left={<RoundButton name="All apartments" icon="back" to="/" />} />}>
-      <div className="w-lost"><h1>This inspection can’t be opened</h1><p className="g-dim">{error}</p><GoldButton to="/" icon={null}>All apartments</GoldButton></div>
+      <div className="w-lost"><h1>This inspection can’t be opened</h1><p className="g-dim">{error}</p><GoButton to="/" icon={null}>All apartments</GoButton></div>
     </Screen>
   ) : <WaitScreen />;
 

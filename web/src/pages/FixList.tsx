@@ -5,7 +5,7 @@ import { day, ratingText } from "../desk/format.ts";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
 import { Building } from "../art/index.tsx";
-import { Dock, Glass, Glyph, GoldButton, MenuSheet, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, useWide, WaitScreen } from "../kit/index.tsx";
+import { Dock, Glass, Glyph, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, useWide, WaitScreen } from "../kit/index.tsx";
 import { actions, photoUrl, useInspection } from "../store.ts";
 import { nameOf, roomsOf } from "./Home.tsx";
 import { Locked } from "./Record.tsx";
@@ -31,16 +31,16 @@ const DRAWN: Record<Trade, ReactNode> = {
 const TradeIcon = ({ trade }: { trade: Trade }) => <svg className="g-i" viewBox="0 0 24 24" aria-hidden>{DRAWN[trade]}</svg>;
 const tradeName = (trade: Trade | null) => TRADES.find((t) => t.value === trade)?.name ?? "Nobody yet";
 
-/* The record keeps the trade but not who chose it. So this device remembers what was chosen on it, and the star is on the rest. */
+/* The record keeps the trade but not who chose it. So this device remembers what was chosen on it, and the rest is AI's. */
 const key = (id: string, item: Item) => `trade/${id}/${item.id}`;
 const choseHere = (id: string, item: Item) => { try { return localStorage.getItem(key(id, item)) === item.trade; } catch { return false; } };
-const remember = (id: string, item: Item, trade: Trade) => { try { localStorage.setItem(key(id, item), trade); } catch { /* private window: the star stays */ } };
+const remember = (id: string, item: Item, trade: Trade) => { try { localStorage.setItem(key(id, item), trade); } catch { /* private window: it stays AI's */ } };
 const byAi = (id: string, item: Item) => item.trade !== null && !choseHere(id, item);
 
 const notChecked = (i: Item) => i.moveOut.status !== "rated" && i.moveOut.rating === null;
 const MOST_NAMED = 6;
 
-type Open = { what: "menu" } | { what: "trade" | "photo"; id: string } | null;
+type Open = { what: "menu" | "trades" } | { what: "trade" | "photo"; id: string } | null;
 
 function Fixes({ inspection, stale }: { inspection: Inspection; stale: string }) {
   const [open, setOpen] = useState<Open>(null);
@@ -62,9 +62,9 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
   const title = `Fix list · ${nameOf(inspection)}`;
 
   if (s.entered === 0) return (
-    <Screen className="fix" title={title} top={top} dock={<Dock><GoldButton to={`${at}/walk`}>Start the walk</GoldButton></Dock>}>
-      <div className="fix-head"><p className="g-dim">Fix list</p><h1 data-hero>Nobody has checked yet</h1></div>
-      <div className="fix-dark"><Building mini rooms={roomsOf(inspection)} /></div>
+    <Screen className="fix" title={title} top={top} dock={<Dock><GoButton to={`${at}/walk`}>Start the walk</GoButton></Dock>}>
+      <div className="g-stage fix-dark"><Building mini rooms={roomsOf(inspection)} fit="100cqh" /></div>
+      <Panel title="Nobody has checked yet" />
       {menu}
     </Screen>
   );
@@ -74,17 +74,17 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
       {trades.map((t) => {
         const n = all.filter((i) => i.trade === t.value).length;
         return (
-          <button key={t.value} type="button" aria-pressed={only === t.value} aria-label={`${t.name}, ${n} ${plural(n, "job")}`} onClick={() => setOnly(only === t.value ? null : t.value)}>
-            <TradeIcon trade={t.value} />{wide && <span>{t.name}</span>}<b>{n}</b>
+          <button key={t.value} type="button" aria-pressed={only === t.value} aria-label={`${t.name}, ${n} ${plural(n, "job")}`} onClick={() => { setOnly(only === t.value ? null : t.value); if (!wide) document.querySelector("dialog.g-sheet")?.dispatchEvent(new Event("cancel", { cancelable: true })); }}>
+            <TradeIcon trade={t.value} /><span>{t.name}</span><b>{n}</b>
           </button>
         );
       })}
     </div>
   );
   const head = (
-    <header className="fix-head">
-      <h1 data-hero>{all.length === 0 ? (missed.length || left ? "Nothing so far" : "Nothing to fix") : <><b>{all.length}</b> {plural(all.length, "job")}</>}</h1>
-      {unsafe > 0 && <span className="sr-only">{unsafe} unsafe</span>}
+    <header className="g-head">
+      <h1>{all.length === 0 ? (missed.length || left ? "Nothing so far" : "Nothing to fix") : "Fix list"}</h1>
+      {all.length > 0 && <p>{all.length} {plural(all.length, "job")}{unsafe > 0 && `, ${unsafe} unsafe`}{only && `, ${tradeName(only).toLowerCase()}`}</p>}
     </header>
   );
 
@@ -92,17 +92,18 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
     <Screen
       className="fix" title={title} top={top} sideName="Trades"
       side={<div className="fix-side">{head}{filter}</div>}
-      dock={all.length > 0 ? <Dock><RoundButton big name="Print" icon="print" onPress={() => print()} /><GoldButton icon={null} href={`/api/inspections/${inspection.id}/fix-list.csv`}>Export</GoldButton></Dock> : undefined}
+      dock={all.length > 0 ? <Dock>{!wide && filter && <RoundButton big name="Show one trade" icon="filter" on={only !== null} onPress={() => setOpen({ what: "trades" })} />}<RoundButton big name="Print" icon="print" onPress={() => print()} /><GoButton icon={null} href={`/api/inspections/${inspection.id}/fix-list.csv`}>Export</GoButton></Dock> : undefined}
     >
-      {!wide && <>{head}{filter}</>}
+      {!wide && head}
       {stale && <p className="fix-line" role="status">{stale} What you see here may be out of date.</p>}
       <ul className="fix-jobs">
         {shown.map((i) => <Job key={i.id} item={i} ai={byAi(inspection.id, i)} onTrade={() => setOpen({ what: "trade", id: i.id })} onPhoto={() => setOpen({ what: "photo", id: i.id })} />)}
       </ul>
       {left > 0 && !only && <div className="fix-more g-glass flat"><SheetRow to={`${at}/review`} icon="compare" state="Decide">{`${left} ${plural(left, "change")} without a label`}</SheetRow></div>}
-      {all.length === 0 && missed.length === 0 && <div className="fix-dark"><Building mini rooms={roomsOf(inspection)} /></div>}
+      {all.length === 0 && missed.length === 0 && <div className="g-stage fix-dark"><Building mini rooms={roomsOf(inspection)} fit="100cqh" /></div>}
       {missed.length > 0 && !only && <NotChecked items={missed} to={`${at}/walk`} />}
       {menu}
+      {open?.what === "trades" && <Sheet title="Trades" onClose={close}>{filter}</Sheet>}
       {open?.what === "trade" && item && <TradeSheet item={item} inspection={inspection} onClose={close} />}
       {open?.what === "photo" && item && <PhotoViewer item={item} dates={{ moveIn: inspection.moveInDate, moveOut: inspection.moveOutDate }} start={{ when: "moveOut" }} onClose={close} />}
       <Paper inspection={inspection} jobs={all} missed={missed} left={left} />
@@ -115,13 +116,11 @@ function Job({ item, ai, onTrade, onPhoto }: { item: Item; ai: boolean; onTrade:
   return (
     <li className={isUnsafe(item) ? "fix-job unsafe" : "fix-job"}>
       <div className="fix-what">
-        {isUnsafe(item) && <UnsafeTag />}
-        <h2>{item.name}</h2>
-        <p>{item.moveOut.note || item.room}</p>
-        {item.moveOut.note && <p className="g-dim">{item.room}</p>}
+        <h2>{item.name}<span className="sr-only">, {item.room}</span></h2>
+        {isUnsafe(item) ? <UnsafeTag>{item.moveOut.note || "Unsafe"}</UnsafeTag> : <p>{item.moveOut.note || item.room}</p>}
       </div>
       {photos[0] && <button type="button" className="fix-photo" aria-label={`Open the photos of ${item.name}`} onClick={onPhoto}><img src={photoUrl(photos[0])} alt="" loading="lazy" /></button>}
-      <button type="button" className="g-round fix-trade" data-ai={ai || undefined} aria-haspopup="dialog" aria-label={`Who should do ${item.name}, ${item.room}: ${tradeName(item.trade)}${ai ? ", AI suggests" : ""}`} onClick={onTrade}>
+      <button type="button" className="g-round fix-trade" aria-haspopup="dialog" aria-label={`Who should do ${item.name}, ${item.room}: ${tradeName(item.trade)}${ai ? ", AI suggests" : ""}`} onClick={onTrade}>
         {item.trade ? <TradeIcon trade={item.trade} /> : <Glyph name="plus" />}
       </button>
     </li>

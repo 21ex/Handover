@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Inspection } from "../../../shared/types.ts";
-import { Glass, GoldButton } from "../kit/index.tsx";
+import { Glass, GoButton } from "../kit/index.tsx";
 import { enter, throwAway, tryAgain, useSaveState } from "../store.ts";
 import { ratingWord } from "../ui.tsx";
 import type { Change } from "./outbox.ts";
@@ -37,9 +37,9 @@ function Refusal({ change, inspection }: { change: Change; inspection: Inspectio
       <p>{change.problem}</p>
       <p className="g-dim">{edit ? "You entered: " : ""}{describe(change)}</p>
       <div className="w-two">
-        {sure ? <><GoldButton quiet icon={null} onPress={() => setSure(false)}>Keep it</GoldButton><GoldButton quiet icon={null} onPress={() => void throwAway(change.key)}>Yes, discard it</GoldButton></>
-          : edit ? <><GoldButton quiet icon={null} onPress={useMine}>Use mine</GoldButton><GoldButton quiet icon={null} onPress={() => (edit.note ? setSure(true) : void throwAway(change.key))}>Leave it</GoldButton></>
-          : <><GoldButton quiet icon={null} onPress={() => setSure(true)}>Discard</GoldButton><GoldButton quiet icon={null} onPress={() => tryAgain(change.key)}>Try again</GoldButton></>}
+        {sure ? <><GoButton quiet icon={null} onPress={() => setSure(false)}>Keep it</GoButton><GoButton quiet icon={null} onPress={() => void throwAway(change.key)}>Yes, discard it</GoButton></>
+          : edit ? <><GoButton quiet icon={null} onPress={useMine}>Use mine</GoButton><GoButton quiet icon={null} onPress={() => (edit.note ? setSure(true) : void throwAway(change.key))}>Leave it</GoButton></>
+          : <><GoButton quiet icon={null} onPress={() => setSure(true)}>Discard</GoButton><GoButton quiet icon={null} onPress={() => tryAgain(change.key)}>Try again</GoButton></>}
       </div>
     </Glass>
   );

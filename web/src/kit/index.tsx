@@ -3,7 +3,7 @@ import { useEffect, useSyncExternalStore } from "react";
 /* The parts every screen shares. They may gain optional props, but never lose or rename one. */
 export { useBackCloses, useMedia, useModal } from "./focus.ts";
 export { Glyph, type GlyphName } from "./glyphs.tsx";
-export { AiTag, ChoiceTiles, Dock, Glass, GoldButton, ItemHead, RatingBar, RatingDot, RoundButton, Screen, TopBar, UnsafeTag, useWide, WaitScreen, type Progress, type Tone } from "./glass.tsx";
+export { AiTag, ChoiceTiles, Bar, Dock, Glass, GoButton, ItemHead, Panel, RatingBar, RatingDot, RoundButton, Screen, TopBar, UnsafeTag, useWide, WaitScreen, type Progress } from "./glass.tsx";
 export { MenuSheet, Sheet, SheetRow, type MenuPlace } from "./sheet.tsx";
 export { PhotoPair } from "./photos.tsx";
 

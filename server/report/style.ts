@@ -36,7 +36,7 @@ ${faces(text)}
 
 :root {
   color-scheme: only light;
-  --ink: #0d0f14; --ink-2: #4a4f57; --hair: #d5d8dd; --rule: #8b9098; --gold: #f2b93b; --gold-ink: #6b4a00;
+  --ink: #0b1825; --ink-2: #465a6c; --hair: #d5dde6; --rule: #8296a8; --ice: #bfe3ff;
   --wear: #1f3f7a; --wear-in: #e8eefa; --damage: #7a3d00; --damage-in: #fdeed9; --maintenance: #0c5647; --maintenance-in: #e0f3ed;
   --unsafe: #b01e10; --unsafe-in: #fdeae7; --ground: #f3f4f6;
 }
@@ -52,30 +52,28 @@ b { font-weight: 650; }
 .nowrap { white-space: nowrap; }
 .i { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---- Cover. The black is a drawing, not a background, so it prints whatever the print settings say. */
+/* ---- Cover. The navy is a drawing, not a background, so it prints whatever the print settings say. */
 .cover { page: cover; margin: 0; position: relative; overflow: hidden; width: 8.5in; height: 11in; padding: 0.8in 0.75in 0.7in; color: #fff; break-after: page; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .cover .night { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cover .home { position: absolute; right: 0.5in; bottom: 0.6in; width: 4.65in; height: 7.6in; }
 .cover .words { position: relative; height: 100%; display: flex; flex-direction: column; }
-.cover .line { flex: none; display: block; width: 100%; height: 1pt; }
-.cover .kind-of { margin-top: 13pt; font-size: 12pt; line-height: 16pt; color: #c9ccd4; }
+.cover .kind-of { font-size: 12pt; line-height: 16pt; color: #b4cbdd; }
 .cover h1 { margin-top: 34pt; max-width: 100%; font-weight: 700; letter-spacing: -0.03em; line-height: 0.98; font-size: 82pt; }
 .cover h1.long { font-size: 52pt; line-height: 1.02; }
 .cover h1.longer { font-size: 32pt; line-height: 1.08; letter-spacing: -0.025em; }
-.cover .building { margin-top: 12pt; font-size: 26pt; line-height: 31pt; color: #c9ccd4; letter-spacing: -0.015em; }
+.cover .building { margin-top: 12pt; font-size: 26pt; line-height: 31pt; color: #b4cbdd; letter-spacing: -0.015em; }
 .cover .building.long { font-size: 17pt; line-height: 22pt; }
 .cover .low { margin-top: auto; width: 2.85in; }
-.cover .draft { max-width: 2.4in; margin-bottom: 18pt; padding: 9pt 11pt; border: 1pt solid var(--gold); border-radius: 8pt; }
+.cover .draft { max-width: 2.4in; margin-bottom: 18pt; padding: 9pt 11pt; border: 1pt solid #7fb2dc; border-radius: 8pt; }
 .cover .tally div { display: flex; align-items: baseline; gap: 10pt; }
 .cover .tally { display: grid; gap: 5pt; }
-.cover .tally dt { order: 2; font-size: 13pt; line-height: 20pt; color: #dfe1e7; }
+.cover .tally dt { order: 2; font-size: 13pt; line-height: 20pt; color: #b4cbdd; }
 .cover .tally dd { width: 27pt; text-align: right; font-size: 19pt; line-height: 23pt; font-weight: 650; letter-spacing: -0.02em; }
 .cover .tally.wide dd { width: 38pt; }
-.cover .tally .gold { color: #ffd066; }
-.cover .tally .red dt, .cover .tally .red dd { color: #ff8a7a; }
+.cover .tally .red dt, .cover .tally .red dd { color: #ffb4a2; }
 .cover .say { margin-bottom: 12pt; font-size: 15pt; line-height: 20pt; font-weight: 600; }
-.cover .facts { width: 2.4in; display: grid; gap: 9pt; margin-top: 24pt; padding-top: 15pt; border-top: 0.75pt solid #5b606c; }
-.cover .facts dt { font-size: 9pt; line-height: 12pt; color: #b4b8c2; }
+.cover .facts { width: 2.4in; display: grid; gap: 9pt; margin-top: 24pt; padding-top: 15pt; border-top: 0.75pt solid #24405c; }
+.cover .facts dt { font-size: 9pt; line-height: 12pt; color: #b4cbdd; }
 .cover .facts dd { font-size: 12pt; line-height: 16pt; font-weight: 600; }
 
 /* ---- Inside */
@@ -122,7 +120,6 @@ h2.small { font-size: 20pt; line-height: 24pt; letter-spacing: -0.02em; }
 .item .name { display: flex; flex-wrap: wrap; align-items: center; gap: 3pt 7pt; }
 h3 { font-size: 16pt; line-height: 20pt; font-weight: 650; letter-spacing: -0.018em; }
 h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
-.item .by { flex: 0 1 auto; max-width: 190pt; font-size: 8.5pt; line-height: 11pt; color: var(--ink-2); }
 .item .where { margin-top: 5pt; color: var(--ink-2); font-size: 9pt; line-height: 12.5pt; }
 .item .where p:first-child { color: var(--ink); font-weight: 600; }
 .item > header .scale { display: block; width: 1.6in; height: 25pt; }
@@ -171,9 +168,6 @@ h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
 .lead.step { margin-top: 10pt; font-size: 10pt; line-height: 14pt; color: var(--ink); font-weight: 600; }
 .pairs + .lead { margin-top: 9pt; font-size: 10pt; line-height: 14pt; }
 
-.how { break-inside: avoid; }
-.how ul { list-style: none; margin-top: 7pt; columns: 2; column-gap: 20pt; font-size: 9pt; line-height: 12.5pt; color: var(--ink-2); }
-.how li { break-inside: avoid; padding-bottom: 6pt; }
 
 /* ---- Fix list: one page to pull out and take along */
 .jobs { width: 100%; margin-top: 12pt; border-collapse: collapse; font-size: 10pt; line-height: 13pt; }
@@ -230,20 +224,18 @@ h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
   .all th.room { grid-column: 1 / -1; padding: 0 0 7px; font-size: 14pt; line-height: 18pt; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
   .all tbody .scale-in { display: none !important; }
   .all tbody .is { width: 128px !important; font-size: 10.5pt; }
-  .item { grid-template-columns: 1fr; } .item > header { position: relative; display: block; } .item > header:not(:has(.by)) { padding-bottom: 34px; }
+  .item { grid-template-columns: 1fr; } .item > header { position: relative; display: block; } .item > header { padding-bottom: 34px; }
   .item > header .scale { position: absolute; right: 0; bottom: 0; width: 128px; height: auto; }
-  .item .by { flex: 1 0 100%; padding-right: 138px; max-width: none; min-height: 30px; }
-  .item .where p { display: inline; } .item .where p + p::before { content: " · "; }
+    .item .where p { display: inline; } .item .where p + p::before { content: " · "; }
   .sides .date b, .pair.side-of b { display: block; }
-  .item .where, .item .by, .sides .date, .who { font-size: 10.5pt; line-height: 15pt; }
+  .item .where, .sides .date, .who { font-size: 10.5pt; line-height: 15pt; }
   .meanings { display: grid; gap: 10pt; }
   .still { grid-template-columns: 1fr 1fr; }
   .meanings dd { font-size: 10.5pt; line-height: 15pt; }
   .pair { grid-template-columns: 1fr 1fr; gap: 4pt 12pt; }
   .pair > div:first-child, .pair .foot, .pair .shots { grid-column: 1 / -1; }
   .shot figcaption { font-size: 10pt; line-height: 13pt; }
-  .how ul { columns: 1; font-size: 11pt; line-height: 16pt; }
-  .jobs, .jobs tbody, .jobs tr, .jobs td, .jobs tbody.group th { display: block; width: auto; }
+    .jobs, .jobs tbody, .jobs tr, .jobs td, .jobs tbody.group th { display: block; width: auto; }
   .jobs thead, .jobs td.done { display: none; }
   .jobs tbody:not(.group) tr { position: relative; padding: 10px 0 10px 30px; border-top: 1px solid var(--hair); }
   .jobs td, .jobs tbody:not(.group) tr:first-child td { padding: 0; border: 0; }

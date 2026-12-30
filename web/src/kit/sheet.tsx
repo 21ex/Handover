@@ -1,5 +1,5 @@
 import { useCallback, useId, useRef, type PointerEvent, type ReactNode } from "react";
-import { canFinish, fixList, plural, summarize } from "../../../shared/compare.ts";
+import { canFinish, fixList, summarize } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { go } from "../router.ts";
 import { useBackCloses, useModal } from "./focus.ts";
@@ -96,7 +96,6 @@ export function MenuSheet({ inspection, current, onClose, children }: { inspecti
         <SheetRow icon="compare" to={`${at}/review`} current={current === "review"} done={ready} state={left > 0 ? `${left} left` : undefined}>What changed</SheetRow>
         <SheetRow icon="maintenance" to={`${at}/fix`} current={current === "fix"} state={jobs ? `${jobs}` : undefined}>Fix list</SheetRow>
         <SheetRow icon="file" to={`${at}/report`} current={current === "report"} done={Boolean(inspection.finishedAt)}>Report</SheetRow>
-        <SheetRow icon="score" to="/accuracy">AI accuracy</SheetRow>
         {children}
       </nav>
     </Sheet>

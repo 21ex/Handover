@@ -2,12 +2,10 @@
 @layer parts {
   .a-room, .a-both { position: relative; display: block; }
   .a-both img { width: 100%; height: auto; aspect-ratio: 904 / 792; user-select: none; -webkit-user-drag: none; }
-  .a-both img:not(.a-lit) { filter: saturate(.42) brightness(.92); }   /* unlit is night, not blue */
   .a-both .a-lit { position: absolute; inset: 0; opacity: 0; transition: opacity var(--light) ease-out; }
   .a-room[data-lit] .a-lit { opacity: 1; }
   .a-room[data-current] .a-both { filter: brightness(1.7); }
   .a-room[data-current][data-lit] .a-both { filter: brightness(1.08); }
-  .a-room[data-unsafe] .a-both { filter: brightness(.86); }
   .a-room[data-fade] { -webkit-mask: linear-gradient(#000 62%, transparent 92%); mask: linear-gradient(#000 62%, transparent 92%); }
 
   .a-building { position: relative; isolation: isolate; width: min(100%, var(--building-w, 400px)); margin-inline: auto; }

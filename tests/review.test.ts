@@ -8,7 +8,7 @@ import { arrange, EMPTY, GAP, MOST_CUT } from "../web/src/review/pictures.ts";
 import { Saves, type Want } from "../web/src/review/saves.ts";
 import { sayFor } from "../web/src/review/suggest.ts";
 import {
-  aiLine, aiOffLine, alsoLine, clearedBecause, endOf, heldBack, lowerFirst, moveInEvidence, progressOf, ratingsLine, readsLine, restLine, standing, twoAnswers,
+  aiLine, aiOffLine, alsoLine, clearedBecause, endOf, heldBack, lowerFirst, progressOf, ratingsLine, readsLine, standing, twoAnswers,
 } from "../web/src/review/words.ts";
 
 let count = 0;
@@ -135,10 +135,6 @@ describe("what the counts may say", () => {
     expect(progressOf([decided(item(5, 3), "wear"), item(5, "todo")]).finished).toBe(false);
     expect(progressOf([decided(item(5, 3), "wear")]).finished).toBe(true);
   });
-
-  it("says what needs no label, without the zeros", () => {
-    expect(restLine([item(4, 4), item(2, 5), item(null, 3), item(4, null)])).toBe("1 unchanged, 1 got better, 2 can’t be compared");
-  });
 });
 
 describe("the last screen", () => {
@@ -181,11 +177,11 @@ describe("who decided", () => {
   const line = (l: ReturnType<typeof aiLine>) => l && [l.text, l.under].filter(Boolean).join(" ");
 
   it("words AI's pick as a suggestion, in gold, and nothing else in gold", () => {
-    expect(aiLine(sayFor(said(worse, agreed("damage")), on), null, false)).toEqual({ text: "AI suggests damage", gold: true });
+    expect(aiLine(sayFor(said(worse, agreed("damage")), on), null, false)).toEqual({ text: "AI suggests damage", live: true });
     for (const [say, text] of [
       [{ state: "waiting" }, "AI is reading"], [{ state: "off" }, "AI is off"], [{ state: "failed", why: "" }, "AI didn’t answer"],
       [sayFor(said(worse, { status: "unsure" }), on), "AI isn’t sure"],
-    ] as const) expect(aiLine(say, null, false)).toEqual({ text, gold: false });
+    ] as const) expect(aiLine(say, null, false)).toEqual({ text, live: false });
     expect(aiLine({ state: "waiting" }, null, true)!.text).toBe("AI hasn’t answered");
     expect(aiLine({ state: "none" }, null, false)).toBeNull();
   });
@@ -263,16 +259,6 @@ describe("what AI said, from what was saved", () => {
     expect(lowerFirst("Look closely")).toBe("look closely");
     expect(lowerFirst("TV mount")).toBe("TV mount");
     expect(lowerFirst("")).toBe("");
-  });
-});
-
-describe("move-in evidence", () => {
-  it("says in one line what there is from move-in", () => {
-    expect(moveInEvidence(item(4, 2))).toBe("From move-in: only a rating.");
-    expect(moveInEvidence(item(4, 2, { inNote: "Faded" }))).toBe("From move-in: a rating and a note.");
-    expect(moveInEvidence(item(4, 2, { inNote: "Faded", inPhotos: 2 }))).toBe("From move-in: a rating, a note and 2 photos.");
-    expect(moveInEvidence(item(null, 2, { inNote: "Boxes in the way" }))).toBe("From move-in: a note, but no rating.");
-    expect(moveInEvidence(item(null, 2))).toBe("There is no rating, note or photo from move-in.");
   });
 });
 

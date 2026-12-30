@@ -3,7 +3,7 @@ import type { Inspection, Item, Label, Rating } from "../../../shared/types.ts";
 import { Building, RoomArt, type BuildingRoom } from "../art/index.tsx";
 import { usePath } from "../router.ts";
 import { actions } from "../store.ts";
-import { AiTag, ChoiceTiles, Dock, Glass, GoldButton, ItemHead, MenuSheet, PhotoPair, RatingBar, RatingDot, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, useWide, WaitScreen } from "./index.tsx";
+import { AiTag, ChoiceTiles, Dock, Glass, GoButton, ItemHead, MenuSheet, PhotoPair, RatingBar, RatingDot, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, useWide, WaitScreen } from "./index.tsx";
 
 /* Every part in one place, on real data. Only while developing: /parts, then /parts/<name>. */
 const NAMES = ["building", "room", "rate", "decide", "unsafe", "done", "home", "many", "one", "nophotos", "onephoto", "scroll", "wait", "states", "viewer"];
@@ -32,14 +32,14 @@ function Part({ name, inspection }: { name: string; inspection: Inspection }) {
   const bare = (i: Item): Item => ({ ...i, moveIn: { ...i.moveIn, photos: [] }, moveOut: { ...i.moveOut, photos: [] } });
   const menu = open === "menu" && <MenuSheet inspection={inspection} current="review" onClose={() => setOpen("")} />;
   const head = (title: string, words: string, ai?: Label) => <ItemHead name={title} suggested={ai} onWhy={() => setOpen("why")}>{words}</ItemHead>;
-  const why = open === "why" && <Sheet title="Why damage" onClose={() => setOpen("")} actions={<GoldButton onPress={() => setOpen("")} icon={null}>Choose damage</GoldButton>}><p>The note says a deep burn mark. A burn is one event, not years of use.</p></Sheet>;
+  const why = open === "why" && <Sheet title="Why damage" onClose={() => setOpen("")} actions={<GoButton onPress={() => setOpen("")} icon={null}>Choose damage</GoButton>}><p>The note says a deep burn mark. A burn is one event, not years of use.</p></Sheet>;
   const tiles = <div style={{ flex: 1 }}><ChoiceTiles chosen={label} suggested="damage" onPick={setLabel} /></div>;
 
   if (name === "building" || name === "many") return (
     <Screen
       top={<TopBar left={back} right={more} />}
       side={name === "building" ? <h2>Beside it</h2> : undefined}
-      dock={<Dock><RoundButton big name="Talk" icon="mic" /><GoldButton onPress={() => setLit(lit + 1)}>{ROOMS[lit] ?? "See what changed"}</GoldButton></Dock>}
+      dock={<Dock><RoundButton big name="Talk" icon="mic" /><GoButton onPress={() => setLit(lit + 1)}>{ROOMS[lit] ?? "See what changed"}</GoButton></Dock>}
     >
       <div style={{ padding: "6px 24px 0" }}><p className="g-dim" style={{ font: "var(--t-body)" }}>Maple Court</p><h1 data-hero>Apartment 210</h1></div>
       <div style={{ padding: "14px 13px 0" }}><Building rooms={some(name === "many" ? 12 : 7, (i) => i < lit)} current={name === "many" ? "Kitchen 1" : ROOMS[lit]} names={name === "many"} fit={wide ? "calc(100dvh - 270px)" : undefined} onOpen={() => setLit(0)} /></div>
@@ -53,13 +53,13 @@ function Part({ name, inspection }: { name: string; inspection: Inspection }) {
         <div className="g-glass" style={{ borderRadius: 44, padding: "24px 16px 16px" }}>
           <h1 style={{ padding: "0 6px" }}>Kitchen</h1>
           <div style={{ padding: "0 6px" }}>{([["Countertop", 3], ["Cabinets", 2], ["Smoke alarm", 1], ["Fridge and stove", 5], ["Tap", null]] as [string, Rating | null][]).map(([n, r]) => <button key={n} type="button" className="g-row"><span>{n}</span><RatingDot rating={r} /></button>)}</div>
-          <Dock inside><GoldButton onPress={() => setRating(rating ? null : 4)}>Tap</GoldButton></Dock>
+          <Dock inside><GoButton onPress={() => setRating(rating ? null : 4)}>Tap</GoButton></Dock>
         </div>
       </div>
     </Screen>
   );
   if (name === "rate") return (
-    <Screen top={<TopBar left={back} title="Entrance" right={<RoundButton name="Talk" icon="mic" />} />} dock={<Dock><RoundButton big name="Photo" icon="camera" /><GoldButton quiet>Next</GoldButton></Dock>}>
+    <Screen top={<TopBar left={back} title="Entrance" right={<RoundButton name="Talk" icon="mic" />} />} dock={<Dock><RoundButton big name="Photo" icon="camera" /><GoButton quiet>Next</GoButton></Dock>}>
       <PhotoPair item={item(2)} now="Now" />
       {head("Walls", "A few small scuffs near the hooks")}
       <div style={{ padding: "20px 16px 0" }}><RatingBar value={rating} before={5} suggested={3} onPick={setRating} /></div>
@@ -76,7 +76,7 @@ function Part({ name, inspection }: { name: string; inspection: Inspection }) {
     );
   }
   if (name === "unsafe") return (
-    <Screen tone="unsafe" top={<TopBar left={back} right={more} />}>
+    <Screen top={<TopBar left={back} right={more} />}>
       <div style={{ margin: "-74px 0 -120px" }}><PhotoPair item={bare(item(3))} unsafe /></div>
       <div style={{ padding: "0 8px 8px", marginTop: "auto" }}>
         <div className="g-glass" style={{ borderRadius: 44, padding: "24px 16px 20px" }}>
@@ -88,7 +88,7 @@ function Part({ name, inspection }: { name: string; inspection: Inspection }) {
     </Screen>
   );
   if (name === "done") return (
-    <Screen tone="glow" top={<TopBar />} dock={<Dock><RoundButton big name="Share" icon="share" /><GoldButton icon={null}>Open the report</GoldButton></Dock>}>
+    <Screen top={<TopBar />} dock={<Dock><RoundButton big name="Share" icon="share" /><GoButton icon={null}>Open the report</GoButton></Dock>}>
       <div style={{ textAlign: "center" }}><h1 data-hero>All done</h1><p className="g-dim" style={{ font: "var(--t-body)", marginTop: 4 }}>19 changes, 2 urgent</p></div>
       <div style={{ padding: "18px 34px 0" }}><Building rooms={some(7, () => true)} onOpen={() => {}} /></div>
     </Screen>
@@ -100,7 +100,7 @@ function Part({ name, inspection }: { name: string; inspection: Inspection }) {
   );
   if (name === "viewer") return <Screen top={<TopBar left={back} />}><PhotoPair item={item(20)} dates={{ moveIn: "2024-09-01", moveOut: "2026-12-15" }} onRemove={async () => {}} /></Screen>;
   if (name === "scroll") return (
-    <Screen top={<TopBar left={back} title="Photos scroll under" right={more} />} dock={<Dock><RoundButton big name="Talk" icon="mic" /><GoldButton>Next</GoldButton></Dock>}>
+    <Screen top={<TopBar left={back} title="Photos scroll under" right={more} />} dock={<Dock><RoundButton big name="Talk" icon="mic" /><GoButton>Next</GoButton></Dock>}>
       {[2, 6, 20, 2, 6].map((n, i) => <div key={i} style={{ marginBottom: 20 }}><PhotoPair item={item(n)} /></div>)}
       {menu}{open === "why" && why}
     </Screen>
@@ -115,9 +115,9 @@ function Part({ name, inspection }: { name: string; inspection: Inspection }) {
         <ChoiceTiles chosen={null} suggested="damage" saving="wear" onPick={() => {}} />
         <ChoiceTiles chosen={null} disabled onPick={() => {}} />
         <RatingBar value={null} onPick={() => {}} /><RatingBar value={null} suggested={3} before={5} onPick={() => {}} /><RatingBar value={1} before={2} onPick={() => {}} /><RatingBar value={5} before={5} onPick={() => {}} /><RatingBar value={5} disabled onPick={() => {}} />
-        <Dock inside><RoundButton big name="Photo" icon="camera" busy /><GoldButton busy>Saving</GoldButton></Dock>
-        <Dock inside><RoundButton big name="Photo" icon="picture" disabled /><GoldButton disabled>Next</GoldButton></Dock>
-        <Dock inside><GoldButton first="mic">A very long room name that needs two lines, upstairs</GoldButton></Dock>
+        <Dock inside><RoundButton big name="Photo" icon="camera" busy /><GoButton busy>Saving</GoButton></Dock>
+        <Dock inside><RoundButton big name="Photo" icon="picture" disabled /><GoButton disabled>Next</GoButton></Dock>
+        <Dock inside><GoButton first="mic">A very long room name that needs two lines, upstairs</GoButton></Dock>
         <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}><UnsafeTag /><AiTag label="maintenance" /><AiTag />{([5, 4, 3, 2, 1, null] as const).map((r) => <RatingDot key={r} rating={r} />)}</div>
       </div>
     </Screen>

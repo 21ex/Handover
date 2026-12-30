@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { plural, worthALook } from "../../../shared/compare.ts";
 import type { Inspection, Item, Rating } from "../../../shared/types.ts";
-import { Dock, Glyph, GoldButton, RatingBar, RatingDot, RoundButton, Sheet, SheetRow } from "../kit/index.tsx";
+import { Dock, Glyph, GoButton, RatingBar, RatingDot, RoundButton, Sheet, SheetRow } from "../kit/index.tsx";
 import { enter } from "../store.ts";
 import { Link } from "../ui.tsx";
 import { getExtra, setExtra } from "./db.ts";
@@ -27,12 +27,11 @@ export function RoomScreen({ inspection, room, home }: { inspection: Inspection;
   return (
     <WalkScreen
       id={id} side={<ApartmentPanel inspection={inspection} current={room.name} />} back={home ? undefined : { name: "Back to the building", to: paths.home(id) }}
-      right={!locked && <RoundButton name="Talk through the room" icon="mic" to={paths.room(id, room.name, "talk")} />}
-      dock={<Dock>{locked ? <Finished inspection={inspection} /> : left ? <GoldButton to={paths.item(id, left)}>{left.name}</GoldButton> : <GoldButton to={on.path}>{on.label}</GoldButton>}</Dock>}
+      right={!locked && <RoundButton name="More for this room" icon="more" onPress={() => setMore(true)} />}
+      dock={<Dock>{locked ? <Finished inspection={inspection} /> : <>{left && <RoundButton big name="Talk through the room" icon="mic" to={paths.room(id, room.name, "talk")} />}{left ? <GoButton to={paths.item(id, left)}>{left.name}</GoButton> : <GoButton to={on.path}>{on.label}</GoButton>}</>}</Dock>}
     >
       <RoomCard
         id={id} room={room} title={room.name} float={!locked && <UndoRest inspection={inspection} room={room} />}
-        more={!locked && <button type="button" className="g-round g-plain" aria-label="More for this room" onClick={() => setMore(true)}><Glyph name="more" /></button>}
       >
         <ul className="w-items">
           {room.items.map((i) => (
@@ -96,9 +95,9 @@ export function RestOfRoom({ inspection, room }: { inspection: Inspection; room:
   return (
     <WalkScreen
       id={id} side={<ApartmentPanel inspection={inspection} current={room.name} />} back={{ name: "Back to the room", to: back }} title={room.name}
-      dock={<Dock><GoldButton icon="check" disabled={!mark.length} onPress={() => void confirm()}>Mark {mark.length} {plural(mark.length, "item")}</GoldButton></Dock>}
+      dock={<Dock><GoButton icon="check" disabled={!mark.length} onPress={() => void confirm()}>Mark {mark.length} {plural(mark.length, "item")}</GoButton></Dock>}
     >
-      <RoomCard id={id} room={room} title="Same as move-in?" small>
+      <RoomCard id={id} room={room} title="Same as move-in?">
         <ul className="w-items">
           {mark.map((i) => <li key={i.id} className="w-row"><span>{i.name}{i.moveIn.note && <small>{i.moveIn.note}</small>}</span><RatingDot rating={i.moveIn.rating} /></li>)}
         </ul>
@@ -125,9 +124,9 @@ export function AddItem({ inspection, room }: { inspection: Inspection; room: Ro
   return (
     <WalkScreen
       id={inspection.id} side={<ApartmentPanel inspection={inspection} current={room.name} />} back={{ name: "Back to the room", to: paths.room(inspection.id, room.name) }} title={room.name}
-      dock={<Dock><GoldButton disabled={!name} onPress={() => void add()}>Add and check it</GoldButton></Dock>}
+      dock={<Dock><GoButton disabled={!name} onPress={() => void add()}>Add and check it</GoButton></Dock>}
     >
-      <RoomCard id={inspection.id} room={room} title="Add an item" small>
+      <RoomCard id={inspection.id} room={room} title="Add an item">
         <TextBox id="new-name" label="What to check" value={entry.name} onChange={(v) => set({ name: v })} maxLength={120} autoFocus />
         <h2 className="w-if">At move-in, if you know</h2>
         <RatingBar value={entry.rating} onPick={(r) => set({ rating: r === entry.rating ? null : r })} name="Rating at move-in" />

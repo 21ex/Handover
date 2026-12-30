@@ -43,23 +43,6 @@ export function localDay(iso: string): string {
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
 }
 
-export function timeBetween(from: string, to: string): string {
-  const a = day(from);
-  const b = day(to);
-  if (!a || !b) return "Not known, a date is missing";
-  let months = (b.y - a.y) * 12 + b.m - a.m;
-  let days = b.d - a.d;
-  if (days < 0) {
-    months -= 1;
-    days += new Date(Date.UTC(b.y, b.m - 1, 0)).getUTCDate();
-  }
-  if (months < 0) return "Check the dates: move-out is before move-in";
-  const years = Math.floor(months / 12);
-  const parts = [years && count(years, "year"), months % 12 && count(months % 12, "month")].filter((p): p is string => Boolean(p));
-  if (parts.length) return parts.join(", ");
-  return days ? count(days, "day") : "Same day";
-}
-
 /** "9 years" reads as an age. Anything else, such as "Painted before move-in", is shown as written. */
 export function ageText(age: string): string {
   const text = age.trim();

@@ -1,49 +1,50 @@
 /* Handover tokens. Names say the job, never the colour. Raw colours live in this file and nowhere else.
-   One theme, dark and flat, so the only light on the screen is a room's. Gold means lit, or chosen by a person. White is the way on. Red is Unsafe and nothing else. */
+   One theme, navy, with a panel one step lighter. Ice blue is AI's word or a person's choice, white is the way on, coral is Unsafe. The only warm light is a room's. */
 
 /* ------------------------------------------------------------------ everything that is not a colour */
 :root {
-  /* The phone's own font. Inter only where there is none, and it is only fetched then. */
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", system-ui, "Segoe UI", sans-serif;
-  --font-big: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", system-ui, "Segoe UI", sans-serif;
+  /* Inter everywhere, so every phone and the report look the same. */
+  --font: "Inter Variable", -apple-system, system-ui, "Segoe UI", sans-serif;
+  --font-big: var(--font);
 
   /* Type. Nothing under 14 but the word under a rating. */
-  --t-hero: 700 clamp(2.25rem, 11.2vw, 2.75rem)/1.06 var(--font-big);  /* 44 at 390: an apartment, "All done" */
-  --t-item: 700 2rem/2.375rem var(--font-big);      /* 32/38 the name of an item, a room, a page */
-  --t-body: 400 1.125rem/1.5625rem var(--font);     /* 18/25 what a person wrote, rows */
-  --t-body-name: 600 1.125rem/1.5625rem var(--font);
-  --t-go: 600 1.125rem/1.375rem var(--font);        /* 18/22 the main button */
-  --t-tag: 600 0.875rem/1.25rem var(--font);        /* 14/20 on a photo, a small state */
-  --t-tile: 600 0.9375rem/1.25rem var(--font);      /* 15/20 the three labels, AI suggests */
-  --t-rate: 600 1.5rem/1.625rem var(--font);        /* 24/26 */
-  --t-rating-word: 700 0.75rem/0.875rem var(--font); /* 12/14 the word under a rating, nothing else */
+  --t-title: 700 1.75rem/2.125rem var(--font);      /* 28/34 the one title of a screen */
+  --t-hero: 700 clamp(2.25rem, 10vw, 2.75rem)/1.08 var(--font);   /* only before the first file */
+  --t-item: var(--t-title);
+  --t-body: 400 1rem/1.4375rem var(--font);         /* 16/23 the line under it, rows */
+  --t-body-name: 600 1rem/1.4375rem var(--font);
+  --t-go: 600 1rem/1.25rem var(--font);             /* the main button */
+  --t-tag: 600 .8125rem/1.125rem var(--font);       /* 13/18 on a photo, a small state */
+  --t-tile: 600 .9375rem/1.25rem var(--font);       /* 15/20 the three labels */
+  --t-rate: 600 1.25rem/1.5rem var(--font);
+  --t-rating-word: 600 .75rem/.875rem var(--font);  /* the word under a rating, nothing else */
 
   --t-small: 400 0.9375rem/1.3125rem var(--font);   /* 15/21 captions, dates, table rows */
   --t-small-press: 500 0.9375rem/1.3125rem var(--font);
   --t-small-name: 600 0.9375rem/1.3125rem var(--font);
-  --t-read: 400 1.0625rem/1.5rem var(--font);       /* 17/24 sentences, fields */
-  --t-press: 500 1.0625rem/1.5rem var(--font);
-  --t-read-name: 600 1.0625rem/1.5rem var(--font);
+  --t-read: 400 1rem/1.4375rem var(--font);
+  --t-press: 500 1rem/1.4375rem var(--font);
+  --t-read-name: 600 1rem/1.4375rem var(--font);
   --t-note: 400 1.25rem/1.75rem var(--font);
-  --t-name: 600 1.25rem/1.75rem var(--font);        /* 20/28 section heads */
+  --t-name: 600 1.125rem/1.5rem var(--font);        /* 18/24 section heads */
   --t-label: 400 1.75rem/2.25rem var(--font-big);
-  --t-title: 700 2rem/2.375rem var(--font-big);
   --t-words: 400 3rem/3.5rem var(--font-big);
   --t-figure: 700 3rem/3.25rem var(--font-big);     /* one group of figures per screen */
 
   /* Space */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
-  --side: 16px;         /* from the edge of the screen to a button */
-  --side-words: 24px;   /* and to words */
-  --side-photo: 8px;    /* and to photos and sheets */
+  --side: 20px;         /* everything starts here: words, rows, buttons, photos */
+  --side-words: 20px;
+  --side-photo: 20px;
 
   /* Shape */
-  --r-card: 30px; --r-sheet: 44px; --r-photo: 32px; --r-meet: 8px; --r-tile: 28px; --r-field: 18px; --r-full: 999px;
-  --r-panel: 24px; --r-control: 14px; --r-small: 10px;
+  /* One family: the panel, what lies in it, and a photo. */
+  --r-sheet: 24px; --r-card: 16px; --r-photo: 16px; --r-meet: 4px; --r-tile: 14px; --r-field: 14px; --r-full: 999px;
+  --r-panel: 16px; --r-control: 14px; --r-small: 10px;
 
   /* Sizes that more than one part has to agree on */
   --round: 48px;        /* a round button, and the least a finger gets */
-  --go: 60px;           /* the main button and the round ones beside it */
+  --go: 56px;           /* the main button and the round ones beside it */
   --page: 1240px;       /* the widest a screen gets */
   --panel-w: 380px;     /* the panel on the left from 900 px */
   --column: 560px;      /* the main part when nothing is beside it */
@@ -65,53 +66,49 @@
 :root, [data-theme="dark"] {
   color-scheme: dark;
 
-  /* The three backgrounds. Each has a plain colour under it, which is what words are measured against at the edges. */
-  --night: #0e0e10;
-  --night-base: #0e0e10; --night-end: #0e0e10;
-  --alarm: #4a100c;
-  --alarm-base: #4a100c; --alarm-end: #4a100c;
-  --glow: #0e0e10;
-  --glow-base: #0e0e10; --glow-end: #0e0e10;
-  --bloom: #ffc56a99;         /* the moment a light comes on, and never after it */
+  --base: #0b1825;
+  --night: radial-gradient(110% 46% at 50% 32%, #0f2844, #0b1825) #0b1825;
+  --panel: #12273b; --panel-edge: inset 0 1px 0 #ffffff14;          /* the panel at the foot of every screen, and sheets */
+  --bloom: #ffc56a99;         /* the moment a room's light comes on, and never after it */
 
   /* Glass */
-  --glass: #ffffff1f;
+  --glass: #1b3650b3;
   --glass-edge: inset 0 0 0 .5px #ffffff1f;
-  --flat: #1b1b1e;            /* a group of rows: only a step up from the screen, with no edge */
-  --glass-press: #ffffff1a;
-  --glass-line: #ffffff1f;    /* between two rows on glass */
-  --glass-ring: #ffffff8c;    /* an empty ring: still to do */
-  --sheet: #1c1c1fe6;   /* a sheet lies over anything, a white photo too */
-  --tag: #0e0e1099; --on-tag: #ffffff;
+  --flat: #163049;            /* a group inside the panel */
+  --glass-press: #1b3a57;     /* a track, a chip, a tile */
+  --glass-line: #234059;      /* between two rows */
+  --glass-ring: #6f8fab;      /* an empty ring: still to do */
+  --sheet: #12273b;
+  --tag: #0b1825b8; --on-tag: #ffffff;
 
-  /* The way on is white. Gold is lit, or chosen. AI's is only an outline, with its name on the edge. */
-  --go-fill: #ffffff; --on-go: #0e0e10;
-  --gold: #ffc554; --gold-flat: #ffc554; --on-gold: #1f1500;
-  --gold-edge: none;
-  --gold-line: #ffc554;
-  --ai: #ffffff00; --ai-edge: inset 0 0 0 1.5px #ffc554; --on-ai: #ffffff; --ai-word: #ffc554;
+  /* The way on is white. Ice is chosen by a person. AI's is only an outline, with its name on the edge. */
+  --go-fill: #eef4f9; --on-go: #0b1825;
+  --pick: #bfe3ff; --on-pick: #0b1825;
+  --pick-edge: none;
+  --pick-line: #7fb2dc;
+  --ai: #ffffff00; --ai-edge: inset 0 0 0 1.5px #7fb2dc; --on-ai: #ffffff; --ai-word: #a9d2f3;
 
-  --frame: #0e0e10; --frame-hover: #1f1f23;
-  --board: #1b1b1e; --board-hover: #26262a; --wash: #26262a; --field: #0e0e10;
+  --frame: #0b1825; --frame-hover: #163049;
+  --board: #13283c; --board-hover: #1d3853; --wash: #163049; --field: #0b1825;
 
   /* Words */
-  --ink: #ffffff; --ink-2: #ffffffb8; --pencil: #ffe6a6; --frame-text: #ffffff; --frame-text-2: #ffffffb8;
+  --ink: #f2f7fb; --ink-2: #b4cbdd; --pencil: #bfe3ff; --frame-text: #f2f7fb; --frame-text-2: #b4cbdd;
 
   /* Lines */
-  --line: #ffffff2e; --line-strong: #ffffff4d; --line-control: #8e8e95; --blank: #8e8e95; --pencil-line: #ffd066; --board-edge: #ffffff2e; --open: #ffffff;
+  --line: #24405c; --line-strong: #3a5a78; --line-control: #6f8fab; --blank: #6f8fab; --pencil-line: #7fb2dc; --board-edge: #24405c; --open: #ffffff;
 
-  --action: #f9c04c; --action-hover: #ffd977; --on-action: #241700; --on-action-2: #4a3200;
-  --chosen: #f9c04c; --on-chosen: #241700;
+  --action: #eef4f9; --action-hover: #ffffff; --on-action: #0b1825; --on-action-2: #33475b;
+  --chosen: #bfe3ff; --on-chosen: #0b1825;
 
-  /* Unsafe, and nothing else. White on this red is 3.3 to 1, so its words are dark. */
-  --unsafe: #ff9384; --unsafe-solid: #ff4b3a; --on-unsafe: #1f0402;
+  /* Unsafe, and nothing else. */
+  --unsafe: #ffb4a2; --unsafe-solid: #ff8a75; --on-unsafe: #2b0704;
 
-  --mark: #ffd0664d; --focus: #ffffff; --focus-gap: #0e0e10;
-  --scrim: #000000a3;
+  --mark: #7fb2dc4d; --focus: #ffffff; --focus-gap: #0b1825;
+  --scrim: #050c14b3;
   --photo-line: #ffffff24;
   --lift: 0 0 0 .5px #ffffff38, 0 24px 60px #000000a6;
 
-  --key: #ffffff24; --key-on-action: #2417001f;
+  --key: #ffffff24; --key-on-action: #0b18251f;
   --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23ffffff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
   --photo-label: #101420d9; --on-photo-label: #ffffff; --divider: #ffffff; --on-divider: #16181b;
   --camera: #0d0f11; --camera-stage: #000000; --on-camera: #ffffff; --on-camera-2: #c9cdd2;
@@ -160,8 +157,8 @@
     --key: #ffffff; --key-on-action: #ffffff; --select-arrow: none; --photo-label: #ffffff; --on-photo-label: #000000;
     --divider: #ffffff; --on-divider: #000000; --camera: #ffffff; --camera-stage: #ffffff; --on-camera: #000000; --on-camera-2: #444a50;
     --paper: #ffffff; --on-paper: #000000; --paper-line: #a3a9b0;
-    --night: none; --night-base: #ffffff; --night-end: #ffffff; --alarm: none; --alarm-base: #ffffff; --alarm-end: #ffffff; --glow: none; --glow-base: #ffffff; --glow-end: #ffffff; --bloom: #ffffff00;
+    --base: #ffffff; --night: none; --panel: #ffffff; --panel-edge: none; --bloom: #ffffff00;
     --glass: none; --flat: #ffffff; --glass-edge: inset 0 0 0 1px #a3a9b0; --glass-press: #ffffff; --glass-line: #cfd3d7; --glass-ring: #6b7279; --sheet: #ffffff; --tag: #ffffff; --on-tag: #000000;
-    --gold: none; --gold-flat: #ffffff; --on-gold: #000000; --gold-edge: inset 0 0 0 2px #000000; --gold-line: #000000; --go-fill: #ffffff; --on-go: #000000; --ai: none; --ai-edge: inset 0 0 0 1px #6b7279; --on-ai: #50565d; --ai-word: #50565d;
+    --pick: #ffffff; --on-pick: #000000; --pick-edge: inset 0 0 0 2px #000000; --pick-line: #000000; --go-fill: #ffffff; --on-go: #000000; --ai: none; --ai-edge: inset 0 0 0 1px #6b7279; --on-ai: #50565d; --ai-word: #50565d;
   }
 }

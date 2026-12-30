@@ -1,19 +1,10 @@
 /* AI accuracy: one window for each item in the order it was tested, lit where the answer was right. */
 @layer screens {
-  .acc .g-main { padding: 0 var(--side-words) calc(var(--s-7) + env(safe-area-inset-bottom)); }
-  .acc h1 { padding-top: 6px; }
-  .acc-towers { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; padding-top: 40px; }
-  .acc-tower { min-width: 0; margin: 0; }
-  .acc-tower > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .acc-tower i { aspect-ratio: 1; border-radius: 3px; background: var(--board-hover); }
-  .acc-tower i[data-on] { background: var(--gold); animation: acc-on 420ms ease-out backwards; }
+  .acc-stage { margin: 0 var(--side) var(--s-5); }
+  .acc-tower { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: min(56cqw, 46cqh, 260px); }
+  .acc-tower i { aspect-ratio: 1; border-radius: 4px; background: var(--glass-press); }
+  .acc-tower i[data-on] { background: var(--pick); animation: acc-on 420ms ease-out backwards; }
   @keyframes acc-on { from { opacity: .12; } }
-  .acc-tower figcaption { padding-top: 24px; color: var(--ink-2); font: var(--t-read); }
-  .acc-tower b { display: block; color: var(--ink); font: var(--t-figure); letter-spacing: -.04em; white-space: nowrap; }
-  .acc-tower small { color: var(--ink-2); font: var(--t-read); letter-spacing: 0; }
-  .acc-main { padding-top: 40px; color: var(--ink-2); font: var(--t-read); }
-  @media screen and (min-width: 900px) {
-    .acc .g-column { max-width: 760px; }
-    .acc-tower > div { grid-template-columns: repeat(8, 1fr); }
-  }
+  .acc-rule { display: flex; justify-content: space-between; margin-top: var(--s-5); padding: var(--s-4) 0 max(var(--s-5), calc(env(safe-area-inset-bottom) + 8px)); border-top: 1px solid var(--glass-line); }
+  .acc-rule b { font-weight: 600; }
 }
