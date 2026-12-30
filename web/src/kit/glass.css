@@ -125,6 +125,7 @@
   .g-pair .g-missing { left: auto; right: 12px; }
   .g-nophoto { min-width: 0; }
   .g-nophoto .a-room { width: min(118%, 640px); margin: -8px 0 -6% 50%; translate: -50% 0; }
+  .g-nophoto .a-room[data-unsafe] { width: min(147%, 640px); }
 
   /* ---------------------------------------------------------------- the sheet */
   html:has(dialog.g-sheet[open]) { overflow: hidden; }
