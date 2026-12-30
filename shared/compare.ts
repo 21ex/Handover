@@ -118,13 +118,15 @@ export function canFinish(inspection: Inspection): { ok: boolean; missing: strin
   return { ok: missing.length === 0, missing };
 }
 
-/** Fix before the next tenant: everything rated 1 or 2, unsafe first. The label doesn't matter here. */
+/**
+ * Fix before the next tenant: everything rated 1 or 2, and everything a person labelled maintenance.
+ * Lowest rating first, so unsafe leads, then the order someone walks it. The label never moves an item up or down.
+ */
 export function fixList(items: Item[]): Item[] {
-  const rank = (i: Item) =>
-    (isUnsafe(i) ? 0 : 10) + (i.decision?.label === "maintenance" ? 0 : i.decision?.label === "damage" ? 1 : 2);
+  const rooms = [...new Set(items.map((i) => i.room))]; // an item added later still belongs with its room
   return items
     .filter((i) => i.moveOut.rating !== null && (i.moveOut.rating <= 2 || i.decision?.label === "maintenance"))
-    .sort((a, b) => rank(a) - rank(b) || a.moveOut.rating! - b.moveOut.rating! || a.number - b.number);
+    .sort((a, b) => a.moveOut.rating! - b.moveOut.rating! || rooms.indexOf(a.room) - rooms.indexOf(b.room)); // ties keep the order given
 }
 
 /** The AI couldn't settle this one, and there is something to look at while someone is still in the room. */

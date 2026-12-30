@@ -77,11 +77,27 @@ describe("one item", () => {
 });
 
 describe("a whole inspection", () => {
+  const labelled = (i: Item, label: "wear" | "damage" | "maintenance"): Item => ({ ...i, decision: { label, suggested: null, note: "", at: "" } });
+
   it("lists what to fix with unsafe first, whatever the label", () => {
-    const maintenance = item(5, 4, { number: 4 });
-    maintenance.decision = { label: "maintenance", suggested: null, note: "", at: "" };
+    const maintenance = labelled(item(5, 4, { number: 4 }), "maintenance");
     const list = fixList([item(5, 2, { number: 1 }), item(2, 2, { number: 2 }), item(null, 1, { number: 3 }), maintenance, item(5, 3, { number: 5 }), item(1, null, { number: 6 })]);
-    expect(list.map((i) => i.number)).toEqual([3, 4, 1, 2]);
+    expect(list.map((i) => i.number)).toEqual([3, 1, 2, 4]);
+  });
+
+  it("puts repairs with the same rating in walking order, room by room", () => {
+    const at = (room: string, i: Item): Item => ({ ...i, room });
+    const items = [
+      at("Hall", labelled(item(5, 1, { number: 8 }), "damage")),
+      at("Hall", labelled(item(5, 2, { number: 2 }), "wear")),
+      at("Den", item(5, 3, { number: 3 })),
+      at("Porch", labelled(item(5, 1, { number: 4 }), "maintenance")),
+      at("Porch", labelled(item(5, 2, { number: 5 }), "maintenance")),
+      at("Den", item(5, 2, { number: 6 })), // added at the end, but the den comes before the porch
+      at("Hall", item(5, 1, { number: 7 })),
+    ];
+    expect(fixList(items).map((i) => i.number)).toEqual([8, 7, 4, 2, 6, 5]);
+    expect(items.map((i) => i.number)).toEqual([8, 2, 3, 4, 5, 6, 7]);
   });
 
   it("asks about gaps before leaving", () => {
