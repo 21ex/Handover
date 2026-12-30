@@ -4,11 +4,11 @@ import { type Health, type Inspection, type Item, type Label } from "../../../sh
 import { fromTo } from "../desk/format.ts";
 import { Figure, Figures, Icon, Meter, Notice, Scroll, SideList } from "../kit/index.tsx";
 import { foldedGroups, needsLabelGroups, type Group } from "./order.ts";
+import type { Choice } from "./useReview.ts";
 import { aiOffLine, figuresOf, labelOr, n, progressOf, restLine } from "./words.ts";
 
 /** What a row says about its label. Undefined while nobody has decided. */
 export type RowWord = { text: string; plain?: boolean } | undefined;
-export interface Choice { label: Label | null; failed: boolean }
 
 export function rowWord(item: Item, choice: Choice | null, finished: boolean): RowWord {
   if (choice?.failed && !finished) return { text: "Not saved" };

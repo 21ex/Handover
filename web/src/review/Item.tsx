@@ -10,8 +10,9 @@ import { paths } from "../walk/where.ts";
 import { canBeNothing, type Go } from "./act.ts";
 import { AllNotes, Evidence, Flip } from "./Evidence.tsx";
 import { HowChecked, Panel, PhotoFindings, Shortcuts } from "./Panels.tsx";
-import { Facts, Plain, Small, useAfter } from "./parts.tsx";
+import { Facts, Plain, Small } from "./parts.tsx";
 import type { Say } from "./suggest.ts";
+import { useAfter } from "./useReview.ts";
 import { canFlip, labelOr, lowerFirst, moveInEvidence, photoLine, readsLine, spotOf, twoAnswers, alsoLine, type Chosen } from "./words.ts";
 
 type PanelName = "how" | "why" | "photos" | "notes" | "keys";
@@ -187,7 +188,7 @@ function Reason({ ref, text, saved, on, cleared }: { ref: RefObject<HTMLTextArea
       <div className="k-ask">
         <label htmlFor={id}>Why, in a few words. {saved ? "It goes in the report." : "It’s saved with your choice."}</label>
         <textarea
-          id={id} ref={ref} className="field" rows={1} maxLength={240} value={text} dir="auto" onChange={(e) => on.write(e.target.value.replace(/\n/g, " "))} onBlur={on.done}
+          id={id} ref={ref} className="field" rows={1} maxLength={240} value={text} dir="auto" onChange={(e) => on.write(e.target.value.replace(/\n/g, " "))} onBlur={(e) => { if (document.activeElement !== e.target) on.done(); /* not when only the window lost the focus */ }}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing || (e.key !== "Enter" && e.key !== "Escape")) return;
             e.preventDefault();
