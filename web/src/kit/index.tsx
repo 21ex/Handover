@@ -1,4 +1,4 @@
-import { useEffect, useId, useSyncExternalStore, type ReactNode, type Ref, type SelectHTMLAttributes } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref, type SelectHTMLAttributes } from "react";
 import { LABELS, type Label, type Rating } from "../../../shared/types.ts";
 import { Link, ratingWord } from "../ui.tsx";
 import { useModal } from "./focus.ts";
@@ -195,10 +195,49 @@ export const SideList = ({ label, className, children }: { label: string; classN
   <aside className={className ? `k-list ${className}` : "k-list"} aria-label={label}>{children}</aside>
 );
 
-/** The white sheet the work happens on, and the main part of the page. */
+/** The white sheet the work happens on, and the main part of the page. It has no padding of its own: `k-plain` gives it the usual. */
 export const Board = ({ className, children }: { className?: string; children: ReactNode }) => (
   <main id="main" className={className ? `k-board ${className}` : "k-board"} tabIndex={-1}>{children}</main>
 );
+
+/**
+ * The part of a list or a board that scrolls, and a line under it that says how many `rows` (a selector) are still below.
+ * Pressing it shows the next screenful. When `at` changes, the row with aria-current comes into view, and nothing else moves.
+ */
+export function Scroll({ rows = ".k-row", at, label, className, children }: { rows?: string; at?: string; label?: string; className?: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [below, setBelow] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  const count = useCallback(() => {
+    const el = box.current!;
+    const end = el.getBoundingClientRect().bottom;
+    const inside = el.scrollHeight > el.clientHeight + 2; // on a phone the window scrolls, so nothing is ever below
+    setBelow(inside ? [...el.querySelectorAll(rows)].filter((r) => r.getBoundingClientRect().bottom > end + 2).length : 0);
+    setScrolled(el.scrollTop > 4);
+  }, [rows]);
+  useLayoutEffect(count); // after every change to what is inside
+  useEffect(() => {
+    const resized = new ResizeObserver(count);
+    resized.observe(box.current!);
+    void document.fonts.ready.then(() => box.current && count());
+    return () => resized.disconnect();
+  }, [count]);
+  useEffect(() => {
+    const el = box.current!;
+    const row = el.querySelector("[aria-current]")?.getBoundingClientRect();
+    if (!row || el.scrollHeight <= el.clientHeight + 2) return;
+    // By hand, because scrollIntoView would move the window too. A little room above and below shows there is more.
+    const { top, bottom } = el.getBoundingClientRect();
+    if (row.top < top + 44) el.scrollTop -= top + 44 - row.top;
+    else if (row.bottom > bottom - 44) el.scrollTop += row.bottom - bottom + 44;
+  }, [at]);
+  return (
+    <>
+      <div ref={box} className={className ? `k-scroll ${className}` : "k-scroll"} role={label ? "region" : undefined} aria-label={label} data-scrolled={scrolled || undefined} onScroll={count}>{children}</div>
+      {below > 0 && <button type="button" className="k-more" onClick={() => box.current!.scrollBy({ top: box.current!.clientHeight * 0.8, behavior: "smooth" })}><span>{below} more below</span><Icon name="chevron-down" /></button>}
+    </>
+  );
+}
 
 /* The one place a page says something in passing. Every desk page has it, through DeskPage. */
 const SHOWN_FOR = 5000;

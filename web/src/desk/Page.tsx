@@ -1,35 +1,61 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Health, Inspection } from "../../../shared/types.ts";
-import { Icon, Messages } from "../kit/index.tsx";
+import { Blank, Board, Frame, Icon, Messages, usePhone } from "../kit/index.tsx";
 import { actions, useInspection } from "../store.ts";
 import { Busy, Link } from "../ui.tsx";
 import { plainError } from "./format.ts";
 import { Header, type DeskView } from "./Header.tsx";
 
-/** One desk screen for one inspection: header, then the page once the inspection has loaded, and the place for messages (see tell). */
-export function DeskPage({ id, current, title, children }: { id: string; current: DeskView; title: string; children: (inspection: Inspection) => ReactNode }) {
+/**
+ * One screen for one inspection: the header, then the page once the inspection has loaded, and the place for messages (see tell).
+ *
+ * With `board` or `list` it is the frame: the header, `list` beside the board if there is one, and the page on the board. The frame
+ * fills the window, so what is long scrolls inside it (see Scroll). `board` is the class name of the board. On a phone the window
+ * scrolls, and `phone` says which of the two shows: the list or the board. `bar` replaces what the phone's header holds.
+ * Without them it is the older page: one long board, and the window scrolls.
+ */
+export function DeskPage({ id, current, title, children, list, board, phone = "board", bar }: {
+  id: string; current: DeskView; title: string; children: (inspection: Inspection) => ReactNode;
+  list?: (inspection: Inspection) => ReactNode; board?: string; phone?: "list" | "board"; bar?: ReactNode;
+}) {
   const { inspection, error } = useInspection(id);
+  const small = usePhone();
   useEffect(() => {
     document.title = inspection ? `${title} · ${inspection.unit}` : "Handover";
     return () => { document.title = "Handover"; };
   }, [title, inspection?.unit]);
-  return (
+
+  const head = <Header inspection={inspection} current={current} bar={inspection && bar} />;
+  const stale = inspection && error && `${error} What you see here may be out of date.`;
+  const page = inspection ? children(inspection) : error ? <Lost why={error} /> : <p className="k-wait"><Busy>Opening the inspection</Busy></p>;
+
+  if (board === undefined && !list) return (
     <>
-      <Header inspection={inspection} current={current} />
+      {head}
       <main id="main" className="desk-main" tabIndex={-1}>
-        {inspection && error && <p className="notice" role="status">{error} What you see here may be out of date.</p>}
-        {inspection ? children(inspection) : error ? (
-          <div className="blank">
-            <h1>This inspection didn’t open</h1>
-            <p className="muted">{error}</p>
-            <Link to="/" className="btn">See all inspections</Link>
-          </div>
-        ) : <div className="blank muted"><Busy>Opening the inspection</Busy></div>}
+        {stale && <p className="notice" role="status">{stale}</p>}
+        {page}
       </main>
       <Messages />
     </>
   );
+  // While it loads or when it can't be opened there is nothing to list, but the board stays where it will be.
+  const beside = list && (inspection ? list(inspection) : <div />);
+  return (
+    <>
+      <Frame head={head} list={small ? undefined : beside}>
+        {small && list && inspection && phone === "list" ? <main id="main" className="k-alone" tabIndex={-1}>{beside}</main> : <Board className={inspection ? board : "k-plain"}>{page}</Board>}
+        {stale && <p className="k-stale" role="status"><Icon name="info" />{stale}</p>}
+      </Frame>
+      <Messages />
+    </>
+  );
 }
+
+/** An address that leads nowhere: what happened, and the way home. */
+export const Lost = ({ title = "This inspection didn’t open", why }: { title?: string; why: string }) => (
+  <Blank title={title} action={<Link to="/" className="btn">See all inspections</Link>}>{why}</Blank>
+);
 
 /** Whether AI is ready. Null until we know, so nothing says "off" too early. */
 export function useHealth(): Health | null {
