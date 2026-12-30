@@ -1,39 +1,47 @@
 import { useState } from "react";
 import type { Inspection } from "../../../shared/types.ts";
-import { throwAway, tryAgain, useSaveState } from "../store.ts";
+import { Glass, GoldButton } from "../kit/index.tsx";
+import { enter, throwAway, tryAgain, useSaveState } from "../store.ts";
 import { ratingWord } from "../ui.tsx";
 import type { Change } from "./outbox.ts";
-import { Screen } from "./parts.tsx";
+import { WalkScreen } from "./parts.tsx";
+import { ApartmentPanel } from "./Rooms.tsx";
 import { paths } from "./where.ts";
 
 /** Changes the server said no to. Kept here with the reason until the person decides. */
 export function Refusals({ inspection }: { inspection: Inspection }) {
   const refused = useSaveState().refused.filter((c) => c.inspectionId === inspection.id);
   return (
-    <Screen id={inspection.id} back={{ label: "Back to the rooms", to: paths.rooms(inspection.id) }} title="Not accepted">
+    <WalkScreen id={inspection.id} className="w-list" side={<ApartmentPanel inspection={inspection} />} back={{ name: "Back to the building", to: paths.home(inspection.id) }} title="Not accepted">
       <div className="w-lead">
-        <h1>{refused.length ? "These are only on this phone" : "All sorted out"}</h1>
-        <p className="muted">{refused.length ? "The rest of your work isn’t affected." : "Nothing is waiting on you here."}</p>
+        <h1>{refused.length ? "Only on this phone" : "All sorted out"}</h1>
+        {refused.length > 0 && <p className="g-dim">Everything else is safe.</p>}
       </div>
       {refused.map((c) => <Refusal key={c.key} change={c} inspection={inspection} />)}
-    </Screen>
+    </WalkScreen>
   );
 }
 
-export function Refusal({ change, inspection }: { change: Change; inspection: Inspection }) {
+function Refusal({ change, inspection }: { change: Change; inspection: Inspection }) {
   const [sure, setSure] = useState(false);
   const item = inspection.items.find((i) => i.id === change.itemId);
+  // Somebody answered first. Sending the same thing again would be refused again, so the choice is between the two answers.
+  const edit = change.kind === "moveOut" && "ifEnteredAt" in change.edit && change.edit.ifEnteredAt !== undefined ? change.edit : null;
+  const useMine = () => {
+    const { rating, note, status, notCheckedReason, via } = edit!;
+    enter.moveOut(change.inspectionId, change.itemId, { rating, status, notCheckedReason, via, ...(note !== undefined && { note }) });
+  };
   return (
-    <section className="w-refusal card" role="group" aria-label="Change not accepted">
-      <h3>{change.kind === "addItem" ? change.entry.name : (item?.name ?? "An item that is no longer here")}</h3>
-      <p>{describe(change)}</p>
-      <p className="muted">{change.problem}</p>
-      <div className="w-pair">
-        {sure
-          ? <><button type="button" className="btn" onClick={() => void throwAway(change.key)}>Yes, discard it</button><button type="button" className="btn" onClick={() => setSure(false)}>Keep it</button></>
-          : <><button type="button" className="btn" onClick={() => tryAgain(change.key)}>Try again</button><button type="button" className="btn" onClick={() => setSure(true)}>Discard</button></>}
+    <Glass as="section" flat className="w-refusal" aria-label="Change not accepted">
+      <h2>{change.kind === "addItem" ? change.entry.name : (item?.name ?? "An item that is no longer here")}</h2>
+      <p>{change.problem}</p>
+      <p className="g-dim">{edit ? "You entered: " : ""}{describe(change)}</p>
+      <div className="w-two">
+        {sure ? <><GoldButton quiet icon={null} onPress={() => setSure(false)}>Keep it</GoldButton><GoldButton quiet icon={null} onPress={() => void throwAway(change.key)}>Yes, discard it</GoldButton></>
+          : edit ? <><GoldButton quiet icon={null} onPress={useMine}>Use mine</GoldButton><GoldButton quiet icon={null} onPress={() => (edit.note ? setSure(true) : void throwAway(change.key))}>Leave it</GoldButton></>
+          : <><GoldButton quiet icon={null} onPress={() => setSure(true)}>Discard</GoldButton><GoldButton quiet icon={null} onPress={() => tryAgain(change.key)}>Try again</GoldButton></>}
       </div>
-    </section>
+    </Glass>
   );
 }
 
