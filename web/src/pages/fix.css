@@ -30,7 +30,7 @@
   .job-who .field { min-height: 48px; }
 }
 @media print {
-  .job { grid-template-columns: 70px 1fr 1.6fr 130px 130px; break-inside: avoid; padding: 8px 0; }
+  .job { grid-template-columns: 70px 1fr 1.5fr 110px 160px; break-inside: avoid; padding: 8px 0; }
   .job-photo, .job-what, .job-note, .job-state, .job-who { grid-column: auto; grid-row: auto; }
   .job-state { display: grid; }
   .job .thumb { width: 70px; height: 52px; }

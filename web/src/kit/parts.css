@@ -378,7 +378,8 @@
     .k-frame > .k-board { margin: 0; padding: 0; border: 0; overflow: visible; }
     .k-scroll { overflow: visible; padding: 0; }
     .k-unsafe { border-color: var(--on-unsafe); }
-    .field { min-height: 0; padding: 0; border-color: transparent; }   /* only what was filled in */
+    .field, select.field:where(:not(.k-select *)), .k-select .field { min-height: 0; padding: 0; border-color: transparent; font: var(--t-small); text-overflow: clip; }   /* only what was filled in */
+    .k-select .k-i { display: none; }
     .btn.primary, .k-go[data-kind="next"] { border-color: var(--ink); }
   }
 }
