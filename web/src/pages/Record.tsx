@@ -1,151 +1,201 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { plural, summarize } from "../../../shared/compare.ts";
-import { RATINGS, type Health, type Inspection, type Item } from "../../../shared/types.ts";
+import type { Health, Inspection, Item, Rating } from "../../../shared/types.ts";
+import { Building, RoomArt } from "../art/index.tsx";
 import { ageText, day, ratingText } from "../desk/format.ts";
-import { DeskPage, Problem, useAct, useHealth } from "../desk/Page.tsx";
-import { AddPhoto, PhotoViewer, Thumb } from "../desk/Photos.tsx";
-import { actions } from "../store.ts";
-import { Link } from "../ui.tsx";
+import { Lost, Problem, useAct, useHealth } from "../desk/Page.tsx";
+import { AddPhoto, PhotoViewer } from "../desk/Photos.tsx";
+import { Ask, Dock, Glass, Glyph, GoldButton, MenuSheet, RatingBar, RatingDot, RoundButton, Screen, Sheet, SheetRow, tell, TopBar, WaitScreen } from "../kit/index.tsx";
+import { actions, photoUrl, useInspection } from "../store.ts";
+import { nameOf, PhoneAddress, phoneAddress, roomsOf } from "./Home.tsx";
 
 export default function Record({ id }: { id: string; room?: string }) {
+  const { inspection, error } = useInspection(id);
   const health = useHealth();
-  return <DeskPage id={id} current="record" title="Record">{(inspection) => <MoveInRecord inspection={inspection} health={health} />}</DeskPage>;
+  if (inspection) return <MoveInRecord inspection={inspection} stale={error} health={health} />;
+  return error ? <Screen center title="Handover" top={<TopBar left={<RoundButton name="All apartments" icon="back" to="/" />} />}><Lost why={error} /></Screen> : <WaitScreen />;
 }
 
-function MoveInRecord({ inspection, health }: { inspection: Inspection; health: Health | null }) {
-  const [photo, setPhoto] = useState<{ itemId: string; index: number } | null>(null);
-  const rooms = [...new Set([...inspection.rooms, ...inspection.items.map((i) => i.room)])];
-  const unrated = inspection.items.filter((i) => i.moveIn.rating === null);
-  const viewed = photo && inspection.items.find((i) => i.id === photo.itemId);
-  const facts = [
-    inspection.moveInDate && `Moved in ${day(inspection.moveInDate)}`,
-    inspection.moveOutDate && `Moved out ${day(inspection.moveOutDate)}`,
-    `${inspection.items.length} ${plural(inspection.items.length, "item")} in ${rooms.length} ${plural(rooms.length, "room")}`,
-  ].filter(Boolean);
+type Open = { what: "menu" } | { what: "about" } | { what: "add"; room: string } | { what: "item"; id: string } | null;
+const spot = (room: string) => `room-${room.replace(/\W+/g, "-")}`;
+const show = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 
-  return (
-    <>
-      <div className="lead">
-        <div>
-          <h1>{inspection.unit}{inspection.building && <span>, {inspection.building}</span>}</h1>
-          <p className="lead-line">{facts.join(" · ")}</p>
-        </div>
-      </div>
-      <div className="record">
-        <aside className="record-side">
-          <WalkCard inspection={inspection} health={health} />
-          {(inspection.importNotes.length > 0 || unrated.length > 0) && (
-            <section className="panel" aria-labelledby="import-head">
-              <h2 id="import-head">Worth knowing about the file</h2>
-              <ul className="plain">
-                {inspection.importNotes.map((n, k) => <li key={k}>{n}</li>)}
-                {unrated.length > 0 && <li>{unrated.map((i) => `${i.name} (${i.room})`).join(", ")} {unrated.length === 1 ? "has" : "have"} no move-in rating, so {unrated.length === 1 ? "it" : "they"} can’t be compared later.</li>}
-              </ul>
-              <p className="small muted">From {inspection.sourceFile}</p>
-            </section>
-          )}
-        </aside>
-        <div className="rooms">
-          {rooms.map((room) => <Room key={room} room={room} inspection={inspection} onPhoto={(itemId, index) => setPhoto({ itemId, index })} />)}
-        </div>
-      </div>
-      {photo && viewed && (
-        <PhotoViewer item={viewed} dates={{ moveIn: inspection.moveInDate, moveOut: inspection.moveOutDate }} start={{ when: "moveIn", index: photo.index }} onClose={() => setPhoto(null)}
-          onRemove={(_, p) => actions.removePhoto(inspection.id, viewed.id, p.id)} />
-      )}
-    </>
-  );
-}
-
-function WalkCard({ inspection, health }: { inspection: Inspection; health: Health | null }) {
-  const [copied, setCopied] = useState(false);
+/** The way on, the same as on the apartment's own screen. */
+function wayOn(inspection: Inspection): { words: string; to: string } {
   const s = summarize(inspection.items);
+  const at = `/i/${inspection.id}`;
+  if (s.entered === 0) return { words: "Start the walk", to: `${at}/walk` };
+  if (s.entered < s.total) return { words: "Carry on with the walk", to: `${at}/walk` };
+  return s.decided < s.toDecide ? { words: "See what changed", to: `${at}/review` } : { words: "Open the report", to: `${at}/report` };
+}
+
+function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; stale: string; health: Health | null }) {
+  const [open, setOpen] = useState<Open>(null);
+  const [added, setAdded] = useState("");
+  const rooms = roomsOf(inspection);
+  const unrated = inspection.items.filter((i) => i.moveIn.rating === null);
+  const next = wayOn(inspection);
+  const item = open?.what === "item" && inspection.items.find((i) => i.id === open.id);
+  const close = () => setOpen(null);
+  const facts = `${inspection.items.length} ${plural(inspection.items.length, "item")} in ${rooms.length} ${plural(rooms.length, "room")}`;
+  const gold = <GoldButton to={next.to}>{next.words}</GoldButton>;
   const address = phoneAddress(health);
-  const path = `/i/${inspection.id}/walk`;
-  const words = s.entered === 0 ? { title: "Next, walk the apartment", button: "Start the walk" }
-    : s.entered < s.total ? { title: `${s.entered} of ${s.total} items walked`, button: "Carry on with the walk" }
-    : { title: "Every item has been walked", button: "Go through what changed" };
+
   return (
-    <section className="panel" aria-labelledby="walk-head">
-      <h2 id="walk-head">{words.title}</h2>
-      <Link to={s.entered > 0 && s.entered === s.total ? `/i/${inspection.id}/review` : path} className="btn primary big">{words.button}</Link>
-      {address ? (
-        <div className="phone">
-          <p className="small muted">To use a phone, open this address on the same Wi-Fi before you set off, and keep the page open. It saves there and sends when you’re back.</p>
-          <p className="address">{address}{path}</p>
-          {navigator.clipboard && <button type="button" className="btn quiet" onClick={() => navigator.clipboard.writeText(address + path).then(() => setCopied(true), () => {})}>{copied ? "Copied" : "Copy the address"}</button>}
+    <Screen
+      className="rec" title={`Move-in · ${nameOf(inspection)}`}
+      top={<TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} right={<RoundButton name="More" icon="more" onPress={() => setOpen({ what: "menu" })} />} />}
+      dock={<Dock>{gold}</Dock>}
+      sideName="Rooms"
+      side={
+        <div className="rec-side">
+          <Building rooms={rooms} onOpen={(room) => show(spot(room))} />
+          {address && summarize(inspection.items).entered === 0 && <PhoneAddress address={`${address}/i/${inspection.id}/walk`} />}
         </div>
-      ) : <p className="small muted">To use a phone, connect it to the same Wi-Fi and open the phone address shown in the window where you started this tool.</p>}
-    </section>
+      }
+    >
+      <header className="rec-head">
+        <p className="g-dim">What was here at move-in</p>
+        <h1 data-hero>{nameOf(inspection)}</h1>
+        <div className="rec-facts">
+          <p>{facts}</p>
+          <button type="button" className="rec-about" aria-haspopup="dialog" onClick={() => setOpen({ what: "about" })}><Glyph name="info" />About this file</button>
+        </div>
+      </header>
+      {stale && <p className="rec-line" role="status"><Glyph name="info" />{stale} What you see here may be out of date.</p>}
+      {unrated.length > 0 && (
+        <button type="button" className="rec-gap g-glass flat" onClick={() => show(`item-${unrated[0]!.id}`)}>
+          <RatingDot rating={null} />
+          <span>{unrated.length <= 2 ? `${unrated.map((i) => `${i.name} (${i.room})`).join(" and ")} ${unrated.length === 1 ? "has" : "have"} no ` : `${unrated.length} items have no `}<span className="k-keep">move-in rating</span></span>
+          <Glyph name="down" />
+        </button>
+      )}
+      {rooms.map((r) => (
+        <section key={r.name} className="rec-room" id={spot(r.name)} aria-label={r.name}>
+          <header>
+            <div className="rec-art"><RoomArt name={r.name} lit={r.lit} /></div>
+            <h2>{r.name}</h2>
+          </header>
+          <Glass flat>
+            <ul>{inspection.items.filter((i) => i.room === r.name).sort((a, b) => a.number - b.number).map((i) => <Row key={i.id} item={i} fresh={i.id === added} onOpen={() => setOpen({ what: "item", id: i.id })} />)}</ul>
+            <button type="button" className="rec-add" aria-label={`Add an item to ${r.name}`} aria-haspopup="dialog" onClick={() => setOpen({ what: "add", room: r.name })}><Glyph name="plus" />Add an item</button>
+          </Glass>
+        </section>
+      ))}
+      {open?.what === "menu" && <MenuSheet inspection={inspection} current="record" onClose={close} />}
+      {open?.what === "about" && <About inspection={inspection} unrated={unrated} onClose={close} />}
+      {open?.what === "add" && <AddItem room={open.room} inspection={inspection} onClose={close} onAdded={setAdded} />}
+      {item && <ItemSheet item={item} inspection={inspection} onClose={close} />}
+    </Screen>
   );
 }
 
-/** The address a phone can reach. "localhost" only works on this computer, so it is never shown. */
-function phoneAddress(health: Health | null): string {
-  const told = health?.phoneUrl;
-  if (told) return told.replace(/\/$/, "");
-  return /^(localhost|127\.|\[?::1)/.test(location.hostname) ? "" : location.origin;
+function Row({ item, fresh, onOpen }: { item: Item; fresh: boolean; onOpen: () => void }) {
+  const row = useRef<HTMLLIElement>(null);
+  useEffect(() => { if (fresh) row.current?.scrollIntoView({ block: "center" }); }, [fresh]);
+  const { rating, note, photos } = item.moveIn;
+  return (
+    <li ref={row} id={`item-${item.id}`} data-fresh={fresh || undefined}>
+      <button type="button" className="g-row rec-row" aria-haspopup="dialog" onClick={onOpen}>
+        <span>
+          <b>{item.name}</b>
+          {rating === null && <em>Not rated at move-in</em>}
+          {note && <small>{note}</small>}
+        </span>
+        {photos[0] && <i className="rec-thumb"><img src={photoUrl(photos[0])} alt="" loading="lazy" />{photos.length > 1 && <b>{photos.length}</b>}</i>}
+        <RatingDot rating={rating} />
+      </button>
+    </li>
+  );
 }
 
-function Room({ room, inspection, onPhoto }: { room: string; inspection: Inspection; onPhoto: (itemId: string, index: number) => void }) {
-  const items = inspection.items.filter((i) => i.room === room).sort((a, b) => a.number - b.number);
-  const [adding, setAdding] = useState(false);
+/** Everything written down about one item at move-in, and the place to add a photo. */
+function ItemSheet({ item, inspection, onClose }: { item: Item; inspection: Inspection; onClose: () => void }) {
+  const [photo, setPhoto] = useState<number | null>(null);
+  const { photos, rating, note } = item.moveIn;
+  const done = Boolean(inspection.finishedAt);
+  const about = [item.room, ageText(item.ageAtMoveIn)].filter(Boolean).join(" · ");
   return (
-    <section className="room card" aria-label={room}>
-      <header><h2>{room}</h2><span className="small muted">{items.length} {plural(items.length, "item")}</span></header>
-      <ul>
-        {items.map((i) => (
-          <li key={i.id} className="row">
-            <span className="row-no" aria-label={`Item ${i.number}`}>{i.number}</span>
-            <div className="row-name"><b>{i.name}</b><span className="small muted">{[ageText(i.ageAtMoveIn), i.addedLater && "added here, not in the file"].filter(Boolean).join(" · ")}</span></div>
-            <span className={`row-rate${i.moveIn.rating === 1 ? " unsafe" : ""}`}>{i.moveIn.rating === null ? <b>Not rated at move-in</b> : ratingText(i.moveIn.rating)}</span>
-            <span className="row-note">{i.moveIn.note}</span>
-            <RowPhotos item={i} inspectionId={inspection.id} onPhoto={(n) => onPhoto(i.id, n)} />
-          </li>
-        ))}
+    <Sheet
+      title={item.name} onClose={onClose}
+      actions={done
+        ? <Locked id={inspection.id}>Reopen the report to add a photo</Locked>
+        : <AddPhoto inspectionId={inspection.id} item={item} when="moveIn" className="g-go g-glass flat"><Glyph name="camera" />Add a move-in photo</AddPhoto>}
+    >
+      <p className="g-dim">{about}</p>
+      <p className="rec-rate"><RatingDot rating={rating} /><b>{rating === null ? "Not rated at move-in" : ratingText(rating).slice(2)}</b></p>
+      {note && <p className="rec-note">{note}</p>}
+      {item.addedLater && <p className="rec-line"><Glyph name="pencil" />Added by hand, not in the move-in file</p>}
+      {photos.length > 0 && (
+        <div className="rec-photos" data-count={Math.min(2, photos.length)}>
+          {photos.map((p, n) => <button key={p.id} type="button" className="g-photo" aria-label={`Open move-in photo ${n + 1} of ${item.name}`} onClick={() => setPhoto(n)}><img src={photoUrl(p)} alt="" width={p.width} height={p.height} /></button>)}
+        </div>
+      )}
+      {photo !== null && (
+        <PhotoViewer item={item} dates={{ moveIn: inspection.moveInDate, moveOut: inspection.moveOutDate }} start={{ when: "moveIn", index: photo }} onClose={() => setPhoto(null)}
+          onRemove={done ? undefined : (_, p) => actions.removePhoto(inspection.id, item.id, p.id)} />
+      )}
+    </Sheet>
+  );
+}
+
+/** A finished report is a record: the server refuses changes until it is reopened. */
+export const Locked = ({ id, children }: { id: string; children: string }) => (
+  <div className="rec-locked"><SheetRow icon="lock" to={`/i/${id}/report`}>{children}</SheetRow></div>
+);
+
+function About({ inspection, unrated, onClose }: { inspection: Inspection; unrated: Item[]; onClose: () => void }) {
+  const notes = [...inspection.importNotes, ...(inspection.recordOnlyNotes ?? [])];
+  return (
+    <Sheet title="About this file" onClose={onClose}>
+      <dl className="rec-file">
+        <div><dt>File</dt><dd>{inspection.sourceFile}</dd></div>
+        {inspection.building && <div><dt>Building</dt><dd>{inspection.building}</dd></div>}
+        {inspection.moveInDate && <div><dt>Moved in</dt><dd>{day(inspection.moveInDate)}</dd></div>}
+        {inspection.moveOutDate && <div><dt>Moved out</dt><dd>{day(inspection.moveOutDate)}</dd></div>}
+      </dl>
+      <ul className="rec-notes">
+        {unrated.length > 0 && <li>{unrated.map((i) => `${i.name} (${i.room})`).join(", ")} {unrated.length === 1 ? "has" : "have"} no move-in rating, so {unrated.length === 1 ? "it" : "they"} can’t be compared later.</li>}
+        {notes.map((n, k) => <li key={k}>{n}</li>)}
       </ul>
-      {adding ? <AddItem room={room} inspectionId={inspection.id} onDone={() => setAdding(false)} />
-        : <button type="button" className="btn quiet room-add" onClick={() => setAdding(true)} aria-label={`Add an item to ${room}`}>Add an item</button>}
-    </section>
+    </Sheet>
   );
 }
 
-function RowPhotos({ item, inspectionId, onPhoto }: { item: Item; inspectionId: string; onPhoto: (index: number) => void }) {
-  const photos = item.moveIn.photos;
-  return (
-    <div className="row-photos">
-      {photos.map((p, n) => <Thumb key={p.id} photo={p} label={`Open move-in photo ${n + 1} of ${item.name}`} onOpen={() => onPhoto(n)} />)}
-      <AddPhoto inspectionId={inspectionId} item={item} when="moveIn">{photos.length > 0 ? "Add" : "Add photo"}</AddPhoto>
-    </div>
-  );
-}
-
-function AddItem({ room, inspectionId, onDone }: { room: string; inspectionId: string; onDone: () => void }) {
-  const [entry, setEntry] = useState({ name: "", ageAtMoveIn: "", rating: "", note: "" });
+function AddItem({ room, inspection, onClose, onAdded }: { room: string; inspection: Inspection; onClose: () => void; onAdded: (itemId: string) => void }) {
+  const [entry, setEntry] = useState({ name: "", ageAtMoveIn: "", rating: null as Rating | null, note: "" });
   const { act, busy, problem } = useAct();
   const set = (part: Partial<typeof entry>) => setEntry({ ...entry, ...part });
-  const save = (e: FormEvent) => {
+  const name = entry.name.trim();
+  const save = (close: () => void) => (e: FormEvent) => {
     e.preventDefault();
-    void act(() => actions.addItem(inspectionId, { room, name: entry.name.trim(), ageAtMoveIn: entry.ageAtMoveIn.trim(), rating: entry.rating ? Number(entry.rating) : null, note: entry.note.trim() })).then((ok) => ok && onDone());
+    if (!name || busy) return;
+    const had = new Set(inspection.items.map((i) => i.id));
+    void act(async () => {
+      const saved = await actions.addItem(inspection.id, { room, name, ageAtMoveIn: entry.ageAtMoveIn.trim(), rating: entry.rating, note: entry.note.trim() });
+      onAdded(saved.items.find((i) => !had.has(i.id))?.id ?? "");
+    }).then((ok) => {
+      if (!ok) return;
+      tell(`${name} added to ${room}`, { show: true });
+      close();
+    });
   };
-  const key = room.replace(/\W+/g, "-");
   return (
-    <form className="add-item" onSubmit={save} aria-label={`New item in ${room}`} onKeyDown={(e) => { if (e.key === "Escape") onDone(); }}>
-      <label htmlFor={`${key}-name`}>What to check<input id={`${key}-name`} className="field" required autoFocus maxLength={80} value={entry.name} onChange={(e) => set({ name: e.target.value })} /></label>
-      <label htmlFor={`${key}-age`}>Age at move-in<input id={`${key}-age`} className="field" maxLength={60} placeholder="Leave empty if unknown" value={entry.ageAtMoveIn} onChange={(e) => set({ ageAtMoveIn: e.target.value })} /></label>
-      <label htmlFor={`${key}-rating`}>Move-in rating
-        <select id={`${key}-rating`} className="field" value={entry.rating} onChange={(e) => set({ rating: e.target.value })}>
-          <option value="">Not rated</option>
-          {RATINGS.map((r) => <option key={r.value} value={r.value}>{r.value} {r.word}</option>)}
-        </select>
-      </label>
-      <label htmlFor={`${key}-note`}>Move-in note<input id={`${key}-note`} className="field" maxLength={300} value={entry.note} onChange={(e) => set({ note: e.target.value })} /></label>
-      <p className="small muted">Only rate it if you know how it was at move-in. Without a move-in rating it can’t be compared.</p>
-      <div>
-        <button type="submit" className="btn primary" disabled={busy || !entry.name.trim()}>{busy ? "Adding" : `Add to ${room}`}</button>
-        <button type="button" className="btn quiet" onClick={onDone}>Cancel</button>
-      </div>
-      <Problem>{problem}</Problem>
-    </form>
+    <Sheet title={`New in ${room}`} onClose={onClose}>
+      {(close) => (
+        <form className="rec-new" onSubmit={save(close)}>
+          <Ask label="What to check">{(f) => <input {...f} required autoFocus maxLength={80} value={entry.name} onChange={(e) => set({ name: e.target.value })} />}</Ask>
+          <div>
+            <p className="rec-ask">Move-in rating, if you know it</p>
+            <RatingBar name="Move-in rating" value={entry.rating} onPick={(r) => set({ rating: r === entry.rating ? null : r })} />
+          </div>
+          <Ask label="Move-in note">{(f) => <input {...f} maxLength={300} value={entry.note} onChange={(e) => set({ note: e.target.value })} />}</Ask>
+          <Ask label="Age at move-in">{(f) => <input {...f} maxLength={60} value={entry.ageAtMoveIn} onChange={(e) => set({ ageAtMoveIn: e.target.value })} />}</Ask>
+          {inspection.finishedAt && <p className="rec-line"><Glyph name="lock" />This reopens the finished report</p>}
+          <Problem>{problem}</Problem>
+          <GoldButton submit icon={null} busy={busy} disabled={!name}>{`Add to ${room}`}</GoldButton>
+        </form>
+      )}
+    </Sheet>
   );
 }
