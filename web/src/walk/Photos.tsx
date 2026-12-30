@@ -35,6 +35,7 @@ export function usePhotos(inspectionId: string, item: Item) {
           onKeep={(photo) => { keep([photo]); setLining(false); }}
           onClose={() => setLining(false)}
           onPhoneCamera={() => { setLining(false); take(); }}
+          onChoose={() => { setLining(false); choose(); }}
         />
       )}
     </>

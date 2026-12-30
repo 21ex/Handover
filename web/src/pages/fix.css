@@ -15,7 +15,7 @@
   .fix-job + .fix-job { border-top: 1px solid var(--glass-line); }
   .fix-job h2 { font: var(--t-row-name); overflow-wrap: anywhere; }
   .fix-what { flex: 1; min-width: 0; }
-  .fix-what > :is(p, .g-unsafe) { overflow: hidden; font: var(--t-small); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .fix-what > :is(p, .g-unsafe) { overflow: hidden; font: var(--t-small); overflow-wrap: anywhere; }
   .fix-what p { color: var(--ink-2); }
   .fix-what .g-unsafe .g-i { display: inline-block; width: 16px; height: 16px; margin-right: 5px; vertical-align: -3px; }
   .fix-photo { flex: none; width: 56px; height: 56px; overflow: hidden; border-radius: var(--r-small); background: var(--wash); }

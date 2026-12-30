@@ -1,0 +1,50 @@
+/*
+ * Very large letters on a narrow screen. walk/install.ts measures the letters and sets data-big, however the person made them larger.
+ * One thing per line, nothing on top of anything else, and no word cut short.
+ */
+@layer big {
+  html[data-big] {
+    .g-panel { position: relative; bottom: auto; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .g-panel .g-dock { position: static; padding: 0; margin: var(--s-5) 0 0; }
+    .g-panel .g-dock::before { content: none; }
+    .g-dock > div { flex-wrap: wrap; }
+    .g-dock .g-go { flex: 1 1 100%; }
+    .g-go { height: auto; min-height: var(--go); padding-block: 8px; }
+    .g-go > span, .g-panel h1, .rv-words h1, .rv-note { display: block; overflow: visible; }
+    .g-panel > .w-items { max-height: none; -webkit-mask: none; mask: none; }
+
+    .g-top { grid-template-columns: 1fr auto; padding-inline: var(--s-3); position: relative; }
+    .g-top > .g-top-title, .g-top > .g-progress { grid-row: 2; grid-column: 1 / -1; }
+    .g-top > :first-child { justify-self: start; }
+    .g-top > :last-child:not(.g-top-title, .g-progress) { grid-row: 1; grid-column: 2; justify-self: end; }
+    .g-top-title { white-space: normal; overflow: visible; }
+    .g-round:has(> span) { height: auto; min-height: 54px; padding: 6px 10px; }
+
+    .g-rates { flex-direction: column; }
+    .g-rates button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 14px; text-align: left; }
+    .g-rates button[data-before]::after { left: auto; right: 14px; bottom: 50%; }
+    .g-tiles, .rv-tiles[data-four] { grid-template-columns: minmax(0, 1fr); }
+    .g-tile, .rv-tiles[data-four] .g-tile { height: auto; min-height: 56px; padding: 8px; }
+    .rv-ai, .rv-ai * { white-space: normal; }
+    .rv-ai { flex: 0 1 auto; }
+
+    .g-step > i { width: 1.6em; height: 1.6em; }
+    .g-step > span { display: block; }
+    .g-step small { display: block; }
+    .g-tag { position: static; display: inline-block; margin: 4px; justify-self: start; align-self: start; z-index: 1; }
+    .w-also > .w-cant, .g-two-ways > .g-go { flex: 1 1 100%; }
+    .g-tag { font-size: min(1em, 20px); padding-inline: 6px; }
+    .home-dots { display: none; }
+    .home-more { position: static; margin: 0 0 var(--s-3) auto; }
+    .rec-room > header { flex-wrap: wrap; }
+    .rec-room h2 { flex: 1 1 60%; }
+    .rec-add { margin-left: auto; }
+    .fix-what { flex-basis: 100%; }
+    .d-chart > header { flex-wrap: wrap; }
+    .d-bars li > * { grid-template-columns: minmax(0, 1fr); gap: 2px; padding-block: 6px; }
+    .d-cols small, .d-cols i > b { font-size: 14px; }
+    .d-cols small { letter-spacing: -.03em; }
+    .rv-words h1 { flex: 1 1 100%; }
+    .g-round.big:has(> span) { width: max-content; min-width: max-content; }
+  }
+}

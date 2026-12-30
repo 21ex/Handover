@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { originWords } from "../../../shared/origin.ts";
 import type { Item, Photo, When } from "../../../shared/types.ts";
-import { Glyph, GoButton, UnsafeTag, useBackCloses, useModal } from "../kit/index.tsx";
+import { Glyph, GoButton, tell, UnsafeTag, useBackCloses, useModal } from "../kit/index.tsx";
 import { addPhotos, photoUrl as src } from "../store.ts";
 import { day, ratingText } from "./format.ts";
 import { Problem, useAct } from "./Page.tsx";
@@ -30,17 +30,31 @@ export function Thumb({ photo, label, onOpen }: { photo: Photo; label: string; o
   );
 }
 
+/** A phone or tablet, where "take a photo" means its camera. */
+const hasCamera = () => matchMedia("(pointer: coarse)").matches;
+
+/** The two ways to add a photo, one press each. A laptop only has the second one. */
+export function TakeOrChoose({ inspectionId, item, when }: { inspectionId: string; item: Item; when: When }) {
+  const same = { inspectionId, item, when, className: "g-go g-glass flat" };
+  return (
+    <div className="g-two-ways">
+      {hasCamera() && <AddPhoto {...same} camera><Glyph name="camera" /><span>Take photo</span></AddPhoto>}
+      <AddPhoto {...same}><Glyph name="picture" /><span>{hasCamera() ? "Choose from phone" : "Choose a photo"}</span></AddPhoto>
+    </div>
+  );
+}
+
 /** A button that opens the camera or file picker, shrinks the photo and saves it. */
-export function AddPhoto({ inspectionId, item, when, children, className = "btn quiet" }: { inspectionId: string; item: Item; when: When; children: ReactNode; className?: string }) {
+export function AddPhoto({ inspectionId, item, when, children, camera, className = "btn quiet" }: { inspectionId: string; item: Item; when: When; children: ReactNode; /** Straight to the camera. */ camera?: boolean; className?: string }) {
   const { act, busy, problem, pending } = useAct();
   const input = useRef<HTMLInputElement>(null);
-  const add = (files: FileList | null) => act(() => addPhotos(inspectionId, item.id, when, files ?? []));
+  const add = (files: FileList | null) => act(() => addPhotos(inspectionId, item.id, when, files ?? [])).then((ok) => { if (ok && files?.length) tell(files.length > 1 ? `${files.length} photos saved` : "Photo saved", { show: true }); });
   return (
     <>
-      <button type="button" className={className} {...pending} onClick={() => { if (!busy) input.current?.click(); }} aria-label={`Add a ${WHEN[when].toLowerCase()} photo of ${item.name}`}>
+      <button type="button" className={className} {...pending} onClick={() => { if (!busy) input.current?.click(); }} aria-label={`${camera ? "Take photo" : hasCamera() ? "Choose from phone" : "Add photo"}: ${item.name}, ${WHEN[when].toLowerCase()}`}>
         {busy ? "Saving" : children}
       </button>
-      <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { void add(e.target.files).then(() => { if (input.current) input.current.value = ""; }); }} />
+      <input ref={input} type="file" accept="image/*" {...(camera ? { capture: "environment" as const } : { multiple: true })} hidden onChange={(e) => { void add(e.target.files).then(() => { if (input.current) input.current.value = ""; }); }} />
       <Problem>{problem}</Problem>
     </>
   );

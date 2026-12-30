@@ -57,7 +57,7 @@
     .rep-parts + .rep-parts { padding-top: 14px; border-top: .5px solid var(--glass-line); }
     .rep-parts + .rep-parts .g-row { color: var(--ink-2); }
     .rep-paper { height: calc(100dvh - 40px); margin: 20px 0; border-radius: var(--r-photo); box-shadow: var(--lift); }
-    .rep-cover[data-large] { --high: min(100dvh - 120px, 860px); margin: auto; }
+    .rep-cover[data-large] { --high: min(100dvh - 120px, 860px, (100vw - var(--nav, 0px) - var(--panel-w) - 90px) * 1.294); margin: auto; }
   }
 }
 

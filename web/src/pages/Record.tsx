@@ -5,7 +5,7 @@ import { lightOfAll, RoomArt } from "../art/index.tsx";
 import { FloorMap } from "../floor/FloorMap.tsx";
 import { ageText, day, ratingText } from "../desk/format.ts";
 import { LostScreen, Problem, useAct, useHealth } from "../desk/Page.tsx";
-import { AddPhoto, PhotoViewer } from "../desk/Photos.tsx";
+import { PhotoViewer, TakeOrChoose } from "../desk/Photos.tsx";
 import { Dock, Glyph, GoButton, MenuSheet, RatingBar, RatingDot, RoundButton, Screen, Sheet, SheetRow, tell, TopBar, WaitScreen } from "../kit/index.tsx";
 import { nextStep, STEPS } from "../steps.tsx";
 import { actions, photoUrl, useInspection } from "../store.ts";
@@ -105,7 +105,7 @@ function ItemSheet({ item, inspection, onClose }: { item: Item; inspection: Insp
       title={item.name} onClose={onClose}
       actions={done
         ? <Locked id={inspection.id}>Reopen the report to add a photo</Locked>
-        : <AddPhoto inspectionId={inspection.id} item={item} when="moveIn" className="g-go g-glass flat"><Glyph name="camera" />Add a move-in photo</AddPhoto>}
+        : <div className="rec-put"><p className="rec-ask">Add a move-in photo</p><TakeOrChoose inspectionId={inspection.id} item={item} when="moveIn" /></div>}
     >
       <p className="g-dim">{about}</p>
       <p className="rec-rate"><RatingDot rating={rating} /><b>{rating === null ? "Not rated at move-in" : ratingText(rating).slice(2)}</b></p>

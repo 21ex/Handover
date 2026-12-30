@@ -41,8 +41,8 @@
 
   /* ---------------------------------------------------------------- the words */
   .rv-words { animation: rv-in var(--move) var(--ease); }
-  .rv-words > header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
-  .rv-words h1 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .rv-words > header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
+  .rv-words h1 { flex: 1 1 200px; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .rv-words h1 small { color: var(--ink-2); font: var(--t-body); }
   .rv-where { color: var(--ink-2); font: var(--t-small-press); }
   .rv-ask { margin-bottom: 14px; font: var(--t-press); }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Inspection } from "../../../shared/types.ts";
 import { Glass, GoButton } from "../kit/index.tsx";
+import { go } from "../router.ts";
 import { enter, throwAway, tryAgain, useSaveState } from "../store.ts";
 import { ratingWord } from "../ui.tsx";
 import type { Change } from "./outbox.ts";
@@ -12,7 +13,7 @@ import { paths } from "./where.ts";
 export function Refusals({ inspection }: { inspection: Inspection }) {
   const refused = useSaveState().refused.filter((c) => c.inspectionId === inspection.id);
   return (
-    <WalkScreen id={inspection.id} className="w-list" side={<ApartmentPanel inspection={inspection} />} back={{ name: "Back to the building", to: paths.home(inspection.id) }} title="Not accepted">
+    <WalkScreen id={inspection.id} className="w-list" side={<ApartmentPanel inspection={inspection} />} back={{ name: "Back to the building", to: paths.home(inspection.id) }} title="Couldn’t be saved">
       <div className="w-lead">
         <h1>{refused.length ? "Only on this phone" : "All sorted out"}</h1>
         {refused.length > 0 && <p className="g-dim">Everything else is safe.</p>}
@@ -27,18 +28,21 @@ function Refusal({ change, inspection }: { change: Change; inspection: Inspectio
   const item = inspection.items.find((i) => i.id === change.itemId);
   // Somebody answered first. Sending the same thing again would be refused again, so the choice is between the two answers.
   const edit = change.kind === "moveOut" && "ifEnteredAt" in change.edit && change.edit.ifEnteredAt !== undefined ? change.edit : null;
+  // A file that was never a picture won't become one, so there is nothing to try again.
+  const unreadable = change.kind === "addPhoto" && change.raw && item;
   const useMine = () => {
     const { rating, note, status, notCheckedReason, via } = edit!;
     enter.moveOut(change.inspectionId, change.itemId, { rating, status, notCheckedReason, via, ...(note !== undefined && { note }) });
   };
   return (
-    <Glass as="section" flat className="w-refusal" aria-label="Change not accepted">
+    <Glass as="section" flat className="w-refusal" aria-label="Couldn’t be saved">
       <h2>{change.kind === "addItem" ? change.entry.name : (item?.name ?? "An item that is no longer here")}</h2>
       <p>{change.problem}</p>
       <p className="g-dim">{edit ? "You entered: " : ""}{describe(change)}</p>
       <div className="w-two">
         {sure ? <><GoButton quiet icon={null} onPress={() => setSure(false)}>Keep it</GoButton><GoButton quiet icon={null} onPress={() => void throwAway(change.key)}>Yes, discard it</GoButton></>
           : edit ? <><GoButton quiet icon={null} onPress={useMine}>Use mine</GoButton><GoButton quiet icon={null} onPress={() => (edit.note ? setSure(true) : void throwAway(change.key))}>Leave it</GoButton></>
+          : unreadable ? <><GoButton quiet icon={null} onPress={() => void throwAway(change.key)}>Remove it</GoButton><GoButton quiet icon={null} onPress={() => { void throwAway(change.key); go(paths.item(inspection.id, item)); }}>Add another</GoButton></>
           : <><GoButton quiet icon={null} onPress={() => setSure(true)}>Discard</GoButton><GoButton quiet icon={null} onPress={() => tryAgain(change.key)}>Try again</GoButton></>}
       </div>
     </Glass>

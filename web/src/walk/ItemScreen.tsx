@@ -52,6 +52,7 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
   const shots = [item.moveIn.photos[0], out.photos[0] ?? item.moveIn.photos[0]];
   const upright = shots.every((p) => p && p.height > p.width * 1.15);
   const worse = changeOf(item) === "worse";
+  const place = !locked && item.moveIn.photos.length > 0 && !out.photos.length; // where the photo will go says both ways to add it
   const offerSame = was !== null && !isDone(item);
 
   return (
@@ -76,7 +77,7 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
     >
       <div key={screenKey} className="g-stage w-pics w-slide" data-upright={upright || undefined}>
         <PhotoPair
-          item={item} now="Now" missing={locked || !item.moveIn.photos.length ? undefined : { moveOut: <CameraPlace item={item} photos={photos} /> }}
+          item={item} now="Now" missing={!place ? undefined : { moveOut: <CameraPlace item={item} photos={photos} /> }}
           onRemove={locked ? undefined : async (when, photo) => void enter.removePhoto(id, item.id, photo.id)}
         >
           <RoomPicture id={id} room={room} />
@@ -88,7 +89,8 @@ export function ItemScreen({ inspection, item, screenKey, fromLeave }: { inspect
         line={<><p dir="auto">{was === null ? "Not rated at move-in." : <>At move-in: <b>{was} {ratingWord(was)}.</b></>} {item.moveIn.note}</p>{out.rating === 1 && <p role="alert" className="w-alarm">Unsafe. Get this fixed today.</p>}</>}
       >
         <RatingBar value={out.rating} before={was} onPick={rate} disabled={locked} name={`Move-out rating for ${item.name}`} />
-        <button type="button" className="w-cant" aria-haspopup="dialog" aria-pressed={out.status === "not_checked"} disabled={locked} onClick={() => setOpen("why")}><Glyph name="close" /><span>{out.status === "not_checked" ? `Couldn’t check: ${out.notCheckedReason}` : "Couldn’t check"}</span></button>
+        <div className="w-also"><button type="button" className="w-cant" aria-haspopup="dialog" aria-pressed={out.status === "not_checked"} disabled={locked} onClick={() => setOpen("why")}><span>{out.status === "not_checked" ? `Couldn’t check: ${out.notCheckedReason}` : "Couldn’t check"}</span></button>
+        {!locked && <button type="button" className="w-cant w-pick" data-twice={place || undefined} onClick={photos.choose}><span>Choose from phone</span></button>}</div>
         <TextBox
           key={screenKey} id="note" bare label={worse ? "What changed?" : "Add a note"} placeholder={worse ? "What changed?" : "Add a note"}
           value={out.note} disabled={locked} onChange={(note) => enter.moveOut(id, item.id, { note })}

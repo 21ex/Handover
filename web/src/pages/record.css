@@ -29,6 +29,7 @@
   .rec-photos { display: grid; gap: 5px; }
   .rec-photos[data-count="2"] { grid-template-columns: 1fr 1fr; }
   .rec-photos .g-photo { height: auto; aspect-ratio: 4 / 3; border-radius: 22px; }
+  .rec-put { flex: 1; min-width: 0; }
   .rec-locked { padding: 0 8px; }
   .rec-file > div { display: flex; gap: var(--s-4); padding: 12px 0; border-bottom: .5px solid var(--glass-line); font: var(--t-body); }
   .rec-file dt { flex: 0 0 92px; color: var(--ink-2); }

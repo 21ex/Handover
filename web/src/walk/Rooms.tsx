@@ -5,12 +5,12 @@ import type { Inspection } from "../../../shared/types.ts";
 import { lightOfAll } from "../art/index.tsx";
 import { Key } from "../floor/Key.tsx";
 import { FloorMap } from "../floor/FloorMap.tsx";
-import { Bar, Dock, Figure, GoButton, MenuSheet, Panel, RoundButton, SheetRow, tell } from "../kit/index.tsx";
+import { Bar, Dock, Figure, Glyph, GoButton, MenuSheet, Panel, RoundButton, SheetRow, tell } from "../kit/index.tsx";
 import { go, reviewPath } from "../router.ts";
 import { nextStep, STEPS, Steps } from "../steps.tsx";
 import { actions, useSignal } from "../store.ts";
 import { extraKeys } from "./db.ts";
-import { useLights, WalkScreen } from "./parts.tsx";
+import { useLights, useReopens, WalkScreen } from "./parts.tsx";
 import { talkKey } from "./talk.ts";
 import { forBuilding, isDone, isLit, leaveCount, nextRoom, paths, roomsOf, type RoomInfo } from "./where.ts";
 
@@ -21,6 +21,7 @@ export function Rooms({ inspection }: { inspection: Inspection }) {
   const next = nextRoom(rooms);
   const asks = leaveCount(inspection);
   const on = useWayOn(inspection, next);
+  const reopens = useReopens();
   return (
     <WalkScreen
       id={id} className="w-home" title={STEPS.walk} back={{ name: "All apartments", to: "/" }} right={<MenuButton inspection={inspection} />}
@@ -29,6 +30,7 @@ export function Rooms({ inspection }: { inspection: Inspection }) {
       <Steps inspection={inspection} />
       <Lights inspection={inspection} rooms={rooms} current={next?.name} />
       <Panel title={nameOf(inspection)} line={inspection.finishedAt ? "The report is finished." : next ? "Go room by room. Rate each item in it." : "Every room is done."}>
+        {next && !inspection.finishedAt && reopens === false && <p className="w-keep"><Glyph name="info" /><span>Keep this page open until you’re back on Wi-Fi.</span></p>}
         {!next && <Key tones={legendOf(marksOf(inspection.items))} />}
         {!next && asks > 0 && <div className="w-asks"><SheetRow to={paths.leave(id)} state={String(asks)}>Before you leave</SheetRow></div>}
       </Panel>

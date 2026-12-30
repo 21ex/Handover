@@ -23,6 +23,21 @@ export function WalkScreen({ id, back, title, right, side, dock, light, classNam
   );
 }
 
+/** True when this page can open again with no signal, null while that isn't known yet. Plain http pages never can. */
+export function useReopens(): boolean | null {
+  const sw = navigator.serviceWorker as ServiceWorkerContainer | undefined;
+  const [can, setCan] = useState<boolean | null>(() => (!sw ? false : sw.controller ? true : null));
+  useEffect(() => {
+    if (!sw || can) return;
+    const look = () => setCan(Boolean(sw.controller));
+    // The first visit takes a few seconds to keep a copy.
+    const t = setTimeout(look, 5000);
+    sw.addEventListener("controllerchange", look);
+    return () => { clearTimeout(t); sw.removeEventListener("controllerchange", look); };
+  }, [sw, can]);
+  return can;
+}
+
 function SaveStatus({ id }: { id: string }) {
   const s = useSaveState();
   const refused = s.refused.some((c) => c.inspectionId === id);
@@ -35,7 +50,7 @@ function SaveStatus({ id }: { id: string }) {
   }, [s.saving]);
 
   // Without the app kept on the phone (plain http pages can't), a reload needs signal.
-  const kept = Boolean(navigator.serviceWorker?.controller);
+  const kept = useReopens();
   const words = slow ? "Saving"
     : !s.durable && s.waiting ? "Not sent yet. Keep this page open"
     : !s.signal ? `No signal. Your work is saved on this phone.${kept ? "" : " Keep this page open."}`
@@ -46,9 +61,9 @@ function SaveStatus({ id }: { id: string }) {
 }
 
 function Refused({ id }: { id: string }) {
-  const refused = useSaveState().refused.filter((c) => c.inspectionId === id).length;
+  const all = useSaveState().refused.filter((c) => c.inspectionId === id), refused = all.length;
   if (!refused || location.search === "?view=refused") return null;
-  return <Link to={paths.refused(id)} className="w-pill g-glass w-refused"><Glyph name="info" /><span>{refused} {plural(refused, "change")} not accepted</span><Glyph name="forward" /></Link>;
+  return <Link to={paths.refused(id)} className="w-pill g-glass w-refused"><Glyph name="info" /><span>{refused} {plural(refused, all.every((c) => c.kind === "addPhoto") ? "photo" : "change")} couldn’t be saved. See why.</span><Glyph name="forward" /></Link>;
 }
 
 /** A finished report can't change until someone reopens it. */

@@ -14,7 +14,7 @@ type Guide = "photo" | "outline";
  * The live camera with the move-in photo over it, cut to the same shape, so both photos show the same view.
  * After the shot, the same slider fades between the two so the match can be checked before keeping it.
  */
-export function LineUp({ before, name, onKeep, onClose, onPhoneCamera }: { before: Photo; name: string; onKeep: (photo: Blob) => void; onClose: () => void; onPhoneCamera: () => void }) {
+export function LineUp({ before, name, onKeep, onClose, onPhoneCamera, onChoose }: { before: Photo; name: string; onKeep: (photo: Blob) => void; onClose: () => void; onPhoneCamera: () => void; onChoose: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const still = useRef<HTMLCanvasElement>(null);
   const outline = useRef<HTMLCanvasElement>(null);
@@ -80,11 +80,14 @@ export function LineUp({ before, name, onKeep, onClose, onPhoneCamera }: { befor
   if (state === "blocked") return (
     <FullScreen label={tools} className="w-blocked" onClose={onClose}>
       <h2>Match this photo</h2>
-      <p>The live camera is off here or in use. Your phone’s own camera works.</p>
+      <p>The camera is blocked or in use here. You can still add a photo.</p>
       <img src={photoUrl(before)} alt={`${name} at move-in`} />
       <div className="w-line-do">
         <RoundButton big name="Cancel" icon="close" onPress={onClose} />
-        <GoButton first="camera" icon={null} onPress={onPhoneCamera}>Open the camera</GoButton>
+        <div>
+          <GoButton first="picture" icon={null} onPress={onChoose}>Choose from phone</GoButton>
+          <GoButton quiet first="camera" icon={null} onPress={onPhoneCamera}>Phone’s camera</GoButton>
+        </div>
       </div>
     </FullScreen>
   );
