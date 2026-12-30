@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { isUnsafe, summarize } from "../../../shared/compare.ts";
 import type { Inspection, When } from "../../../shared/types.ts";
-import { Lost } from "../desk/Page.tsx";
+import { LostScreen } from "../desk/Page.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
 import { MenuSheet, RoundButton, Screen, SheetRow, TopBar, useWide, WaitScreen } from "../kit/index.tsx";
 import { useInspection } from "../store.ts";
@@ -19,7 +19,7 @@ export function ReviewPage({ id, itemId }: { id: string; itemId: string }) {
   const { inspection, error } = useInspection(id);
   if (inspection) return <Changes key={id} inspection={inspection} itemId={itemId} stale={error} />;
   if (!error) return <WaitScreen />;
-  return <Screen center top={<TopBar left={<RoundButton name="All apartments" icon="back" to="/" />} />}><Lost why={error} /></Screen>;
+  return <LostScreen why={error} />;
 }
 
 type Open = "list" | "ai" | "note" | "notes" | "menu" | "labels" | null;
