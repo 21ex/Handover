@@ -1,10 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { canFinish, plural } from "../../../shared/compare.ts";
+import { useEffect, useMemo, useState } from "react";
+import { canFinish, needsDecision, plural } from "../../../shared/compare.ts";
+import { countTones, marksOf } from "../../../shared/map.ts";
 import type { Inspection } from "../../../shared/types.ts";
-import { Building, lightOfAll, roomKind } from "../art/index.tsx";
-import { rowsOf } from "../art/kind.ts";
+import { lightOfAll } from "../art/index.tsx";
+import { Key } from "../floor/Key.tsx";
+import { FloorMap } from "../floor/FloorMap.tsx";
 import { Bar, Dock, Figure, GoButton, MenuSheet, Panel, RoundButton, SheetRow, tell } from "../kit/index.tsx";
-import { go } from "../router.ts";
+import { go, reviewPath } from "../router.ts";
 import { actions, useSignal } from "../store.ts";
 import { extraKeys } from "./db.ts";
 import { useLights, WalkScreen } from "./parts.tsx";
@@ -26,7 +28,7 @@ export function Rooms({ inspection }: { inspection: Inspection }) {
       <Lights inspection={inspection} rooms={rooms} current={next?.name} />
       <Panel title={nameOf(inspection)}>
         <Checked inspection={inspection} />
-        <Bar {...checked(inspection)} />
+        {next ? <Bar {...checked(inspection)} /> : <Key tones={countTones(marksOf(inspection.items))} />}
         {!next && asks > 0 && <div className="w-asks"><SheetRow to={paths.leave(id)} state={String(asks)}>Before you leave</SheetRow></div>}
       </Panel>
     </WalkScreen>
@@ -64,51 +66,21 @@ export function ApartmentPanel({ inspection, current }: { inspection: Inspection
   );
 }
 
-/** The room that was open last, so the building can be stepped back to from there. */
-let cameFrom = "";
-export const noteRoom = (id: string, room: string) => void (cameFrom = `${id}/${room}`);
-
+/** The floor of the apartment, with a mark on each thing that needs attention. */
 export function Lights({ inspection, rooms, current, beside }: { inspection: Inspection; rooms: RoomInfo[]; current?: string; beside?: boolean }) {
   const { id } = inspection;
-  const box = useRef<HTMLDivElement>(null);
   const { shown, fresh } = useLights("building", id, rooms.filter(isLit).map((r) => r.name));
-  // Two rooms with the same picture, or one we have no picture for, need their names on them.
-  const kinds = rooms.map((r) => roomKind(r.name));
-  const names = kinds.includes("room") || new Set(kinds).size < kinds.length;
-  const rows = rowsOf(rooms).length;
-  const placeOf = (name: string) => {
-    const button = [...box.current!.querySelectorAll("button")].find((b) => b.getAttribute("aria-label")?.startsWith(`${name}, `));
-    if (!button) return null;
-    const [r, all] = [button.getBoundingClientRect(), box.current!.getBoundingClientRect()];
-    const grown = all.width / box.current!.offsetWidth || 1; // it may still be stepping back
-    return { x: (r.left - all.left + r.width / 2) / grown, y: (r.top - all.top + r.height / 2) / grown, size: r.width / grown };
-  };
-  // Stepping back out of a room, to where it is in the building. Every button works from the first moment.
-  useLayoutEffect(() => {
-    const left = cameFrom.startsWith(`${id}/`) ? placeOf(cameFrom.slice(id.length + 1)) : null;
-    cameFrom = "";
-    if (!left || beside || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    box.current!.style.transformOrigin = `${left.x}px ${left.y}px`;
-    box.current!.animate([{ transform: "scale(2.05)", opacity: 0.35 }, { transform: "none", opacity: 1 }], { duration: 460, easing: "cubic-bezier(.32,.72,0,1)" });
-  }, []);
-  const bloom = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const at = fresh && placeOf(fresh);
-    if (at) Object.assign(bloom.current!.style, { left: `${at.x}px`, top: `${at.y}px`, width: `${at.size}px` });
-  }, [fresh]);
+  const marks = useMemo(() => marksOf(inspection.items), [inspection]);
   useEffect(() => {
     if (fresh) tell(`${fresh} is done`);
   }, [fresh]);
-  // A tall building opens at the room that comes next.
-  useEffect(() => {
-    const room = box.current?.querySelector<HTMLElement>("button[aria-current]");
-    if (room && room.getBoundingClientRect().bottom > innerHeight - 110) room.scrollIntoView({ block: "center", behavior: "instant" });
-  }, []);
   return (
-    <div className="g-stage w-stand" data-tall={rows > 7 || undefined}><div ref={box} className="w-building">
-      <Building rooms={forBuilding(rooms).map((r) => ({ ...r, lit: shown.includes(r.name) }))} current={current} names={names} fit={rows > 7 ? undefined : "100cqh"} onOpen={(name) => go(paths.room(id, name))} />
-      {fresh && <i key={fresh} ref={bloom} className="w-bloom" aria-hidden />}
-    </div></div>
+    <div className="g-stage w-stand">
+      <FloorMap
+        turns rooms={forBuilding(rooms).map((r) => ({ ...r, lit: shown.includes(r.name) }))} marks={marks} drawn={inspection.floorPlan?.rooms} current={beside ? current : null}
+        onRoom={(name) => go(paths.room(id, name))} onMark={(m) => go(needsDecision(m.item) ? reviewPath(id, m.item.id) : paths.item(id, m.item))}
+      />
+    </div>
   );
 }
 

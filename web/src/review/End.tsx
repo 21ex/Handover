@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { changeOf } from "../../../shared/compare.ts";
+import { changeOf, needsDecision } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
-import { Building, type BuildingRoom } from "../art/index.tsx";
+import { countTones, marksOf } from "../../../shared/map.ts";
+import type { BuildingRoom } from "../art/index.tsx";
+import { FloorMap } from "../floor/FloorMap.tsx";
+import { Key } from "../floor/Key.tsx";
 import { Dock, GoButton, Panel } from "../kit/index.tsx";
-import { go } from "../router.ts";
+import { go, reviewPath } from "../router.ts";
 import { endOf } from "./words.ts";
 
 /** Every room in walking order, and whether each of its items has an answer. */
@@ -33,12 +36,13 @@ export function End({ inspection }: { inspection: Inspection }) {
   const end = endOf(inspection);
   const rooms = useMemo(() => roomsOf(inspection), [inspection]);
   const shown = useLights(rooms);
-  const many = rooms.length > 9; // then it scrolls instead of getting smaller
+  const marks = useMemo(() => marksOf(inspection.items), [inspection]);
   const walk = `/i/${inspection.id}/walk`;
   return (
     <>
-      <div className="g-stage rv-end" data-many={many || undefined}><Building rooms={shown} fit={many ? undefined : "100cqh"} onOpen={(name) => go(`${walk}/${encodeURIComponent(name)}`)} /></div>
+      <div className="g-stage rv-end"><FloorMap turns rooms={shown} marks={marks} drawn={inspection.floorPlan?.rooms} onRoom={(name) => go(`${walk}/${encodeURIComponent(name)}`)} onMark={(m) => go(needsDecision(m.item) ? reviewPath(inspection.id, m.item.id) : `${walk}/${encodeURIComponent(m.item.room)}?item=${m.item.id}`)} /></div>
       <Panel title={end.title} line={end.lines.length > 0 && end.lines.map((l) => <p key={l} dir="auto">{l}</p>)}>
+        <Key tones={countTones(marks)} />
         <Dock>
         {end.go === "report"
           ? <GoButton to={`/i/${inspection.id}/report`}>Open the report</GoButton>

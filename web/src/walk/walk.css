@@ -12,12 +12,8 @@
   .w-refused { margin: 0 auto var(--s-2); }
 
   /* ---------------------------------------------------------------- the building */
-  .w-stand { margin: 0 14px var(--s-4); }
-  .w-stand[data-tall] { flex: none; container-type: inline-size; }
-  .w-building { position: relative; width: 100%; display: grid; place-items: center; --building-w: min(100cqw, 460px); }
+  .w-stand { place-items: stretch; margin: 0 0 var(--s-2); }
   /* The moment a room's light comes on */
-  .w-bloom { position: absolute; z-index: 30; aspect-ratio: 1; margin: 0; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, var(--bloom), transparent); mix-blend-mode: screen; opacity: 0; pointer-events: none; animation: w-bloom 1200ms ease-out; }
-  @keyframes w-bloom { from { opacity: 0; transform: scale(.35); } 28% { opacity: .95; } to { opacity: 0; transform: scale(2.1); } }
   .w-asks { margin: var(--s-4) 0 calc(0px - var(--s-3)); }
   .w-panel { display: flex; flex-direction: column; min-height: 100%; }
   .w-panel-top { display: flex; justify-content: space-between; }

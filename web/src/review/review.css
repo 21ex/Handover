@@ -116,7 +116,7 @@
 
   /* ---------------------------------------------------------------- the last screen */
   .rv-end { margin: 0 14px var(--s-4); }
-  .rv-end .a-building { width: min(100cqw, 460px); }
+  .rv-end { place-items: stretch; }
   .rv-end[data-many] { flex: none; container-type: inline-size; }
 
   /* ---------------------------------------------------------------- from 900 px: words on the left of the labels, photos beside each other */

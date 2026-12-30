@@ -4,7 +4,8 @@ import { TRADES, type Inspection, type Item, type Trade } from "../../../shared/
 import { day, ratingText } from "../desk/format.ts";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
-import { Building, lightOfAll } from "../art/index.tsx";
+import { lightOfAll } from "../art/index.tsx";
+import { FloorMap } from "../floor/FloorMap.tsx";
 import { Dock, Glass, Glyph, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, useWide, WaitScreen } from "../kit/index.tsx";
 import { actions, photoUrl, useInspection } from "../store.ts";
 import { nameOf, roomsOf } from "./Home.tsx";
@@ -63,7 +64,7 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
 
   if (s.entered === 0) return (
     <Screen className="fix" title={title} top={top} light={lightOfAll(roomsOf(inspection))} dock={<Dock><GoButton to={`${at}/walk`}>Start the walk</GoButton></Dock>}>
-      <div className="g-stage fix-dark"><Building mini rooms={roomsOf(inspection)} fit="100cqh" /></div>
+      <div className="g-stage fix-dark"><FloorMap mini rooms={roomsOf(inspection)} drawn={inspection.floorPlan?.rooms} /></div>
       <Panel title="Nobody has checked yet" />
       {menu}
     </Screen>
@@ -100,7 +101,7 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
         {jobs.map((i) => <Job key={i.id} item={i} ai={byAi(inspection.id, i)} onTrade={() => setOpen({ what: "trade", id: i.id })} onPhoto={() => setOpen({ what: "photo", id: i.id })} />)}
       </ul>)}
       {left > 0 && !only && <div className="fix-more g-glass flat"><SheetRow to={`${at}/review`} icon="compare" state="Decide">{`${left} ${plural(left, "change")} without a label`}</SheetRow></div>}
-      {all.length === 0 && missed.length === 0 && <div className="g-stage fix-dark"><Building mini rooms={roomsOf(inspection)} fit="100cqh" /></div>}
+      {all.length === 0 && missed.length === 0 && <div className="g-stage fix-dark"><FloorMap mini rooms={roomsOf(inspection)} drawn={inspection.floorPlan?.rooms} /></div>}
       {missed.length > 0 && !only && <NotChecked items={missed} to={`${at}/walk`} />}
       {menu}
       {open?.what === "trades" && <Sheet title="Trades" onClose={close}>{filter}</Sheet>}

@@ -25,6 +25,25 @@ export interface Photo {
   width: number;
   height: number;
   addedAt: string;
+  /** What the original file said about how it was made, read before it was shrunk. Missing on photos added before this was read. */
+  origin?: PhotoOrigin;
+}
+
+/** "ai": the file itself says it was made or changed with AI. "none": it says nothing either way, which never proves a photo is real. */
+export interface PhotoOrigin {
+  found: "ai" | "record" | "none";
+  /** Who or what the file names, such as the program. Its own words, shown as such. */
+  by: string;
+}
+
+/** A place or a room on a picture, by share of its width and height, from the top left. */
+export interface Place { x: number; y: number }
+export interface Box extends Place { w: number; h: number }
+
+/** The manager's own floor plan, with the rooms a person placed on it. */
+export interface FloorPlan {
+  photo: Photo;
+  rooms: Record<string, Box>;
 }
 
 export interface Side {
@@ -104,6 +123,8 @@ export interface Item {
   decision: Decision | null;
   /** Fix list: who should do the work. Suggested by AI, changed by a person. */
   trade: Trade | null;
+  /** Where in its room a person put the mark, by share of the room. Without it the map goes by the item's name. */
+  spot?: Place | null;
   updatedAt: string;
 }
 
@@ -136,6 +157,7 @@ export interface Inspection {
   createdAt: string;
   updatedAt: string;
   finishedAt: string | null;
+  floorPlan?: FloorPlan | null;
 }
 
 /** What voice or typed room notes turn into. Nothing is saved until a person says so. */

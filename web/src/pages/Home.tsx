@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { canFinish, changeOf, summarize } from "../../../shared/compare.ts";
 import type { Health, Inspection } from "../../../shared/types.ts";
-import { Building, lightOfAll, type BuildingRoom } from "../art/index.tsx";
-import { rowsOf } from "../art/kind.ts";
+import { marksOf } from "../../../shared/map.ts";
+import { lightOfAll, type BuildingRoom } from "../art/index.tsx";
+import { FloorMap } from "../floor/FloorMap.tsx";
 import { plainError } from "../desk/format.ts";
 import { Problem, useAct, useHealth } from "../desk/Page.tsx";
 import { Dock, Glyph, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, TopBar, useWide } from "../kit/index.tsx";
@@ -57,7 +58,7 @@ export default function Home(_: { id: string; room?: string }) {
       >
         {first ? (
           <>
-            <div className="g-stage home-dark"><Building mini rooms={EMPTY} fit="100cqh" /></div>
+            <div className="g-stage home-dark"><FloorMap mini rooms={EMPTY} /></div>
             <Panel title="What changed since move-in?" line={wide && "Drag a file here, or"}>{trouble}</Panel>
           </>
         ) : (
@@ -154,14 +155,11 @@ function Cards({ all, onMore }: { all: Inspection[]; onMore: (inspection: Inspec
 
 function Card({ inspection, onMore }: { inspection: Inspection; onMore: () => void }) {
   const rooms = roomsOf(inspection);
-  const rows = rowsOf(rooms);
-  // How wide the building may get before it is taller than its place. A very tall one runs off the bottom instead of shrinking to nothing.
-  const wide = rows.some((r) => r.length === 2) ? 2.11 : 1.11;
-  const shape = Math.max(0.5, wide / ((rows.length - 1) * 0.612 + 0.98));
+  const marks = useMemo(() => marksOf(inspection.items), [inspection]);
   return (
     <li className="home-card" data-done={Boolean(inspection.finishedAt) || undefined}>
       <Link to={`/i/${inspection.id}/walk`} className="home-open">
-        <span className="home-art" style={{ "--shape": shape } as CSSProperties}><Building mini rooms={rooms} /></span>
+        <span className="home-art"><FloorMap mini rooms={rooms} marks={marks} drawn={inspection.floorPlan?.rooms} /></span>
         <span className="home-words g-pane">
           <b>{nameOf(inspection)}</b>
           <span className="g-line">{whatIsNext(inspection, rooms)}</span>

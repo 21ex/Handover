@@ -12,6 +12,7 @@ import Report from "./pages/Report.tsx";
 import Review from "./pages/Review.tsx";
 import Walk from "./pages/Walk.tsx";
 import { keepPictures } from "./art/index.tsx";
+import { keepFloor } from "./floor/FloorMap.tsx";
 import { install } from "./walk/install.ts";
 
 /* The page for looking at every part. A build leaves it out. */
@@ -34,4 +35,5 @@ function App() {
 
 install();
 keepPictures();
+keepFloor();
 createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);

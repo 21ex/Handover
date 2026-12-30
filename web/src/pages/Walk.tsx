@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect } from "react";
 import { GoButton, Screen, RoundButton, TopBar, useWide, WaitScreen } from "../kit/index.tsx";
 import { currentId, useInspection, useSignal } from "../store.ts";
 import { ItemScreen } from "../walk/ItemScreen.tsx";
 import { Leave } from "../walk/Leave.tsx";
 import { noteLights } from "../walk/parts.tsx";
 import { Refusals } from "../walk/Refusals.tsx";
-import { noteRoom, Rooms } from "../walk/Rooms.tsx";
+import { Rooms } from "../walk/Rooms.tsx";
 import { AddItem, RestOfRoom, RoomScreen } from "../walk/RoomViews.tsx";
 import { resumeTalks } from "../walk/talk.ts";
 import { TalkScreen } from "../walk/TalkScreen.tsx";
@@ -25,11 +25,6 @@ export default function Walk({ id, room: roomName }: { id: string; room?: string
   useEffect(() => {
     if (inspection) noteLights(id, roomsOf(inspection).filter(isLit).map((r) => r.name));
   }, [id, opened]);
-
-  // Told on the way out, when the building isn't drawn yet.
-  useLayoutEffect(() => {
-    if (roomName) noteRoom(id, roomName);
-  }, [id, roomName]);
 
   if (!inspection) return error ? (
     <Screen center top={<TopBar left={<RoundButton name="All apartments" icon="back" to="/" />} />}>

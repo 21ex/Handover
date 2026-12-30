@@ -1,0 +1,46 @@
+/* The room map, from floor/FloorMap.tsx. The marks and the names lie over the picture. Only their place and opacity change. */
+@layer parts {
+  .f-map { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .f-map > canvas, .f-flat { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .f-map > canvas { opacity: 0; transition: opacity var(--light) ease-out; }
+  .f-map[data-state="on"] > canvas { opacity: 1; }
+  .f-map[data-turns] { cursor: grab; }
+  .f-map[data-turns]:active { cursor: grabbing; }
+
+  /* The flat plan. With the 3D on it is only there to be pressed. */
+  .f-flat polygon { fill: transparent; stroke: transparent; stroke-width: 2; stroke-linejoin: round; }
+  .f-map[data-state="flat"] polygon { fill: var(--flat); stroke: var(--line-control); }
+  .f-map[data-state="flat"] polygon[data-lit] { fill: var(--room-lit); }
+  .f-map[data-state="flat"] polygon[data-off] { opacity: .35; }
+  .f-map:not(.mini) polygon { cursor: pointer; }
+
+  .f-room { position: absolute; left: 0; top: 0; z-index: 1; padding: 3px 10px; border-radius: 12px; background: var(--tag); color: var(--on-tag); font: var(--t-tag); white-space: nowrap; pointer-events: none; }
+  .f-room[data-shy] { opacity: 0; }
+  .f-room[data-shy]:focus-visible { opacity: 1; }
+  .f-map[data-state="flat"] .f-room { opacity: 1; }
+
+  .f-mark { position: absolute; left: -20px; top: -20px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; will-change: transform; opacity: 0; transition: opacity var(--move) ease-out; }
+  .f-map:not([data-state="wait"]) .f-mark { opacity: 1; }
+  .f-map .f-mark[data-off] { opacity: 0; pointer-events: none; }
+  .f-mark:hover, .f-mark:focus-visible, .f-mark[aria-pressed="true"] { z-index: 3; }
+  .f-mark:hover .f-dot, .f-mark[aria-pressed="true"] .f-dot { scale: 1.22; }
+  .f-mark[aria-pressed="true"] .f-dot { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .mini .f-mark { left: -8px; top: -8px; width: 16px; height: 16px; }
+
+  /* A dot in a halo of its own colour. */
+  .f-dot { --c: var(--tone-open); position: relative; display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--c) 42%, var(--tone-halo)); box-shadow: 0 2px 8px var(--tone-halo); transition: scale var(--quick) var(--ease); }
+  .f-dot::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
+  .f-dot[data-ring] { background: color-mix(in srgb, var(--c) 18%, var(--tone-halo)); }
+  .f-dot[data-ring]::before { box-sizing: border-box; border: 3px solid var(--c); background: var(--base); }
+  .f-dot > b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--on-tone); font: 800 .75rem/1 var(--font); }
+  .f-dot[data-ring] > b { color: var(--ink); }
+  .f-dot:has(> b)::before { width: 18px; height: 18px; }
+  .f-dot[data-tone="damage"] { --c: var(--tone-damage); } .f-dot[data-tone="maintenance"] { --c: var(--tone-maintenance); } .f-dot[data-tone="wear"] { --c: var(--tone-wear); } .f-dot[data-tone="gap"] { --c: var(--tone-gap); }
+  .mini .f-dot { width: 14px; height: 14px; } .mini .f-dot::before, .mini .f-dot:has(> b)::before { width: 8px; height: 8px; } .mini .f-dot[data-ring]::before { border-width: 2px; } .mini .f-dot > b { display: none; }
+
+  /* What the colours mean, with how many of each. */
+  .f-key { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-2); font: var(--t-small); }
+  .f-key > * { display: inline-flex; align-items: center; gap: 6px; }
+  .f-key .f-dot { width: 20px; height: 20px; box-shadow: none; } .f-key .f-dot::before { width: 11px; height: 11px; }
+  .f-key b { color: var(--ink); }
+}

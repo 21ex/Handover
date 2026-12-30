@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 import { plural, summarize } from "../../../shared/compare.ts";
 import type { Health, Inspection, Item, Rating } from "../../../shared/types.ts";
-import { Building, lightOfAll, RoomArt } from "../art/index.tsx";
+import { lightOfAll, RoomArt } from "../art/index.tsx";
+import { FloorMap } from "../floor/FloorMap.tsx";
 import { ageText, day, ratingText } from "../desk/format.ts";
 import { LostScreen, Problem, useAct, useHealth } from "../desk/Page.tsx";
 import { AddPhoto, PhotoViewer } from "../desk/Photos.tsx";
@@ -48,7 +49,7 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
       sideName="Rooms"
       side={
         <div className="rec-side">
-          <Building rooms={rooms} onOpen={(room) => show(`room-${rooms.findIndex((r) => r.name === room)}`)} />
+          <div className="rec-map"><FloorMap rooms={rooms} drawn={inspection.floorPlan?.rooms} onRoom={(room) => show(`room-${rooms.findIndex((r) => r.name === room)}`)} /></div>
           {address && summarize(inspection.items).entered === 0 && <PhoneAddress address={`${address}/i/${inspection.id}/walk`} />}
         </div>
       }
