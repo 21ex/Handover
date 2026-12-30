@@ -2,6 +2,7 @@ import ExcelJS from "exceljs";
 import { plural } from "../shared/compare.ts";
 import type { Inspection, Item, Rating } from "../shared/types.ts";
 import { MOVE_OUT_IS_WALKED, MOVE_OUT_SHEET_LEFT } from "./notes.ts";
+import { directionOf, meaningOfWord, readScale, type Scale } from "./scale.ts";
 import { Problem, newId } from "./store.ts";
 
 /**
@@ -37,13 +38,14 @@ export async function readInspectionFile(data: Buffer, fileName: string): Promis
   const moveOut = moveOutLeft(book, table);
   const about = readCover(first, first === table.sheet ? table.headingRow : (readHeadings(first)?.headingRow ?? Infinity));
   refuseSeveral(table, about.facts.unit);
-  const { items, rooms, notes: rowNotes } = readItems(table);
+  const turned = mustTurn(book, table);
+  const { items, rooms, notes: rowNotes } = readItems(table, turned);
   return {
     ...about.facts,
     sourceFile: fileName.split(/[\\/]/).pop()!.trim().slice(0, 200),
     rooms,
     items,
-    importNotes: [...notes, ...rowNotes, ...about.notes, ...(moveOut.length ? [MOVE_OUT_IS_WALKED] : [])],
+    importNotes: [...notes, ...(turned ? [TURNED] : []), ...rowNotes, ...about.notes, ...(moveOut.length ? [MOVE_OUT_IS_WALKED] : [])],
     recordOnlyNotes: moveOut,
   };
 }
@@ -286,9 +288,65 @@ function unitHeading(sheet: Sheet, row: number): string {
   return unit && /^\s*(?:$|at\b|[,:;|()–—-])/.test(texts[0]!.slice(unit.length)) ? unit.unit : "";
 }
 
+// ---- Which way the ratings run ----
+
+const TURNED = "In this file 1 is excellent and 5 is unsafe. Here 5 is excellent and 1 is unsafe, so every move-in rating was turned around: a 1 in the file is a 5 here, and a 2 is a 4.";
+
+/**
+ * True when the file's own key is ours the other way round, word for word. Then nothing has to be guessed.
+ * Any other scale where a low number is good is refused, because its words don't say which of our ratings each one is.
+ */
+function mustTurn(book: ExcelJS.Workbook, table: Table): boolean {
+  const key = readScale(book.worksheets.flatMap((sheet) => explanations(sheet, table)));
+  const scale = key.runs === "unsaid" ? scaleInWords(table) : key;
+  if (scale.runs === "both")
+    throw new Problem(`This file says two different things about its ratings: “${scale.quotes[0]}” and “${scale.quotes[1]}”. Here 5 is the best and 1 is unsafe. Make the file say the same everywhere, and load it again.`);
+  if (scale.runs !== "down") return false;
+  if (scale.sameWords) return true;
+  throw new Problem(`In this file a lower number is better: it says “${scale.quote}”. Here 5 is the best and 1 is unsafe. Change the ratings and that wording in Excel so that 5 is the best, and load the file again.`);
+}
+
+/** Covers, keys and headings, one text for each row. Rows about an item are left out, so a note is never taken for the key. */
+function explanations(sheet: Sheet, used: Table): string[] {
+  const table = sheet === used.sheet ? used : readHeadings(sheet);
+  const isInspection = table && (sheet === used.sheet || isMoveOut(sheet) || Object.keys(table.columns).length > 2);
+  const texts: string[] = [];
+  let above = new Map<number, string>();
+  sheet.eachRow((_, row) => {
+    const cells = new Map<number, string>();
+    sheet.getRow(row).eachCell((_, col) => {
+      const text = valueAt(sheet, row, col);
+      if (text) cells.set(col, text);
+    });
+    if (isInspection && row > table.headingRow && cells.size > 1) return;
+    texts.push([...cells.values()].join(" | "));
+    // A key can also run across: the numbers in one row and their words in the next.
+    const across = [...cells].flatMap(([col, text]) => (above.has(col) ? [`${above.get(col)} | ${text}`] : []));
+    if (across.length > 1) texts.push(...across);
+    above = cells;
+  });
+  return texts;
+}
+
+/** Some files have a second column that says each rating in words. */
+function scaleInWords(table: Table): Scale {
+  const { sheet, headingRow, columns, notUsed } = table;
+  for (const column of notUsed.filter((c) => classify(c.heading)?.field === "rating")) {
+    const said = rowsAfter(sheet, headingRow).flatMap((row) => {
+      const number = toRating(valueAt(sheet, row, columns.rating!.col));
+      const meaning = meaningOfWord(valueAt(sheet, row, column.col));
+      return number && meaning ? [{ number, ...meaning, quote: `${number}” beside “${valueAt(sheet, row, column.col)}` }] : [];
+    });
+    const scale = directionOf(said);
+    // People aren't consistent, so it only counts when no row says otherwise.
+    if (scale.runs === "down") return { ...scale, sameWords: false };
+  }
+  return { runs: "unsaid" };
+}
+
 // ---- Reading the rows ----
 
-function readItems(table: Table): { items: Item[]; rooms: string[]; notes: string[] } {
+function readItems(table: Table, turned: boolean): { items: Item[]; rooms: string[]; notes: string[] } {
   const { sheet, headingRow, columns } = table;
   const rooms: string[] = [];
   const items: (Item & { wanted: string })[] = [];
@@ -348,7 +406,8 @@ function readItems(table: Table): { items: Item[]; rooms: string[]; notes: strin
     if (!givenRoom) (lastRoom ? borrowedRoom : noRoom).push(item);
     if (rating) {
       ratingsGiven++;
-      item.moveIn.rating = toRating(rating);
+      const given = toRating(rating);
+      item.moveIn.rating = given && turned ? ((6 - given) as Rating) : given;
       if (item.moveIn.rating === null) oddRatings.push({ item, value: rating });
     }
   }

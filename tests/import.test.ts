@@ -180,6 +180,63 @@ describe("a file with more than one apartment", () => {
   });
 });
 
+describe("a file where 1 is the best rating", () => {
+  const problem = async (sheets: Record<string, Cells>) => read(sheets).then(() => "", (e: Error) => `${e.name}: ${e.message}`);
+  const table = (heading = "Rating") => [["Room", "What to check", heading, "Note"], ["Kitchen", "Countertop", 1, "Clean"], ["Kitchen", "Tap", 2, ""], ["Bath", "Fan", 4, "Loud"], ["Bath", "Lamp", null, ""]];
+  const TURNED = "In this file 1 is excellent and 5 is unsafe. Here 5 is excellent and 1 is unsafe, so every move-in rating was turned around: a 1 in the file is a 5 here, and a 2 is a 4.";
+
+  it.each([
+    [[["Ratings: 1 is excellent, 2 is good, 3 is fair, 4 is poor, 5 is unsafe."]]],
+    [[["Rating key"], [1, "Excellent"], [2, "Good"], [3, "Fair"], [4, "Poor"], [5, "Unsafe"]]],
+    [[["Scale: Excellent = 1, Unsafe = 5"]]],
+  ])("is turned around when it uses the same words as this tool (%#)", async (cover) => {
+    const r = await read({ Cover: cover, "Move-in": table() });
+    expect(r.items.map((i) => i.moveIn.rating)).toEqual([5, 4, 2, null]);
+    expect(r.importNotes).toContain(TURNED);
+  });
+
+  it.each([
+    [[], "Rating (1 = best, 5 = worst)", "“1 = best”"],
+    [[["Scores go from 1 (excellent) to 6 (very poor)"]], "Score", "“1 (excellent)”"],
+    [[["Condition: 1 excellent, 2 very good, 3 good, 4 poor, 5 dangerous"]], "Rating", "“1 excellent”"],
+    [[["1 is the best rating"]], "Rating", "“1 is the best”"],
+    [[["5 being the worst"]], "Rating", "“5 being the worst”"],
+    [[["Rating 1-5 (best = 1)"]], "Rating", "“best = 1”"],
+    [[["Rating 1 to 5: Excellent - 1, Good - 2, Fair - 3, Bad - 5"]], "Rating", "“Excellent - 1”"],
+    [[["Scale"], [1, 2, 3], ["New", "Average", "Bad"]], "Rating", "“1 | New”"],
+  ])("is refused when its scale can't be matched word for word (%#)", async (cover, heading, quote) => {
+    const said = await problem({ Cover: cover as Cells, "Move-in": table(heading as string) });
+    expect(said).toBe(`Problem: In this file a lower number is better: it says ${quote}. Here 5 is the best and 1 is unsafe. Change the ratings and that wording in Excel so that 5 is the best, and load the file again.`);
+  });
+
+  it("is refused when a second rating column in words shows it", async () => {
+    const rows = [["Room", "What to check", "Rating", "Condition"], ["Den", "Lamp", 1, "Excellent"], ["Den", "Rug", 4, "Poor"]];
+    expect(await problem({ "Move-in": rows })).toContain("it says “1” beside “Excellent”");
+  });
+
+  it("is refused when the file says both", async () => {
+    expect(await problem({ Cover: [["Rating: 5 = excellent, 1 = unsafe"]], "Move-in": table("Rating (1 = best)") })).toContain("two different things about its ratings: “5 = excellent” and “1 = best”");
+  });
+
+  it.each([
+    [[["Ratings: 5 is excellent, 4 is good, 3 is fair, 2 is poor, 1 is unsafe."]], "Rating (1 to 5)"],
+    [[["Rating from worst (1) to best (5)"]], "Rating"],
+    [[["Keys returned: 1 new, 2 good"], ["Bathrooms: 1 - good"]], "Rating"],
+    [[["Rated 1 to 5. Best viewed on a computer."]], "Rating"],
+    [[["Condition of the locks: 1 new lock"], ["Key: 1 new"]], "Rating"],
+    [[["0 = unsafe, 5 = poor, 10 = excellent"]], "Rating"],
+  ])("isn't seen where the file doesn't say so (%#)", async (cover, heading) => {
+    const r = await read({ Cover: cover, "Move-in": table(heading) });
+    expect(r.items.map((i) => i.moveIn.rating)).toEqual([1, 2, 4, null]);
+    expect(r.importNotes.join(" ")).not.toContain("turned around");
+  });
+
+  it("isn't read into what someone wrote about an item", async () => {
+    const r = await read({ "Move-in": [HEAD, row(1, { rating: 1, note: "Rated 1 = best on the old form" }), row(2, { note: "5 is the worst of them" })] });
+    expect(r.items.map((i) => i.moveIn.rating)).toEqual([1, 4]);
+  });
+});
+
 describe("files that can't be used", () => {
   const refused = async (data: Buffer | Promise<Buffer>, message: string | RegExp) => {
     const problem = await readInspectionFile(await data, "x.xlsx").then(() => null, (e: Error) => e);
