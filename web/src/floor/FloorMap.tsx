@@ -6,6 +6,13 @@ import type { Drawing } from "./scene.ts";
 import { ABOVE, frontOf, DEEP_SPOTS, lensAt, lensOf, NAME_SPOTS, planOf, scaleOf, spotOf, spread, type Lens, type Plan, type View } from "./plan.ts";
 
 export type MapRoom = { name: string; lit: boolean; done?: number; total?: number };
+type Spot = { x: number; y: number; w: number; h: number };
+/** Lets a page move rooms under a finger without building the floor again. */
+export interface Hold {
+  pose: (at: Record<string, Spot> | null, hand: string | null) => void;
+  /** Call it before the floor changes: where every room is now and which was held, by the measure of the next floor, where the middle of that one is on this one, and how much bigger things are drawn. */
+  from: (was: { plan: Plan & { held?: string | null }; mid: { x: number; y: number }; zoom: number }) => void;
+}
 type Props = {
   rooms: readonly MapRoom[];
   marks?: readonly Mark[];
@@ -34,6 +41,9 @@ type Props = {
   lifted?: string | null;
   /** Gets the camera, to know what is under a finger. */
   eye?: { current: Lens | null };
+  hold?: { current: Hold | null };
+  /** Space around the floor, in pixels. */
+  pad?: number;
   onShown?: (how: "on" | "flat") => void;
   picked?: string | null;
   onRoom?: (name: string) => void;
@@ -60,7 +70,7 @@ const says = (r: MapRoom, count: number) => [r.name, r.total === undefined ? "" 
  * The marks and the rooms are ordinary buttons over the picture, so they work by keyboard and are there before the 3D is.
  * A browser that can't draw 3D keeps the flat plan under the same marks.
  */
-export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above, turns, current, only, dive, onDived, hands, deep, still, glides, lifted, eye, onShown, picked, onRoom, onMark, onMove, children }: Props) {
+export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above, turns, current, only, dive, onDived, hands, deep, still, glides, lifted, eye, hold, pad, onShown, picked, onRoom, onMark, onMove, children }: Props) {
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), drawing = useRef<Drawing | null>(null);
   const [state, setState] = useState<"wait" | "on" | "flat">("wait");
   const key = JSON.stringify([rooms.map((r) => r.name), drawn ?? null]);
@@ -74,13 +84,14 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
   const held = useRef<{ id: string; at: { x: number; y: number } } | null>(null);
   const nameAt = useRef(new Map<string, number>());
   const near = dive ?? only ?? null;
-  const live = useRef({ places, marks, plan, eye, near, deep });
-  live.current = { places, marks, plan, eye, near, deep };
+  const live = useRef({ places, marks, plan, eye, near, deep, pad });
+  live.current = { places, marks, plan, eye, near, deep, pad };
   // The camera is on its way from one room, or the whole floor, to another.
   const flight = useRef<{ from: Seat | null; t: number }>({ from: null, t: 1 });
   const seat = useRef<Seat | null>(null);
   const looksAt = useRef<{ near: string | null; plan: Plan } | null>(null);
-  const before = useRef<Plan | null>(null);
+  const before = useRef<(Plan & { held?: string | null }) | null>(null);
+  const posed = useRef<Record<string, Spot> | null>(null), start = useRef<Parameters<Hold["from"]>[0] | null>(null);
 
   /** Puts every mark and room where the camera sees it. It writes to the page directly: turning the map draws this 60 times a second. */
   const place = useCallback(() => {
@@ -91,7 +102,7 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
     view.current ??= frontOf(W, H);
     const { from, t } = flight.current;
     const v = from ? { turn: from.view.turn + (view.current.turn - from.view.turn) * t, tilt: from.view.tilt + (view.current.tilt - from.view.tilt) * t } : view.current;
-    let l = lensOf(plan, v, W, H, mini ? 4 : W < 500 ? 12 : 26, plan.rooms.find((r) => r.name === live.current.near));
+    let l = lensOf(plan, v, W, H, mini ? 4 : live.current.pad ?? (W < 500 ? 12 : 26), plan.rooms.find((r) => r.name === live.current.near));
     if (!mini) {
       const b = el.getBoundingClientRect(), cx = b.left + W / 2, cy = b.top + H / 2;
       const end = { scale: l.scale, x: cx - l.shift.x * l.scale, y: cy + l.shift.y * l.scale };
@@ -105,7 +116,8 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
     lens.current = l;
     if (eye) eye.current = l;
     drawing.current?.look(l, W, H);
-    for (const r of plan.rooms) {
+    const stands = plan.rooms.map((r) => ({ ...r, ...posed.current?.[r.name] }));
+    for (const r of stands) {
       const shape = el.querySelector<SVGPolygonElement>(`[data-floor="${CSS.escape(r.name)}"]`);
       shape?.setAttribute("points", [[0, 0], [1, 0], [1, 1], [0, 1]].map(([i, j]) => { const p = l.at({ x: r.x + r.w * i!, y: r.y + r.h * j!, z: 0 }); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(" "));
     }
@@ -117,7 +129,7 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
       if (pin) pin.style.transform = `translate(${clamp(at.x, 16, W - 16)}px, ${clamp(at.y, 16, H - 16)}px)`;
     });
     // A room's name stands where no mark covers it, and stays there while the map turns for as long as that is so.
-    for (const r of plan.rooms) {
+    for (const r of stands) {
       const name = el.querySelector<HTMLElement>(`[data-room="${CSS.escape(r.name)}"]`);
       if (!name) continue;
       const half = name.offsetWidth / 2 + 13;
@@ -140,9 +152,16 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
     looksAt.current = { near, plan };
     if (mini || calm()) return;
     if (!was) { if (hands && left && performance.now() - left.at < 1200) flight.current = { from: left.seat, t: 0 }; return; }
-    if (was.near !== near || (glides && was.plan !== plan)) flight.current = { from: seat.current, t: 0 };
+    const s = start.current, l = lens.current, b = box.current!.getBoundingClientRect();
+    if (s && l && seat.current) { const m = l.at({ ...s.mid, z: 0 }); flight.current = { from: { scale: seat.current.scale * s.zoom, x: b.left + m.x, y: b.top + m.y, view: seat.current.view }, t: 0 }; }
+    else if (was.near !== near || (glides && was.plan !== plan)) flight.current = { from: seat.current, t: 0 };
   }, [near, plan]);
+  useLayoutEffect(() => { if (start.current) { before.current = start.current.plan; start.current = null; posed.current = null; } }, [plan]);
   useLayoutEffect(place);
+  if (hold) hold.current = {
+    pose: (at, hand) => { posed.current = at; drawing.current?.pose(at, hand); place(); },
+    from: (was) => { start.current = was; },
+  };
   useEffect(() => () => { if (hands && seat.current) left = { seat: seat.current, at: performance.now() }; }, []);
   useEffect(() => {
     const seen = new ResizeObserver(place);

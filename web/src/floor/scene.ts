@@ -117,6 +117,7 @@ function floorOf(b: Boxes, r: Rect) {
   }
 }
 
+type Spot = { x: number; y: number; w: number; h: number };
 export interface Drawing {
   /** Redraws with this lens. Cheap to call: it happens once, in the next frame. */
   look: (lens: Lens, width: number, height: number) => void;
@@ -125,12 +126,14 @@ export interface Drawing {
   only: (room: string | null) => void;
   /** Holds a room up a little, while a person carries it. */
   lift: (room: string | null) => void;
+  /** Shows rooms somewhere else for now, while a person moves or resizes one. Null lets them go home. */
+  pose: (at: Record<string, Spot> | null, hand: string | null) => void;
   ready: Promise<void>;
   end: () => void;
 }
 
 /** Builds one map on a canvas. With `was`, rooms glide from where they stood on that floor. It throws when this browser can't draw 3D, and the flat plan stays. */
-export function draw(canvas: HTMLCanvasElement, plan: Plan, small: boolean, was: Plan | null = null): Drawing {
+export function draw(canvas: HTMLCanvasElement, plan: Plan, small: boolean, was: (Plan & { held?: string | null }) | null = null): Drawing {
   const gl = renderer();
   const flat = canvas.getContext("2d")!;
   const scene = new THREE.Scene();
@@ -156,17 +159,44 @@ export function draw(canvas: HTMLCanvasElement, plan: Plan, small: boolean, was:
     const under = base.mesh(slab);
     own.push(under.geometry); groups.get(r.name)!.add(under);
   }
-  let held: string | null = null, up = 0, glide = was ? 0 : 1, began = 0;
+  let held: string | null = null, top: string | null = null, up = 0, glide = was ? 0 : 1, began = 0;
+  const posed = new Map<string, Spot>(), aims = new Map<string, Spot>();
+  let hand: string | null = null, tick = 0;
+  // A grid under the floor while something is being moved, as in a game where you build a house.
+  const wide = Math.ceil(Math.max(plan.w, plan.h) * 1.2) * 2, grid = new THREE.GridHelper(wide, wide, "#bfe3ff", "#bfe3ff");
+  const ink = grid.material as THREE.Material;
+  Object.assign(ink, { transparent: true, opacity: 0, depthWrite: false });
+  grid.position.set(plan.w / 2, -0.36, -plan.h / 2); grid.visible = false;
+  scene.add(grid);
+  /** The room in the hand keeps up with it, and the others make room more softly. Says whether anything still moves. */
+  function follow(ms: number) {
+    let moves = false;
+    for (const [name, to] of aims) {
+      const at = posed.get(name)!, part = 1 - Math.exp(-ms / (name === hand ? 28 : 85));
+      for (const k of ["x", "y", "w", "h"] as const) { at[k] += (to[k] - at[k]) * part; if (Math.abs(to[k] - at[k]) < 0.004) at[k] = to[k]; else moves = true; }
+    }
+    return moves;
+  }
+  /** Let go, a room falls and bounces twice. By share of the height it was held at. */
+  const drop = (t: number) => (t < 0.36 ? 1 - (t / 0.36) ** 2 : t < 0.72 ? 0.2 * (1 - ((t - 0.54) / 0.18) ** 2) : 0.05 * (1 - ((t - 0.86) / 0.14) ** 2));
   /** Puts every room between where it was and where it goes, in a small hop. A new room grows out of the floor. */
   function settle() {
     const e = 1 - (1 - glide) ** 3;
     for (const r of plan.rooms) {
+      const now = posed.get(r.name);
+      if (now) {
+        const g = groups.get(r.name)!;
+        const to = aims.get(r.name)!, lean = (by: number) => (top === r.name && up ? Math.max(-0.16, Math.min(0.16, by * 0.4)) : 0); // it leans into the way it is going
+        g.matrix.makeTranslation(now.x + now.w / 2, top === r.name ? up : 0, -(now.y + now.h / 2)).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(lean(now.y - to.y), 0, lean(now.x - to.x)))).multiply(new THREE.Matrix4().makeScale(now.w / r.w, 1, now.h / r.h)).multiply(new THREE.Matrix4().makeTranslation(-(r.x + r.w / 2), 0, r.y + r.h / 2));
+        g.matrixWorldNeedsUpdate = true;
+        continue;
+      }
       const old = was?.rooms.find((o) => o.name === r.name && o.kind === r.kind);
       const c = { x: r.x + r.w / 2, y: r.y + r.h / 2 }, from = old ? { x: old.x + old.w / 2, y: old.y + old.h / 2 } : c;
       const far = Math.hypot(from.x - c.x, from.y - c.y);
       const mix = (a: number, b: number) => a + (b - a) * e;
       const sx = mix(old ? old.w / r.w : 0.55, 1), sz = mix(old ? old.h / r.h : 0.55, 1), sy = old ? 1 : mix(0.05, 1);
-      const y = (far > 0.4 ? Math.sin(Math.PI * e) * Math.min(1.1, 0.25 + far * 0.12) : 0) + (held === r.name ? up : 0);
+      const y = (far > 0.4 && was?.held !== r.name ? Math.sin(Math.PI * e) * Math.min(1.1, 0.25 + far * 0.12) : 0) + (top === r.name ? up : 0) + (was?.held === r.name ? 0.45 * drop(glide) : 0);
       const g = groups.get(r.name)!;
       g.matrix.makeTranslation(mix(from.x, c.x), y, -mix(from.y, c.y)).multiply(new THREE.Matrix4().makeScale(sx, sy, sz)).multiply(new THREE.Matrix4().makeTranslation(-c.x, 0, c.y));
       g.matrixWorldNeedsUpdate = true;
@@ -235,6 +265,15 @@ export function draw(canvas: HTMLCanvasElement, plan: Plan, small: boolean, was:
       shadows = true;
       soon();
     } else began = 0;
+    if (aims.size) {
+      const more = follow(tick ? Math.min(50, now - tick) : 16);
+      tick = more ? now : 0;
+      settle();
+      shadows = true;
+      if (more) soon();
+    }
+    const seen = held || hand ? 0.34 : 0;
+    if (!small && ink.opacity !== seen) { ink.opacity = Math.abs(seen - ink.opacity) < 0.03 ? seen : ink.opacity + Math.sign(seen - ink.opacity) * 0.025; grid.visible = ink.opacity > 0; soon(); }
     const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(width * dpr), h = Math.round(height * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const big = gl.domElement;
@@ -266,11 +305,20 @@ export function draw(canvas: HTMLCanvasElement, plan: Plan, small: boolean, was:
     },
     point: (room) => { for (const [name, look] of looks) look.hot.value = name === room ? 1 : 0; soon(); },
     only: (room) => { for (const [name, look] of looks) look.dim.value = room && name !== room ? 1 : 0; soon(); },
-    lift: (room) => { if (room) held = room; else { held = null; up = 0; settle(); shadows = true; } soon(); },
+    lift: (room) => { held = room; if (room) top = room; soon(); },
+    pose: (at, name) => {
+      hand = name;
+      for (const r of plan.rooms) {
+        if (!at && !posed.has(r.name)) continue;
+        if (!posed.has(r.name)) posed.set(r.name, { x: r.x, y: r.y, w: r.w, h: r.h });
+        aims.set(r.name, at?.[r.name] ?? r);
+      }
+      soon();
+    },
     ready: furnish,
     end: () => {
       over = true; cancelAnimationFrame(frame);
-      own.forEach((g) => g.dispose()); paints.forEach((p) => p.dispose()); shade.dispose(); sun.shadow.map?.dispose(); slab.dispose();
+      own.forEach((g) => g.dispose()); grid.geometry.dispose(); ink.dispose(); paints.forEach((p) => p.dispose()); shade.dispose(); sun.shadow.map?.dispose(); slab.dispose();
     },
   };
 }

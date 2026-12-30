@@ -44,7 +44,7 @@ export interface Box extends Place { w: number; h: number; /** Which ready-made 
 
 /** A ready-made 3D room standing in for a real one. It shows where the room is, not how it looks. */
 export type RoomSize = "s" | "m" | "l";
-export interface PlacedRoom { name: string; kind: RoomKind; size: RoomSize }
+export interface PlacedRoom { name: string; kind: RoomKind; size: RoomSize; /** Where a person put it, in metres. x runs right and y runs to the front. Without it the room is one of a row. */ at?: { x: number; y: number; w: number; h: number } }
 
 /** How big a room really is, in metres: `w` across and `d` from front to back. "plan" was printed on the drawing, "typed" came from a person. */
 export interface RoomDims { w: number; d: number; from: "plan" | "typed" }

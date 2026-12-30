@@ -90,7 +90,7 @@ export function Lights({ inspection, rooms, current, beside, into, onInto }: { i
         turns rooms={forBuilding(rooms).map((r) => ({ ...r, lit: shown.includes(r.name) }))} marks={marks} drawn={drawnOf(inspection)} current={beside ? current : null} hands={!beside} dive={into} onDived={(name) => go(paths.room(id, name))}
         onRoom={(name) => (onInto ? onInto(name) : go(paths.room(id, name)))} onMark={(m) => go(needsDecision(m.item) ? reviewPath(id, m.item.id) : paths.item(id, m.item))}
       />
-      {!beside && !inspection.finishedAt && <div className="w-arrange"><RoundButton name="Change the floor plan" word="Rooms" icon="map" to={`/i/${id}/layout`} /></div>}
+      {!beside && !inspection.finishedAt && <div className="w-arrange"><RoundButton name="Move rooms on the floor plan" word="Move rooms" icon="move" to={`/i/${id}/layout`} /></div>}
     </div>
   );
 }

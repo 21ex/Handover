@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanBoxes, measured } from "../server/ai/plan.ts";
 import { fits, lengthText, readLength } from "../shared/measure.ts";
-import { floorOfPlan, floorOfRows, rowsOfFloor, rowsOfPlan, type Floor, type Sizes } from "../web/src/floor/layout.ts";
+import { floorOfPlaces, floorOfPlan, floorOfRows, placesOf, rowsOfFloor, type Floor, type Sizes } from "../web/src/floor/layout.ts";
 
 const FT = 0.3048;
 const photo = { id: "p", file: "p.png", width: 1000, height: 800 } as never;
@@ -64,9 +64,9 @@ describe("a floor that is true to size", () => {
       tidy(floorOfRows(rowsOfFloor(names), sizes));
     }
   });
-  it("turns into rows for moving by hand, with every room once", () => {
-    const rows = rowsOfPlan(floorOfPlan(names, plan).boxes);
-    expect(rows.flat().map((r) => r.name).sort()).toEqual(names);
-    expect(rows[0]!.map((r) => r.name)).toContain("E"); // the front of the drawing stays the front
+  it("keeps every room where it is drawn once a person starts moving them by hand", () => {
+    const floor = floorOfPlan(names, plan), after = floorOfPlaces(names, placesOf(floor.rects).flat(), {}, plan);
+    for (const n of names) expect(after.boxes[n]!.x).toBeCloseTo(floor.boxes[n]!.x, 9);
+    expect(after.sizes.A!.from).toBe("scaled");
   });
 });
