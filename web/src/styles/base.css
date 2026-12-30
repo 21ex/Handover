@@ -3,7 +3,7 @@
   *, *::before, *::after { box-sizing: border-box; }
   html { background: var(--frame); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; font: var(--t-small); color: var(--ink); background: var(--frame); font-optical-sizing: auto; }
-  [data-theme="dark"] { -webkit-font-smoothing: antialiased; }
+  body { -webkit-font-smoothing: antialiased; }
   h1, h2, h3, h4, p, ul, ol, dl, dd, dt, figure, figcaption, table, fieldset { margin: 0; padding: 0; border: 0; }
   h1, h2, h3, h4 { font: inherit; text-wrap: balance; }
   p, li, dd { text-wrap: pretty; }

@@ -13,6 +13,7 @@ import Record from "./pages/Record.tsx";
 import Report from "./pages/Report.tsx";
 import Review from "./pages/Review.tsx";
 import Walk from "./pages/Walk.tsx";
+import { keepPictures } from "./art/index.tsx";
 import { install } from "./walk/install.ts";
 
 const pages = { walk: Walk, review: Review, fix: FixList, report: Report } as const;
@@ -34,4 +35,5 @@ function App() {
 }
 
 install();
+keepPictures();
 createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);

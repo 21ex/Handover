@@ -1,0 +1,27 @@
+/* The rooms and the building, from art/index.tsx. Only opacity moves, so a light can come on without the page being laid out again. */
+@layer parts {
+  .a-room, .a-both { position: relative; display: block; }
+  .a-both img { width: 100%; height: auto; aspect-ratio: 904 / 792; user-select: none; -webkit-user-drag: none; }
+  .a-both .a-lit { position: absolute; inset: 0; opacity: 0; transition: opacity var(--light) ease-out; }
+  .a-room[data-lit] .a-lit { opacity: 1; }
+  .a-room[data-current] .a-both { filter: brightness(1.75) saturate(1.15) drop-shadow(0 0 1.5px var(--gold-line)) drop-shadow(0 0 14px var(--gold-glow)); }
+  .a-room[data-current][data-lit] .a-both { filter: brightness(1.08) drop-shadow(0 0 1.5px var(--gold-line)) drop-shadow(0 0 14px var(--gold-glow)); }
+  .a-room[data-big]::before { content: ""; position: absolute; inset: 0 -4%; background: radial-gradient(closest-side, var(--lamp), transparent); opacity: 0; transition: opacity var(--light) ease-out; }
+  .a-room[data-big][data-lit]:not([data-unsafe])::before { opacity: 1; }
+  .a-room[data-unsafe] .a-both { filter: sepia(.35) saturate(1.3) hue-rotate(-18deg) brightness(.8); }
+  .a-room[data-fade] { -webkit-mask: linear-gradient(#000 62%, transparent 92%); mask: linear-gradient(#000 62%, transparent 92%); }
+
+  .a-building { position: relative; isolation: isolate; width: min(100%, var(--building-w, 400px)); margin-inline: auto; }
+  .a-building[data-across="1"] { width: min(78%, var(--building-w, 320px)); }
+  .a-place { display: contents; }
+  .a-at, .a-glow, .a-name, .a-building button { position: absolute; }
+  .a-glow { aspect-ratio: 1; scale: 1.75; translate: 0 -4%; border-radius: 50%; background: radial-gradient(closest-side, var(--lamp), transparent); animation: a-on var(--light) ease-out; }
+  @keyframes a-on { from { opacity: 0; } }
+  .a-building button { display: block; min-width: 48px; min-height: 48px; border-radius: 24px; }
+  .a-building button:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; }
+  .a-at { transition: scale var(--quick) var(--ease); }
+  .a-at:has(+ button:active) { scale: .985; }
+  @media (hover: hover) { .a-at:has(+ button:hover) .a-room:not([data-current]) .a-both { filter: brightness(1.22); } }
+  .a-name { display: grid; place-items: center; pointer-events: none; }
+  .a-name > span { max-width: 92%; padding: 4px 11px; overflow: hidden; border-radius: 14px; background: var(--tag); color: var(--on-tag); font: var(--t-tag); text-overflow: ellipsis; white-space: nowrap; }
+}
