@@ -107,7 +107,7 @@ npm start
 
 Open http://localhost:4310 and press **Try the sample apartment**, which loads `sample/maple-court-210.xlsx`. To use a phone, join the same Wi-Fi and scan the code behind Open on a phone. A narrow browser window works too.
 
-The pictures are added by hand: move-in ones in the move-in record, move-out ones during the walk, or both on the **Photos** page, on a phone or a computer. Add many files there at once. A name like `item-16-move-in.jpg` or `item-16-move-out-2.jpg` gives the item number and the date, as the names in `sample/photos/` do, and that photo is saved to its item. Any other photo is shown one at a time with "Which item is this?", and nothing is saved until a person has chosen.
+The pictures are added by hand: move-in ones in the move-in record, move-out ones during the walk, or both on the **Photos** page, on a phone or a computer. **Add photos** at the top of the move-in record opens it. Add many files there at once. A name like `item-16-move-in.jpg` or `item-16-move-out-2.jpg` gives the item number and the date, as the names in `sample/photos/` do, and that photo is saved to its item. Any other photo is shown one at a time with "Which item is this?", and nothing is saved until a person has chosen.
 
 For AI suggestions, put an Anthropic API key in `.env`, or set `AI_PROVIDER=claude-code` if Claude Code is installed and signed in on the computer. Without either, everything else still works. With AI on, item details, notes, spoken text and photos are sent to Anthropic.
 

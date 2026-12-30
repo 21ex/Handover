@@ -10,6 +10,7 @@ import { ageText, day, ratingText } from "../desk/format.ts";
 import { LostScreen, Problem, useAct, useHealth } from "../desk/Page.tsx";
 import { PhotoViewer, TakeOrChoose } from "../desk/Photos.tsx";
 import { Dock, Glyph, GoButton, MenuSheet, RatingBar, RatingDot, RoundButton, Screen, Sheet, SheetRow, tell, TopBar, WaitScreen } from "../kit/index.tsx";
+import { countPhotos } from "../dash/data.ts";
 import { go } from "../router.ts";
 import { nextStep, STEPS } from "../steps.tsx";
 import { actions, photoUrl, useInspection } from "../store.ts";
@@ -40,6 +41,7 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
   const rooms = roomsOf(inspection);
   const unrated = inspection.items.filter((i) => i.moveIn.rating === null);
   const next = wayOn(inspection);
+  const photos = countPhotos(inspection.items);
   const item = open?.what === "item" && inspection.items.find((i) => i.id === open.id);
   const close = () => setOpen(null);
   const facts = `${inspection.items.length} ${plural(inspection.items.length, "item")} in ${rooms.length} ${plural(rooms.length, "room")}`;
@@ -66,6 +68,7 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
         {inspection.byHand && !inspection.finishedAt && <p className="g-note">{typing ? "You can change this until the first move-out rating is saved." : "The move-out has started, so these ratings can’t be changed any more."}</p>}
       </header>
       {stale && <p className="rec-line" role="status"><Glyph name="info" />{stale} What you see here may be out of date.</p>}
+      {(!inspection.finishedAt || photos > 0) && <div className="rec-many g-glass flat"><SheetRow icon="picture" to={`/i/${inspection.id}/photos`} state={photos ? `${photos} ${plural(photos, "photo")}` : "Many at once"}>{inspection.finishedAt ? "Photos" : "Add photos"}</SheetRow></div>}
       {rooms.map((r, n) => (
         <section key={r.name} className="rec-room g-group" id={`room-${n}`} aria-label={r.name}>
           <header>
