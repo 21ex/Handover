@@ -143,6 +143,13 @@ h2.small { font-size: 20pt; line-height: 24pt; letter-spacing: -0.02em; }
 .keys svg { width: 13pt; height: 8pt; }
 /* ---- The room map */
 .map { display: block; width: 100%; max-height: 7.6in; margin-top: 12pt; font-family: ${FONT}; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.spots { margin: 11pt 0 0; padding: 0; list-style: none; columns: 3; column-gap: 14pt; font-size: 9pt; line-height: 12pt; }
+.spots li { break-inside: avoid; padding: 2.5pt 0; }
+.spots a { display: flex; align-items: center; gap: 6pt; color: inherit; text-decoration: none; }
+.spots i { flex: none; width: 16pt; height: 16pt; border-radius: 50%; box-sizing: border-box; border: 0.5pt solid var(--ink); font: 700 8pt/15pt ${FONT}; font-style: normal; text-align: center; color: #0b1825; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.spots i.first { border: 1.5pt solid #b01e10; line-height: 13pt; }
+.spots span { color: var(--ink-2); }
+.spots b { color: var(--ink); }
 .keys svg[viewBox="0 0 12 12"] { width: 12pt; height: 12pt; }
 .all { width: 100%; margin-top: 9pt; border-collapse: collapse; font-size: 10.5pt; line-height: 14pt; }
 .all th, .all td { padding: 2.6pt 8pt 2.6pt 0; text-align: left; vertical-align: middle; font-weight: 400; border-top: 0.5pt solid var(--hair); }

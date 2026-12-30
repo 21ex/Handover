@@ -29,7 +29,7 @@ export function browserPlaces(platform = process.platform, env = process.env): s
   return [...new Set([...own, ...names.flatMap((n) => dirs.map((d) => join(d, n)))])];
 }
 
-async function openBrowser(): Promise<Browser> {
+export async function openBrowser(more: string[] = []): Promise<Browser> {
   const found = browserPlaces().filter((p) => existsSync(p));
   if (found.length === 0) throw new NoBrowserError();
   for (const executablePath of found) {
@@ -39,13 +39,19 @@ async function openBrowser(): Promise<Browser> {
         headless: true,
         timeout: 30_000,
         // Linux refuses to start the browser as root without this. The page has no scripts and no network.
-        args: ["--no-first-run", "--disable-extensions", ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])],
+        args: ["--no-first-run", "--disable-extensions", ...more, ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])],
       });
     } catch {
       // Installed but won't start. Try the next one.
     }
   }
   throw new NoBrowserError("A browser was found on this computer but it wouldn’t start, so the PDF can’t be made here. Use Print on the report page and choose Save as PDF.");
+}
+
+/** A browser that won't close is stopped, so a report never waits for it. */
+export async function closeBrowser(browser: Browser): Promise<void> {
+  const gone = await Promise.race([browser.close().then(() => true, () => false), new Promise<false>((r) => setTimeout(r, 5_000, false).unref())]);
+  if (!gone) browser.process()?.kill("SIGKILL");
 }
 
 /** Redraws each photo at the size it prints (about 300 dots per inch), so 50 phone photos don't make a 30 MB file. */
@@ -92,8 +98,7 @@ async function print(html: string): Promise<Buffer> {
     const snug = await paper();
     return pagesIn(snug) < pagesIn(roomy) ? snug : roomy;
   } finally {
-    const gone = await Promise.race([browser.close().then(() => true, () => false), new Promise<false>((r) => setTimeout(r, 5_000, false).unref())]);
-    if (!gone) browser.process()?.kill("SIGKILL");
+    await closeBrowser(browser);
   }
 }
 

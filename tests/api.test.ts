@@ -797,6 +797,16 @@ describe("the room map", () => {
     expect(numbered(await ok("PUT", at(made, 11, "spot"), { spot: { x: 0, y: 0 } }), 11).decision!.label).toBe("maintenance");
   });
 
+  it("saves a floor from ready-made rooms, and refuses a room it doesn't know or one that is there twice", async () => {
+    const made = await importSample();
+    const url = `/api/inspections/${made.id}/layout`, name = made.items[0]!.room;
+    const layout = [[{ name, kind: "bedroom", size: "l" }]];
+    expect((await ok("PUT", url, { layout })).layout).toEqual(layout);
+    expect((await send("PUT", url, { layout: [[{ name: "Cellar", kind: "room", size: "m" }]] })).status).toBe(404);
+    expect((await send("PUT", url, { layout: [layout[0], layout[0]] })).status).toBe(400);
+    expect((await send("PUT", url, { layout: [[{ name, kind: "castle", size: "m" }]] })).status).toBe(400);
+    expect((await ok("PUT", url, { layout: null })).layout).toBeNull();
+  });
   it("keeps one floor plan, with rooms a person placed, and deletes the old picture", async () => {
     const made = await importSample();
     const url = `/api/inspections/${made.id}/floor-plan`;

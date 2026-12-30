@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { RoomPlan } from "../../shared/byhand.ts";
-import type { Box, Health, Inspection, Item, Label, PhotoOrigin, RoomDraft, Trade, When } from "../../shared/types.ts";
+import type { Box, Health, Inspection, PlacedRoom, Item, Label, PhotoOrigin, RoomDraft, Trade, When } from "../../shared/types.ts";
 import * as local from "./walk/local.ts";
 import { shrinkPhoto } from "./walk/shrink.ts";
 import { hasSignal, NoSignal, onSignal, request as call } from "./walk/request.ts";
@@ -103,6 +103,8 @@ export const actions = {
   /** AI looks for the rooms. Saves nothing. */
   readFloorPlan: (id: string) => call<{ rooms: Record<string, Box> }>("POST", `${at(id)}/floor-plan/read`, undefined, SLOW),
   placeRooms: async (id: string, rooms: Record<string, Box>) => put(await call<Inspection>("PUT", `${at(id)}/floor-plan/rooms`, { rooms })),
+  /** The floor from ready-made rooms. Null goes back to the drawing or the example. */
+  arrange: async (id: string, layout: PlacedRoom[][] | null) => put(await call<Inspection>("PUT", `${at(id)}/layout`, { layout })),
   removeFloorPlan: async (id: string) => put(await call<Inspection>("DELETE", `${at(id)}/floor-plan`)),
   finish: async (id: string, finished: boolean) => {
     await local.sendFirst(id, { photos: true });

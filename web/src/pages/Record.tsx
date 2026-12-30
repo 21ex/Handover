@@ -3,6 +3,7 @@ import { BY_HAND, canEditMoveIn, ratedAtMoveIn } from "../../../shared/byhand.ts
 import { plural, summarize } from "../../../shared/compare.ts";
 import type { Health, Inspection, Item, Rating } from "../../../shared/types.ts";
 import { lightOfAll, RoomArt } from "../art/index.tsx";
+import { drawnOf } from "../floor/layout.ts";
 import { FloorMap } from "../floor/FloorMap.tsx";
 import { DetailsSheet, Field } from "../desk/Details.tsx";
 import { ageText, day, ratingText } from "../desk/format.ts";
@@ -53,7 +54,7 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
       sideName="Rooms"
       side={
         <div className="rec-side">
-          <div className="rec-map"><FloorMap rooms={rooms} drawn={inspection.floorPlan?.rooms} onRoom={(room) => show(`room-${rooms.findIndex((r) => r.name === room)}`)} /></div>
+          <div className="rec-map"><FloorMap rooms={rooms} drawn={drawnOf(inspection)} onRoom={(room) => show(`room-${rooms.findIndex((r) => r.name === room)}`)} /></div>
           {address && summarize(inspection.items).entered === 0 && <PhoneAddress address={`${address}/i/${inspection.id}/walk`} />}
         </div>
       }

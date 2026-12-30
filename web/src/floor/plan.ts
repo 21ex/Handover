@@ -13,8 +13,8 @@ type Fixture = [cx: number, cy: number, hx: number, hy: number, top: number];
 type Spot = [part: string, x: number, y: number, z: number];
 export const FIXTURES = about as unknown as Record<RoomKind, { parts: Record<string, Fixture>; marks: Record<string, Spot> }>;
 
-const SIZE: Record<RoomKind, number> = { living: 1.45, bedroom: 1.3, kitchen: 1.2, dining: 1, office: 0.9, room: 0.9, bathroom: 0.85, entrance: 0.8, balcony: 0.8, laundry: 0.6 };
-const SHAPE = 1.06; // how wide the whole floor is for its depth: it has to suit a phone and a laptop
+export const SIZE: Record<RoomKind, number> = { living: 1.45, bedroom: 1.3, kitchen: 1.2, dining: 1, office: 0.9, room: 0.9, bathroom: 0.85, entrance: 0.8, balcony: 0.8, laundry: 0.6 };
+export const SHAPE = 1.06; // how wide the whole floor is for its depth: it has to suit a phone and a laptop
 
 /**
  * Rows of rooms, from the front door back, in the order someone walks them. Every row is as wide as the floor, and the rows are
@@ -61,7 +61,7 @@ function fromDrawing(names: readonly string[], drawn: Record<string, Box>): Plan
   const right = Math.max(...boxes.map((b) => b.x + b.w)), foot = Math.max(...boxes.map((b) => b.y + b.h));
   const k = Math.sqrt((names.length * 16) / boxes.reduce((a, b) => a + b.w * b.h, 0));
   return {
-    rooms: boxes.map((b) => ({ name: b.name, kind: roomKind(b.name), x: (b.x - left) * k, y: (foot - b.y - b.h) * k, w: b.w * k, h: b.h * k })),
+    rooms: boxes.map((b) => ({ name: b.name, kind: b.kind ?? roomKind(b.name), x: (b.x - left) * k, y: (foot - b.y - b.h) * k, w: b.w * k, h: b.h * k })),
     w: (right - left) * k, h: (foot - top) * k,
   };
 }
@@ -238,6 +238,17 @@ export function lensOf(plan: Plan, view: View, width: number, height: number, pa
   const [l, r, b, t] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const scale = Math.max(1, Math.min((width - pad * 2) / (r - l), (height - pad * 2) / (t - b)));
   const shift = { x: (l + r) / 2, y: (b + t) / 2 };
+  return lensAt(plan, view, width, height, scale, shift);
+}
+
+/** The camera at a chosen size and place. `shift` is what stands in the middle of the picture. */
+export function lensAt(plan: Plan, view: View, width: number, height: number, scale: number, shift: { x: number; y: number }): Lens {
+  const a = (view.turn * Math.PI) / 180, e = (view.tilt * Math.PI) / 180;
+  const mid = { x: plan.w / 2, y: plan.h / 2 };
+  const raw = (p: Point) => {
+    const x = p.x - mid.x, y = p.y - mid.y;
+    return { x: x * Math.cos(a) + y * Math.sin(a), y: (-x * Math.sin(a) + y * Math.cos(a)) * Math.sin(e) + p.z * Math.cos(e) };
+  };
   return {
     scale, mid, turn: a, tilt: e, shift,
     at: (p) => { const q = raw(p); return { x: width / 2 + (q.x - shift.x) * scale, y: height / 2 - (q.y - shift.y) * scale }; },
@@ -247,6 +258,12 @@ export function lensOf(plan: Plan, view: View, width: number, height: number, pa
     },
   };
 }
+
+/** Where in its room a name can stand, by share of its width and depth, the best place first. */
+export const NAME_SPOTS = [[0.5, 0.1], [0.3, 0.1], [0.7, 0.1], [0.5, 0.32], [0.25, 0.35], [0.75, 0.35], [0.5, 0.55], [0.25, 0.6], [0.75, 0.6], [0.5, 0.8]] as const;
+
+/** The same, further into the room, so on paper a name never seems to belong to the next one. */
+export const DEEP_SPOTS = [[0.5, 0.45], [0.3, 0.45], [0.7, 0.45], [0.5, 0.65], [0.5, 0.28], [0.2, 0.55], [0.8, 0.55], [0.3, 0.28], [0.7, 0.28]] as const;
 
 /** Marks that would cover each other move apart a little, and no further than they have to. */
 export function spread(points: { x: number; y: number }[], gap: number): { x: number; y: number }[] {

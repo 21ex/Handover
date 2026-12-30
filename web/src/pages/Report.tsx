@@ -4,6 +4,7 @@ import { beforeYouLeave, canFinish, changeOf, fixList, isDecided, isUnsafe, need
 import { countTones, marksOf } from "../../../shared/map.ts";
 import { labelName, type Inspection, type Label } from "../../../shared/types.ts";
 import { lightOfAll } from "../art/index.tsx";
+import { drawnOf } from "../floor/layout.ts";
 import { FloorMap } from "../floor/FloorMap.tsx";
 import { day, fromTo, plainError } from "../desk/format.ts";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
@@ -82,7 +83,7 @@ function Cover({ inspection, large, onOpen }: { inspection: Inspection; large?: 
   const paper = (
     <span className="rep-sheet" aria-hidden data-long={title.length > 16 || undefined} data-lit={rooms.some((r) => r.lit) || undefined}>
       <span className="rep-title"><b>{title}</b>{inspection.unit && inspection.building}</span>
-      <span className="rep-home"><FloorMap mini rooms={rooms} marks={marks} drawn={inspection.floorPlan?.rooms} /></span>
+      <span className="rep-home"><FloorMap mini rooms={rooms} marks={marks} drawn={drawnOf(inspection)} /></span>
     </span>
   );
   return (

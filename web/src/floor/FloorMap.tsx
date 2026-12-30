@@ -3,7 +3,7 @@ import type { Mark } from "../../../shared/map.ts";
 import type { Box } from "../../../shared/types.ts";
 import { roomKind } from "../art/kind.ts";
 import type { Drawing } from "./scene.ts";
-import { ABOVE, frontOf, lensOf, planOf, scaleOf, spotOf, spread, type Lens, type View } from "./plan.ts";
+import { ABOVE, frontOf, DEEP_SPOTS, lensAt, lensOf, NAME_SPOTS, planOf, scaleOf, spotOf, spread, type Lens, type Plan, type View } from "./plan.ts";
 
 export type MapRoom = { name: string; lit: boolean; done?: number; total?: number };
 type Props = {
@@ -19,6 +19,22 @@ type Props = {
   turns?: boolean;
   current?: string | null;
   only?: string | null;
+  /** The camera flies into this room, and then `onDived` is called. */
+  dive?: string | null;
+  onDived?: (name: string) => void;
+  /** Takes over the camera from the map on the page before, and hands it on to the next. */
+  hands?: boolean;
+  /** Names stand in the middle of their rooms, where nothing else needs the place. */
+  deep?: boolean;
+  /** No swing when it opens. */
+  still?: boolean;
+  /** Rooms glide to their new places when the floor changes. */
+  glides?: boolean;
+  /** This room is being carried. */
+  lifted?: string | null;
+  /** Gets the camera, to know what is under a finger. */
+  eye?: { current: Lens | null };
+  onShown?: (how: "on" | "flat") => void;
   picked?: string | null;
   onRoom?: (name: string) => void;
   onMark?: (mark: Mark) => void;
@@ -27,8 +43,13 @@ type Props = {
   children?: ReactNode;
 };
 
-/** Where in its room a name can stand, by share of its width and depth, the best place first. */
-const NAME_SPOTS = [[0.5, 0.1], [0.3, 0.1], [0.7, 0.1], [0.5, 0.32], [0.25, 0.35], [0.75, 0.35], [0.5, 0.55], [0.25, 0.6], [0.75, 0.6], [0.5, 0.8]] as const;
+/** Where the camera is, in pixels of the whole window, so another map can take over from exactly there. */
+interface Seat { scale: number; x: number; y: number; view: View }
+let left: { seat: Seat; at: number } | null = null;
+
+/** How long the camera takes to fly into a room. */
+const FLIGHT = 820;
+const fly = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (t: number) => 1 - (1 - t) ** 3;
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
@@ -39,7 +60,7 @@ const says = (r: MapRoom, count: number) => [r.name, r.total === undefined ? "" 
  * The marks and the rooms are ordinary buttons over the picture, so they work by keyboard and are there before the 3D is.
  * A browser that can't draw 3D keeps the flat plan under the same marks.
  */
-export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above, turns, current, only, picked, onRoom, onMark, onMove, children }: Props) {
+export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above, turns, current, only, dive, onDived, hands, deep, still, glides, lifted, eye, onShown, picked, onRoom, onMark, onMove, children }: Props) {
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), drawing = useRef<Drawing | null>(null);
   const [state, setState] = useState<"wait" | "on" | "flat">("wait");
   const key = JSON.stringify([rooms.map((r) => r.name), drawn ?? null]);
@@ -52,17 +73,37 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
   const lens = useRef<Lens | null>(null);
   const held = useRef<{ id: string; at: { x: number; y: number } } | null>(null);
   const nameAt = useRef(new Map<string, number>());
-  const live = useRef({ places, marks, only, plan });
-  live.current = { places, marks, only, plan };
+  const near = dive ?? only ?? null;
+  const live = useRef({ places, marks, plan, eye, near, deep });
+  live.current = { places, marks, plan, eye, near, deep };
+  // The camera is on its way from one room, or the whole floor, to another.
+  const flight = useRef<{ from: Seat | null; t: number }>({ from: null, t: 1 });
+  const seat = useRef<Seat | null>(null);
+  const looksAt = useRef<{ near: string | null; plan: Plan } | null>(null);
+  const before = useRef<Plan | null>(null);
 
   /** Puts every mark and room where the camera sees it. It writes to the page directly: turning the map draws this 60 times a second. */
   const place = useCallback(() => {
     const el = box.current;
     if (!el || !el.clientWidth || !el.clientHeight) return;
-    const { places, marks, only, plan } = live.current;
+    const { places, marks, plan, eye } = live.current;
     const W = el.clientWidth, H = el.clientHeight;
     view.current ??= frontOf(W, H);
-    const l = (lens.current = lensOf(plan, view.current, W, H, mini ? 4 : W < 500 ? 12 : 26, plan.rooms.find((r) => r.name === only)));
+    const { from, t } = flight.current;
+    const v = from ? { turn: from.view.turn + (view.current.turn - from.view.turn) * t, tilt: from.view.tilt + (view.current.tilt - from.view.tilt) * t } : view.current;
+    let l = lensOf(plan, v, W, H, mini ? 4 : W < 500 ? 12 : 26, plan.rooms.find((r) => r.name === live.current.near));
+    if (!mini) {
+      const b = el.getBoundingClientRect(), cx = b.left + W / 2, cy = b.top + H / 2;
+      const end = { scale: l.scale, x: cx - l.shift.x * l.scale, y: cy + l.shift.y * l.scale };
+      if (from && t < 1) {
+        const scale = Math.exp(Math.log(from.scale) + (Math.log(end.scale) - Math.log(from.scale)) * t);
+        const at = { x: from.x + (end.x - from.x) * t, y: from.y + (end.y - from.y) * t };
+        l = lensAt(plan, v, W, H, scale, { x: (cx - at.x) / scale, y: (at.y - cy) / scale });
+        seat.current = { scale, ...at, view: v };
+      } else seat.current = { ...end, view: v };
+    }
+    lens.current = l;
+    if (eye) eye.current = l;
     drawing.current?.look(l, W, H);
     for (const r of plan.rooms) {
       const shape = el.querySelector<SVGPolygonElement>(`[data-floor="${CSS.escape(r.name)}"]`);
@@ -85,14 +126,24 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
         const free = Math.min(40, ...spots.map((q) => Math.max(Math.abs(q.x - p.x) - half, Math.abs(q.y - p.y) - 25)));
         return { p, free };
       };
-      let best = nameAt.current.get(r.name) ?? 0, now = see(NAME_SPOTS[best]!);
-      if (now.free < 0) NAME_SPOTS.forEach((spot, n) => { const next = see(spot); if (next.free > now.free + 4) { best = n; now = next; } });
+      const places_ = live.current.deep ? DEEP_SPOTS : NAME_SPOTS;
+      let best = nameAt.current.get(r.name) ?? 0, now = see(places_[best]!);
+      if (now.free < 0) places_.forEach((spot, n) => { const next = see(spot); if (next.free > now.free + 4) { best = n; now = next; } });
       nameAt.current.set(r.name, best);
       name.style.transform = `translate(${now.p.x}px, ${now.p.y}px) translate(-50%, -50%)`;
     }
   }, [mini]);
 
+  // The camera leaves from where it is whenever it has somewhere new to go, before anything is painted.
+  useLayoutEffect(() => {
+    const was = looksAt.current;
+    looksAt.current = { near, plan };
+    if (mini || calm()) return;
+    if (!was) { if (hands && left && performance.now() - left.at < 1200) flight.current = { from: left.seat, t: 0 }; return; }
+    if (was.near !== near || (glides && was.plan !== plan)) flight.current = { from: seat.current, t: 0 };
+  }, [near, plan]);
   useLayoutEffect(place);
+  useEffect(() => () => { if (hands && seat.current) left = { seat: seat.current, at: performance.now() }; }, []);
   useEffect(() => {
     const seen = new ResizeObserver(place);
     seen.observe(box.current!);
@@ -106,14 +157,16 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
     const slow = setTimeout(() => setState((s) => (s === "wait" ? "flat" : s)), 1500);
     void import("./scene.ts").then(({ draw }) => {
       if (!here || !canvas.current) return;
-      const d = (drawing.current = draw(canvas.current, plan, Boolean(mini)));
+      const d = (drawing.current = draw(canvas.current, plan, Boolean(mini), glides && !calm() ? before.current : null));
+      before.current = plan;
+      d.only(dive ?? only ?? null); d.point(current ?? null);
       d.light((n) => Boolean(rooms.find((r) => r.name === n)?.lit), true);
       return d.ready.then(() => {
         if (!here) return;
         place();
         requestAnimationFrame(() => here && setState("on"));
         // It swings in once, so it is clear that this can be turned.
-        if (mini || above || calm()) return;
+        if (mini || above || still || flight.current.from || calm()) return;
         const from = performance.now(), to = view.current!.turn;
         const step = (now: number) => {
           const t = Math.min(1, (now - from) / 900);
@@ -128,7 +181,31 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
   }, [plan]);
   useEffect(() => drawing.current?.light((n) => Boolean(rooms.find((r) => r.name === n)?.lit)), [lit]);
   useEffect(() => drawing.current?.point(current ?? null), [current, state]);
-  useEffect(() => drawing.current?.only(only ?? null), [only, state]);
+  useEffect(() => drawing.current?.only(near), [near, state]);
+  useEffect(() => drawing.current?.lift(lifted ?? null), [lifted, state]);
+  useEffect(() => { if (state !== "wait") onShown?.(state); }, [state]);
+
+  // Flying into a room and back out of it.
+  useEffect(() => {
+    if (state === "wait" || !flight.current.from || flight.current.t >= 1) return;
+    const began = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      const t = Math.min(1, Math.max(0, (now - began) / FLIGHT));
+      flight.current.t = fly(t);
+      if (t === 1) flight.current.from = null;
+      place();
+      if (t < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [near, plan, state, place]);
+  // The page changes even where nothing is drawn, such as in a tab in the background.
+  const landed = useRef(onDived);
+  landed.current = onDived;
+  useEffect(() => {
+    if (!dive) return;
+    const timer = setTimeout(() => landed.current?.(dive), calm() ? 0 : FLIGHT - 40);
+    return () => clearTimeout(timer);
+  }, [dive]);
 
   // From the side to straight above, and back.
   const first = useRef(true);
@@ -189,7 +266,7 @@ export function FloorMap({ rooms, marks = [], drawn, mini, names = "auto", above
   const inside = (e: PointerEvent) => { const b = box.current!.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
 
   return (
-    <div ref={box} className={mini ? "f-map mini" : "f-map"} data-state={state} data-turns={turns || undefined} aria-hidden={mini || undefined} {...turning}>
+    <div ref={box} className={mini ? "f-map mini" : "f-map"} data-state={state} data-turns={turns || undefined} data-near={near ? "" : undefined} data-diving={dive ? "" : undefined} data-hands={flight.current.from ? "" : undefined} aria-hidden={mini || undefined} {...turning}>
       <canvas ref={canvas} aria-hidden />
       <svg className="f-flat" aria-hidden>
         {plan.rooms.map((r, i) => (

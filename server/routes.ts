@@ -13,6 +13,8 @@ import { RATINGS, TRADES, type Box, type Health, type Inspection, type Item, typ
 import { blankFile } from "./blank.ts";
 import { MAX_FILE_BYTES, readInspectionFile } from "./import.ts";
 import { MAX_PHOTO_BYTES, type PhotoFiles } from "./photos.ts";
+import { KINDS } from "../web/src/art/kind.ts";
+import { floorPicture } from "./report/floor.ts";
 import { contentDisposition, everythingCsv, fixListCsv, renderPdf, renderReport, reportFileName } from "./report.ts";
 import { Problem, newId, type Store } from "./store.ts";
 
@@ -411,6 +413,7 @@ const TradeBody = z.object({ trade: z.enum(TRADES.map((t) => t.value) as [Trade,
 const share = z.number({ error: "A place on the plan has to be a number." }).min(0, { error: "That place is outside the plan. Pick a place on the plan." }).max(1, { error: "That place is outside the plan. Pick a place on the plan." });
 const SpotBody = z.object({ spot: z.object({ x: share, y: share }).nullable() });
 const PlanRoomsBody = z.object({ rooms: z.record(z.string().max(80), z.object({ x: share, y: share, w: share, h: share })) });
+const LayoutBody = z.object({ layout: z.array(z.array(z.object({ name: z.string().min(1).max(80), kind: z.enum(KINDS), size: z.enum(["s", "m", "l"]) })).min(1).max(12)).max(60).nullable() });
 const OriginField = z.object({ found: z.enum(["ai", "record", "none"]), by: z.string().max(60) });
 const FinishedBody = z.object({ finished: z.boolean({ error: "Say whether the report is finished or not." }) });
 const DraftBody = z.object({ room: needed("The room", 80), transcript: needed("What was said about the room", 10_000) });
@@ -809,6 +812,21 @@ export function createApp(parts: Parts) {
         if (b.w < 0.02 || b.h < 0.02 || b.x + b.w > 1.001 || b.y + b.h > 1.001) throw new Problem(`${name} doesn’t fit on the plan. Move it or make it smaller.`);
       }
       inspection.floorPlan.rooms = rooms;
+      inspection.layout = null; // the last one a person made is the one that shows
+    }, changeIdOf(c)));
+  });
+  /** The floor put together from ready-made rooms. Null goes back to the drawing, or to the example. */
+  app.put("/api/inspections/:id/layout", textLimit, async (c) => {
+    const { layout } = await bodyOf(c, LayoutBody);
+    return c.json(await store.update(c.req.param("id"), (inspection) => {
+      mustBeOpen(inspection);
+      const known = new Set([...inspection.rooms, ...inspection.items.map((i) => i.room)]), seen = new Set<string>();
+      for (const { name } of layout?.flat() ?? []) {
+        if (!known.has(name)) throw new Problem(`There is no room called “${name}” in this inspection. Reload the page and try again.`, 404);
+        if (seen.has(name)) throw new Problem(`${name} is on the floor twice. Reload the page and try again.`);
+        seen.add(name);
+      }
+      inspection.layout = layout?.length ? layout : null;
     }, changeIdOf(c)));
   });
   /** Saves nothing. The person sees the boxes on the plan first. */
@@ -855,16 +873,18 @@ export function createApp(parts: Parts) {
   const readPhoto = async (photo: Photo) => (await photos.read(photo.file)).data;
   const howToOpen = (c: Context) => (c.req.query("download") === undefined ? "inline" : "attachment");
 
+  /** The 3D floor as a picture, taken from this tool's own page. Without a browser the report draws it flat. */
+  const floorOf = (c: Context, inspection: Inspection) => floorPicture(inspection, (c.env as { incoming?: { socket?: { localPort?: number } } } | undefined)?.incoming?.socket?.localPort);
   app.get("/api/inspections/:id/report.html", async (c) => {
     const inspection = store.get(c.req.param("id"));
     mustBeComplete(inspection);
     c.header("content-disposition", contentDisposition(reportFileName(inspection, "html"), howToOpen(c)));
-    return c.html(await renderReport(inspection, readPhoto));
+    return c.html(await renderReport(inspection, readPhoto, await floorOf(c, inspection)));
   });
   app.get("/api/inspections/:id/report.pdf", async (c) => {
     const inspection = store.get(c.req.param("id"));
     mustBeComplete(inspection);
-    const pdf = await renderPdf(await renderReport(inspection, readPhoto)).catch((error) => {
+    const pdf = await renderPdf(await renderReport(inspection, readPhoto, await floorOf(c, inspection))).catch((error) => {
       if (error?.code === "no_browser") throw new Problem(error.message, 503);
       console.error("The PDF failed:", error);
       throw new Problem("The PDF couldn’t be made. Try again, or download the web page and print it.", 500);

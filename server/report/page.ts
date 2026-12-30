@@ -22,18 +22,19 @@ interface Ctx {
   decided: string[];
   /** A short list leaves room under it, so the next part starts on the same page. */
   short: boolean;
+  floor: string | null;
 }
 const sideName: Record<When, string> = { moveIn: "Move-in", moveOut: "Move-out" };
 const CHANGE: Record<Kind, string> = {
   worse: "Got worse", mark: "Same rating, new mark", better: "Got better", same: "Unchanged", gap: "Can’t be compared", todo: "Not walked yet",
 };
 
-export async function renderReport(i: Inspection, readPhoto: ReadPhoto): Promise<string> {
+export async function renderReport(i: Inspection, readPhoto: ReadPhoto, /** The 3D floor as a picture, from floor.ts. */ floor: string | null = null): Promise<string> {
   const roomOrder = new Map([...new Set([...i.rooms, ...i.items.map((x) => x.room)])].map((room, n) => [room, n]));
   const items = [...i.items].sort((a, b) => roomOrder.get(a.room)! - roomOrder.get(b.room)! || a.number - b.number);
   const photos = new Map<string, string | null>();
   for (const p of items.flatMap((x) => [...x.moveIn.photos, ...x.moveOut.photos])) photos.set(p.id, await embed(p, readPhoto));
-  const c: Ctx = { i, items, photos, dates: { moveIn: dateText(i.moveInDate), moveOut: dateText(i.moveOutDate) }, decided: daysOf(items.map((x) => x.decision?.at)), short: items.length <= 14 };
+  const c: Ctx = { i, items, photos, dates: { moveIn: dateText(i.moveInDate), moveOut: dateText(i.moveOutDate) }, decided: daysOf(items.map((x) => x.decision?.at)), short: items.length <= 14, floor };
 
   const place = [i.unit, i.building].filter(Boolean).join(", ") || "Apartment";
   const body = html`<main>
@@ -213,11 +214,12 @@ const plate = (id: string, title: string, many: number, more: Part = null) => ht
 // ------------------------------------------------------------------ the room map
 
 function map(c: Ctx): Part {
-  const drawn = roomMap(c.i, c.items);
+  const drawn = roomMap(c.i, c.items, c.floor);
   return drawn && html`<section class="new-page">
 ${plate("map", "Room map", 0, html`<p class="lead">${drawn.note}</p>`)}
 ${drawn.key}
 ${drawn.drawing}
+${drawn.list}
 </section>`;
 }
 

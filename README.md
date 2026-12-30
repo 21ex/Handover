@@ -27,7 +27,10 @@ The **fix list** shows the room and the problem for each job. A person chooses t
 
 The first screen is the apartment as a floor in 3D, with a mark on each thing that needs attention: red for damage, orange for maintenance, yellow for normal wear, grey for what can't be compared. A mark is a ring while it is only a suggestion, and filled once a person has decided. (`web/src/floor/`)
 
-- **The layout is an example**, worked out from the names of the rooms, and the screen says so. Add a picture of the real floor plan and put a box on each room, and the 3D floor follows it. AI can find the rooms on the picture, and nothing is saved until a person has checked them.
+- **The floor is put together from ready-made 3D rooms.** It starts as an example, worked out from the names of the rooms. On **Floor plan**, drag a room to move it, or tap it to pick another ready-made room or size. The rooms show where things are, not how the real ones look, so a manager who only has a few photos needs no drawing. (`web/src/floor/layout.ts`, `web/src/pages/Layout.tsx`)
+- **A drawing works too.** Add a picture of the real floor plan and put a box on each room, and the 3D floor follows it. AI can find the rooms on the picture, and nothing is saved until a person has checked them.
+- **Tap a room to go in.** The camera flies into it, and its photos and items open under it.
+- **The report shows the same 3D floor**, with the number of every marked item. If no browser can draw it, the report draws it flat. (`server/report/floor.ts`)
 - **A mark stands on the thing its item names.** Drag it to where the problem really is.
 - **On a computer there is a dashboard** beside the same pages: every apartment, what needs attention, all photos side by side, a table of every item to search, sort and download for Excel, and charts. Every chart can be read as a table. (`web/src/dash/`)
 - **A QR code** opens the apartment on a phone.

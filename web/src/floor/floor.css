@@ -19,6 +19,10 @@
   .f-room[data-shy]:focus-visible { opacity: 1; }
   .f-map[data-state="flat"] .f-room { opacity: 1; }
 
+  .f-room { transition: opacity var(--move) ease-out; }
+  .f-map[data-hands] > canvas { transition: none; }
+  .f-map[data-near] .f-room:not(:focus-visible) { opacity: 0; }
+
   .f-mark { position: absolute; left: -22px; top: -22px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; will-change: transform; opacity: 0; transition: opacity var(--move) ease-out; }
   @media (pointer: coarse) { .f-map:not(.mini) .f-mark { left: -24px; top: -24px; width: 48px; height: 48px; } }
   .f-map:not([data-state="wait"]) .f-mark { opacity: 1; }

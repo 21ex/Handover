@@ -123,12 +123,14 @@ export interface Drawing {
   light: (lit: (room: string) => boolean, now?: boolean) => void;
   point: (room: string | null) => void;
   only: (room: string | null) => void;
+  /** Holds a room up a little, while a person carries it. */
+  lift: (room: string | null) => void;
   ready: Promise<void>;
   end: () => void;
 }
 
-/** Builds one map on a canvas. It throws when this browser can't draw 3D, and the flat plan stays. */
-export function draw(canvas: HTMLCanvasElement, plan: Plan, small: boolean): Drawing {
+/** Builds one map on a canvas. With `was`, rooms glide from where they stood on that floor. It throws when this browser can't draw 3D, and the flat plan stays. */
+export function draw(canvas: HTMLCanvasElement, plan: Plan, small: boolean, was: Plan | null = null): Drawing {
   const gl = renderer();
   const flat = canvas.getContext("2d")!;
   const scene = new THREE.Scene();
@@ -145,10 +147,32 @@ export function draw(canvas: HTMLCanvasElement, plan: Plan, small: boolean): Dra
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 40 });
   sun.shadow.mapSize.set(1536, 1536); sun.shadow.radius = 5; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.intensity = 0.62;
 
-  const base = new Boxes();
-  for (const r of plan.rooms) base.add(r.x - 0.16, r.y - 0.16, -0.34, r.w + 0.32, r.h + 0.32, 0.24, linear("#8fa3b5"), linear("#b9c8d4"), 0.5);
-  const under = base.mesh(new THREE.MeshStandardMaterial({ roughness: 0.8, color: "#51708c" }));
-  own.push(under.geometry); scene.add(under);
+  // Everything in a room hangs together, so it can move as one.
+  const groups = new Map(plan.rooms.map((r) => { const g = new THREE.Group(); g.matrixAutoUpdate = false; scene.add(g); return [r.name, g] as const; }));
+  const slab = new THREE.MeshStandardMaterial({ roughness: 0.8, color: "#51708c" });
+  for (const r of plan.rooms) {
+    const base = new Boxes();
+    base.add(r.x - 0.16, r.y - 0.16, -0.34, r.w + 0.32, r.h + 0.32, 0.24, linear("#8fa3b5"), linear("#b9c8d4"), 0.5);
+    const under = base.mesh(slab);
+    own.push(under.geometry); groups.get(r.name)!.add(under);
+  }
+  let held: string | null = null, up = 0, glide = was ? 0 : 1, began = 0;
+  /** Puts every room between where it was and where it goes, in a small hop. A new room grows out of the floor. */
+  function settle() {
+    const e = 1 - (1 - glide) ** 3;
+    for (const r of plan.rooms) {
+      const old = was?.rooms.find((o) => o.name === r.name && o.kind === r.kind);
+      const c = { x: r.x + r.w / 2, y: r.y + r.h / 2 }, from = old ? { x: old.x + old.w / 2, y: old.y + old.h / 2 } : c;
+      const far = Math.hypot(from.x - c.x, from.y - c.y);
+      const mix = (a: number, b: number) => a + (b - a) * e;
+      const sx = mix(old ? old.w / r.w : 0.55, 1), sz = mix(old ? old.h / r.h : 0.55, 1), sy = old ? 1 : mix(0.05, 1);
+      const y = (far > 0.4 ? Math.sin(Math.PI * e) * Math.min(1.1, 0.25 + far * 0.12) : 0) + (held === r.name ? up : 0);
+      const g = groups.get(r.name)!;
+      g.matrix.makeTranslation(mix(from.x, c.x), y, -mix(from.y, c.y)).multiply(new THREE.Matrix4().makeScale(sx, sy, sz)).multiply(new THREE.Matrix4().makeTranslation(-c.x, 0, c.y));
+      g.matrixWorldNeedsUpdate = true;
+    }
+  }
+  settle();
 
   const walls = wallsOf(plan), rails = railsOf(plan);
   for (const r of plan.rooms) {
@@ -164,10 +188,11 @@ export function draw(canvas: HTMLCanvasElement, plan: Plan, small: boolean): Dra
       for (let i = 0; i <= n; i++) shell.add(from[0] + (long ? (L * i) / n : 0) - 0.02, from[1] + (long ? 0 : (L * i) / n) - 0.02, 0, 0.04, 0.04, 0.94, INK);
     }
     const mesh = shell.mesh(paint);
-    own.push(mesh.geometry); scene.add(mesh);
+    own.push(mesh.geometry); groups.get(r.name)!.add(mesh);
   }
   const shade = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, opacity: 0.8, polygonOffset: true, polygonOffsetFactor: -2 });
 
+  let furnished = false;
   const furnish = Promise.all(plan.rooms.map(async (r) => {
     const parts = await fixtures(r.kind);
     if (over) return;
@@ -179,9 +204,9 @@ export function draw(canvas: HTMLCanvasElement, plan: Plan, small: boolean): Dra
       mesh.matrixAutoUpdate = false;
       mesh.matrix.makeTranslation(at.x, 0, -at.y).multiply(new THREE.Matrix4().makeScale(s, s, s)).multiply(from.matrixWorld);
       mesh.castShadow = !soft; mesh.receiveShadow = !soft; if (soft) mesh.renderOrder = 1;
-      scene.add(mesh);
+      groups.get(r.name)!.add(mesh);
     }
-  })).then(() => { shadows = true; soon(); });
+  })).then(() => { shadows = true; furnished = true; soon(); });
 
   // ---- drawing, only when asked
 
@@ -201,6 +226,15 @@ export function draw(canvas: HTMLCanvasElement, plan: Plan, small: boolean): Dra
       }
       if (goal.size) soon(); else moving = 0;
     }
+    if (furnished && (glide < 1 || (held ? up < 0.45 : up > 0))) {
+      began ||= now;
+      glide = Math.min(1, glide + Math.min(40, now - began) / 560);
+      up = Math.max(0, Math.min(0.45, up + ((held ? 1 : -1) * Math.min(40, now - began)) / 300));
+      began = now;
+      settle();
+      shadows = true;
+      soon();
+    } else began = 0;
     const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(width * dpr), h = Math.round(height * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const big = gl.domElement;
@@ -232,10 +266,11 @@ export function draw(canvas: HTMLCanvasElement, plan: Plan, small: boolean): Dra
     },
     point: (room) => { for (const [name, look] of looks) look.hot.value = name === room ? 1 : 0; soon(); },
     only: (room) => { for (const [name, look] of looks) look.dim.value = room && name !== room ? 1 : 0; soon(); },
+    lift: (room) => { if (room) held = room; else { held = null; up = 0; settle(); shadows = true; } soon(); },
     ready: furnish,
     end: () => {
       over = true; cancelAnimationFrame(frame);
-      own.forEach((g) => g.dispose()); paints.forEach((p) => p.dispose()); shade.dispose(); sun.shadow.map?.dispose(); (under.material as THREE.Material).dispose();
+      own.forEach((g) => g.dispose()); paints.forEach((p) => p.dispose()); shade.dispose(); sun.shadow.map?.dispose(); slab.dispose();
     },
   };
 }

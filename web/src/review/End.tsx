@@ -3,6 +3,7 @@ import { changeOf, needsDecision } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { legendOf, marksOf } from "../../../shared/map.ts";
 import type { BuildingRoom } from "../art/index.tsx";
+import { drawnOf } from "../floor/layout.ts";
 import { FloorMap } from "../floor/FloorMap.tsx";
 import { Key } from "../floor/Key.tsx";
 import { Dock, GoButton, Panel } from "../kit/index.tsx";
@@ -41,7 +42,7 @@ export function End({ inspection }: { inspection: Inspection }) {
   const walk = `/i/${inspection.id}/walk`;
   return (
     <>
-      <div className="g-stage rv-end"><FloorMap turns rooms={shown} marks={marks} drawn={inspection.floorPlan?.rooms} onRoom={(name) => go(`${walk}/${encodeURIComponent(name)}`)} onMark={(m) => go(needsDecision(m.item) ? reviewPath(inspection.id, m.item.id) : `${walk}/${encodeURIComponent(m.item.room)}?item=${m.item.id}`)} /></div>
+      <div className="g-stage rv-end"><FloorMap turns rooms={shown} marks={marks} drawn={drawnOf(inspection)} onRoom={(name) => go(`${walk}/${encodeURIComponent(name)}`)} onMark={(m) => go(needsDecision(m.item) ? reviewPath(inspection.id, m.item.id) : `${walk}/${encodeURIComponent(m.item.room)}?item=${m.item.id}`)} /></div>
       <Panel title={end.title} line={end.lines.length > 0 && end.lines.map((l) => <p key={l} dir="auto">{l}</p>)}>
         <Key tones={legendOf(marks)} />
         <Dock>

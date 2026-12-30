@@ -96,6 +96,7 @@ export function MenuSheet({ inspection, current, onClose, onEdit, children }: { 
         <SheetRow icon="record" to={`${at}/record`} current={current === "record"}>{STEPS.record}</SheetRow>
         <SheetRow icon="walk" to={`${at}/walk`}>{STEPS.walk}</SheetRow>
         <SheetRow icon="compare" to={`${at}/review`} current={current === "review"} done={ready} state={left > 0 ? `${left} left` : undefined}>{STEPS.review}</SheetRow>
+        <SheetRow icon="map" to={`${at}/layout`}>Floor plan</SheetRow>
         <SheetRow icon="picture" to={`${at}/photos`}>Photos</SheetRow>
         <SheetRow icon="maintenance" to={`${at}/fix`} current={current === "fix"} state={jobs ? `${jobs}` : undefined}>Fix list</SheetRow>
         <SheetRow icon="file" to={`${at}/report`} current={current === "report"} done={Boolean(inspection.finishedAt)}>{STEPS.report}</SheetRow>

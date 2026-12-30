@@ -6,6 +6,7 @@ import { DetailsSheet } from "../desk/Details.tsx";
 import { day } from "../desk/format.ts";
 import { LostScreen, Problem, useAct, useHealth } from "../desk/Page.tsx";
 import { Dot, FloorMap } from "../floor/FloorMap.tsx";
+import { drawnOf } from "../floor/layout.ts";
 import { Glyph, tell, UnsafeTag, useDesk, WaitScreen } from "../kit/index.tsx";
 import { nameOf, roomsOf } from "../pages/Home.tsx";
 import { go } from "../router.ts";
@@ -15,7 +16,7 @@ import { Link } from "../ui.tsx";
 import { Bars, barsTable, ChartCard, kindsIn, NO_PAIR, ratedWords, RatingColumns } from "./charts.tsx";
 import { byRating, byRoom, byTrade, ratedTwice } from "./data.ts";
 import { Inspector } from "./Inspector.tsx";
-import { PlanPicture, PlanSheet } from "./Plan.tsx";
+import { PlanPicture } from "./Plan.tsx";
 import { DashPage } from "./Shell.tsx";
 
 export const spotPath = (id: string, itemId = "") => `/i/${id}${itemId && `/map/${itemId}`}`;
@@ -36,7 +37,6 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
   const [seen, setSeen] = useState<Seen>("3d");
   const [kind, setKind] = useState("");
   const [room, setRoom] = useState("");
-  const [planning, setPlanning] = useState(false);
   const [editing, setEditing] = useState(false);
   const { act, problem } = useAct();
   const rooms = roomsOf(inspection);
@@ -46,7 +46,8 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
   const marks = useMemo(() => all.filter((m) => !kindNow || nameOfMark(m) === kindNow), [all, kindNow]);
   const item = items.find((i) => i.id === itemId);
   const plan = inspection.floorPlan;
-  const placed = Boolean(plan && Object.keys(plan.rooms).length);
+  const drawn = drawnOf(inspection);
+  const placed = Boolean(plan && Object.keys(plan.rooms).length && !inspection.layout);
   const view = seen === "plan" && !placed ? "3d" : seen;
   const open = (to = "") => go(spotPath(id, to), { replace: true, keepScroll: true });
   const listed = marks.filter((m) => !room || m.item.room === room);
@@ -60,7 +61,7 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
       title={nameOf(inspection)} inspection={inspection} line={dates} todo={inspection.finishedAt ? "All four steps are done." : "Follow the four steps. The bright one is next."}
       actions={<>
         {!inspection.finishedAt && <button type="button" className="d-btn" aria-haspopup="dialog" onClick={() => setEditing(true)}><Glyph name="pencil" />Edit details</button>}
-        <button type="button" className="d-btn" aria-haspopup="dialog" onClick={() => setPlanning(true)}><Glyph name="map" />{plan ? "Floor plan" : "Add a floor plan"}</button>
+        <Link to={`/i/${id}/layout`} className="d-btn"><Glyph name="map" />Floor plan</Link>
         <NextStep inspection={inspection} />
       </>}
     >
@@ -73,12 +74,12 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
             <div className="d-seg" role="group" aria-label="How to see it">
               {([["3d", "3D"], ["above", "From above"], ...(placed ? [["plan", "Your plan"]] : [])] as [Seen, string][]).map(([v, name]) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setSeen(v)}>{name}</button>)}
             </div>
-            <span className="d-dim">{placed ? "Your layout" : "Example layout"}</span>
+            <span className="d-dim">{drawn ? "Your layout" : "Example layout"}</span>
           </div>
           <div className="d-map-stage">
             {view === "plan" ? <PlanPicture plan={plan!} rooms={rooms} marks={marks} picked={item?.id} onMark={(m) => open(m.item.id)} /> : (
               <FloorMap
-                turns above={view === "above"} names="always" rooms={rooms} marks={marks} drawn={placed ? plan!.rooms : null} only={room || null} picked={item?.id ?? null}
+                turns above={view === "above"} names="always" rooms={rooms} marks={marks} drawn={drawn} only={room || null} picked={item?.id ?? null}
                 onRoom={(name) => setRoom(name === room ? "" : name)} onMark={(m) => open(m.item.id === item?.id ? "" : m.item.id)}
                 onMove={inspection.finishedAt ? undefined : (m, spot) => void act(() => actions.setSpot(id, m.item.id, spot)).then((ok) => ok && tell(`${m.item.name} moved`))}
               />
@@ -111,7 +112,6 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
         </ChartCard>
       </div>
       {editing && <DetailsSheet inspection={inspection} onClose={() => setEditing(false)} />}
-      {planning && <PlanSheet inspection={inspection} ai={ai} onClose={() => setPlanning(false)} />}
     </DashPage>
   );
 }

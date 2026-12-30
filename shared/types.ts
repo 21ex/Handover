@@ -1,4 +1,5 @@
 /** The shapes every part of the tool shares: phone, desk, server, AI and report. */
+import type { RoomKind } from "../web/src/art/kind.ts";
 
 export type Rating = 1 | 2 | 3 | 4 | 5;
 export const RATINGS: { value: Rating; word: string }[] = [
@@ -38,7 +39,11 @@ export interface PhotoOrigin {
 
 /** A place or a room on a picture, by share of its width and height, from the top left. */
 export interface Place { x: number; y: number }
-export interface Box extends Place { w: number; h: number }
+export interface Box extends Place { w: number; h: number; /** Which ready-made room stands there. Without it, the name says. */ kind?: RoomKind }
+
+/** A ready-made 3D room standing in for a real one. It shows where the room is, not how it looks. */
+export type RoomSize = "s" | "m" | "l";
+export interface PlacedRoom { name: string; kind: RoomKind; size: RoomSize }
 
 /** The manager's own floor plan, with the rooms a person placed on it. */
 export interface FloorPlan {
@@ -158,6 +163,8 @@ export interface Inspection {
   updatedAt: string;
   finishedAt: string | null;
   floorPlan?: FloorPlan | null;
+  /** The floor put together from ready-made rooms: rows, from the front door back. It wins over the drawing. */
+  layout?: PlacedRoom[][] | null;
   /** The move-in record was typed in here, not loaded from a file. */
   byHand?: boolean;
   /** When the first move-out rating was saved. From then on a move-in record entered by hand stays as it is. */

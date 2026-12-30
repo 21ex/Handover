@@ -119,8 +119,8 @@ export function RoomPicture({ id, room }: { id: string; room: RoomInfo }) {
 }
 
 /** The room on the stage, and everything about it in the panel. `float` lies on the picture, just over the panel. */
-export function RoomCard({ id, room, title, line, more, float, children }: { id: string; room: RoomInfo; title: string; line?: ReactNode; more?: ReactNode; float?: ReactNode; children: ReactNode }) {
-  return <><div className="g-stage"><RoomPicture id={id} room={room} />{float}</div><Panel title={title} line={line} aside={more} className="w-rise">{children}</Panel></>;
+export function RoomCard({ id, room, title, line, more, float, stage, children }: { id: string; room: RoomInfo; /** Stands on the stage in place of the picture. */ stage?: ReactNode; title: string; line?: ReactNode; more?: ReactNode; float?: ReactNode; children: ReactNode }) {
+  return <><div className="g-stage">{stage ?? <RoomPicture id={id} room={room} />}{float}</div><Panel title={title} line={line} aside={more} className="w-rise">{children}</Panel></>;
 }
 
 /** A press that lands just after the item changed was meant for the one before. */

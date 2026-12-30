@@ -4,6 +4,8 @@ import { plural } from "../../../shared/compare.ts";
 import { DetailsFields, Field, wrongIn } from "../desk/Details.tsx";
 import { Problem, useAct } from "../desk/Page.tsx";
 import { Dock, Glyph, GoButton, RoundButton, Screen, TopBar } from "../kit/index.tsx";
+import { FloorMap } from "../floor/FloorMap.tsx";
+import { boxesOf, rowsOfFloor } from "../floor/layout.ts";
 import { go } from "../router.ts";
 import { actions, type Details } from "../store.ts";
 import { newId } from "../walk/local.ts";
@@ -76,6 +78,7 @@ export default function AddApartment(_: { id: string; room?: string }) {
           {step === 3 && <p>{total} {plural(total, "item")} in {plan.length} {plural(plan.length, "room")}. Nothing is rated yet.</p>}
         </header>
         {step === 1 && <section className="g-group add-form"><DetailsFields value={draft.details} wrong={asked ? wrong : {}} onChange={(part) => set({ details: { ...draft.details, ...part } })} /></section>}
+        {step === 2 && names.length > 0 && <div className="add-floor" aria-hidden><FloorMap still glides names="never" rooms={names.map((name) => ({ name, lit: true }))} drawn={boxesOf(rowsOfFloor(names))} /></div>}
         {step === 2 && <Rooms picked={draft.picked} onChange={(picked) => set({ picked })} />}
         {step === 3 && plan.map((r) => <Items key={r.name} room={r} wrong={asked && empty.includes(r)} onChange={(items) => set({ items: { ...draft.items, [r.name]: items } })} />)}
         {asked && step === 2 && !names.length && <Problem>Tick at least one room.</Problem>}

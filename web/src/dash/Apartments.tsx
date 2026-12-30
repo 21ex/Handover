@@ -5,6 +5,7 @@ import type { Inspection } from "../../../shared/types.ts";
 import { AddWays } from "../desk/AddWays.tsx";
 import { day } from "../desk/format.ts";
 import { Dot, FloorMap } from "../floor/FloorMap.tsx";
+import { drawnOf } from "../floor/layout.ts";
 import { Key } from "../floor/Key.tsx";
 import { Glyph, UnsafeTag } from "../kit/index.tsx";
 import { DeleteSheet, EMPTY, nameOf, roomsOf, useLoadFile } from "../pages/Home.tsx";
@@ -101,11 +102,11 @@ const Tile = ({ name, n, more, alarm }: { name: string; n: number; more?: string
 function FrontMap({ inspection }: { inspection: Inspection }) {
   const rooms = roomsOf(inspection);
   const marks = useMemo(() => marksOf(inspection.items), [inspection]);
-  const placed = inspection.floorPlan && Object.keys(inspection.floorPlan.rooms).length > 0;
+  const placed = Boolean(drawnOf(inspection));
   return (
     <section className="d-card d-map" aria-label={`Room map of ${nameOf(inspection)}`}>
       <div className="d-map-top"><Link to={spotPath(inspection.id)} className="d-map-name">{nameOf(inspection)}<Glyph name="forward" /></Link><span className="d-dim">{placed ? "Your layout" : "Example layout"}</span></div>
-      <div className="d-map-stage"><FloorMap turns names="always" rooms={rooms} marks={marks} drawn={placed ? inspection.floorPlan!.rooms : null} onRoom={() => go(spotPath(inspection.id))} onMark={(m) => go(spotPath(inspection.id, m.item.id))} /></div>
+      <div className="d-map-stage"><FloorMap turns names="always" rooms={rooms} marks={marks} drawn={drawnOf(inspection)} onRoom={() => go(spotPath(inspection.id))} onMark={(m) => go(spotPath(inspection.id, m.item.id))} /></div>
       <Key tones={legendOf(marks)} />
     </section>
   );

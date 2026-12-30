@@ -5,6 +5,7 @@ import { legendOf, marksOf } from "../../../shared/map.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { lightOfAll } from "../art/index.tsx";
 import { Key } from "../floor/Key.tsx";
+import { drawnOf } from "../floor/layout.ts";
 import { FloorMap } from "../floor/FloorMap.tsx";
 import { Bar, Dock, Figure, Glyph, GoButton, MenuSheet, Panel, RoundButton, SheetRow, tell } from "../kit/index.tsx";
 import { go, reviewPath } from "../router.ts";
@@ -23,13 +24,14 @@ export function Rooms({ inspection }: { inspection: Inspection }) {
   const asks = leaveCount(inspection);
   const on = useWayOn(inspection, next);
   const reopens = useReopens();
+  const [into, setInto] = useState<string | null>(null);
   return (
     <WalkScreen
       id={id} className="w-home" title={STEPS.walk} back={{ name: "All apartments", to: "/" }} right={<MenuButton inspection={inspection} />}
-      dock={<Dock><GoButton to={on.path}>{on.label}</GoButton></Dock>} light={buildingLight(rooms)}
+      dock={<Dock>{next && !inspection.finishedAt ? <GoButton onPress={() => setInto(next.name)}>{on.label}</GoButton> : <GoButton to={on.path}>{on.label}</GoButton>}</Dock>} light={buildingLight(rooms)}
     >
       <Steps inspection={inspection} />
-      <Lights inspection={inspection} rooms={rooms} current={next?.name} />
+      <Lights inspection={inspection} rooms={rooms} current={next?.name} into={into} onInto={setInto} />
       <Panel title={nameOf(inspection)} line={inspection.finishedAt ? "The report is finished." : next ? "Go room by room. Rate each item in it." : "Every room is done."}>
         {next && !inspection.finishedAt && reopens === false && <p className="w-keep"><Glyph name="info" /><span>Keep this page open until you’re back on Wi-Fi.</span></p>}
         {canEditMoveIn(inspection) && <p className="w-keep"><Glyph name="lock" /><span>Your first rating here locks the move-in record.</span></p>}
@@ -75,7 +77,7 @@ export function ApartmentPanel({ inspection, current }: { inspection: Inspection
 }
 
 /** The floor of the apartment, with a mark on each thing that needs attention. */
-export function Lights({ inspection, rooms, current, beside }: { inspection: Inspection; rooms: RoomInfo[]; current?: string; beside?: boolean }) {
+export function Lights({ inspection, rooms, current, beside, into, onInto }: { inspection: Inspection; rooms: RoomInfo[]; current?: string; beside?: boolean; into?: string | null; /** Fly into the room first. Without it, its page opens at once. */ onInto?: (room: string) => void }) {
   const { id } = inspection;
   const { shown, fresh } = useLights("building", id, rooms.filter(isLit).map((r) => r.name));
   const marks = useMemo(() => marksOf(inspection.items), [inspection]);
@@ -85,9 +87,10 @@ export function Lights({ inspection, rooms, current, beside }: { inspection: Ins
   return (
     <div className="g-stage w-stand">
       <FloorMap
-        turns rooms={forBuilding(rooms).map((r) => ({ ...r, lit: shown.includes(r.name) }))} marks={marks} drawn={inspection.floorPlan?.rooms} current={beside ? current : null}
-        onRoom={(name) => go(paths.room(id, name))} onMark={(m) => go(needsDecision(m.item) ? reviewPath(id, m.item.id) : paths.item(id, m.item))}
+        turns rooms={forBuilding(rooms).map((r) => ({ ...r, lit: shown.includes(r.name) }))} marks={marks} drawn={drawnOf(inspection)} current={beside ? current : null} hands={!beside} dive={into} onDived={(name) => go(paths.room(id, name))}
+        onRoom={(name) => (onInto ? onInto(name) : go(paths.room(id, name)))} onMark={(m) => go(needsDecision(m.item) ? reviewPath(id, m.item.id) : paths.item(id, m.item))}
       />
+      {!beside && !inspection.finishedAt && <div className="w-arrange"><RoundButton name="Change the floor plan" word="Rooms" icon="map" to={`/i/${id}/layout`} /></div>}
     </div>
   );
 }

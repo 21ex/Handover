@@ -3,6 +3,7 @@ import { canFinish, changeOf, summarize } from "../../../shared/compare.ts";
 import type { Health, Inspection } from "../../../shared/types.ts";
 import { marksOf } from "../../../shared/map.ts";
 import { lightOfAll, type BuildingRoom } from "../art/index.tsx";
+import { drawnOf } from "../floor/layout.ts";
 import { FloorMap } from "../floor/FloorMap.tsx";
 import { AddWays } from "../desk/AddWays.tsx";
 import { plainError } from "../desk/format.ts";
@@ -169,7 +170,7 @@ function Card({ inspection, onMore }: { inspection: Inspection; onMore: () => vo
   return (
     <li className="home-card" data-done={Boolean(inspection.finishedAt) || undefined}>
       <Link to={`/i/${inspection.id}/walk`} className="home-open">
-        <span className="home-art"><FloorMap mini rooms={rooms} marks={marks} drawn={inspection.floorPlan?.rooms} /></span>
+        <span className="home-art"><FloorMap mini rooms={rooms} marks={marks} drawn={drawnOf(inspection)} /></span>
         <span className="home-words g-pane">
           <b>{nameOf(inspection)}</b>
           <span className="g-line">{whatIsNext(inspection, rooms)}</span>

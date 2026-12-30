@@ -4,6 +4,7 @@ import type { Inspection, Item, Rating } from "../../../shared/types.ts";
 import { lightOf } from "../art/index.tsx";
 import { Field } from "../desk/Details.tsx";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
+import { drawnOf } from "../floor/layout.ts";
 import { FloorMap } from "../floor/FloorMap.tsx";
 import { Bar, Dock, GoButton, Panel, PhotoPair, RatingBar, RoundButton, Sheet, SheetRow, tell, WaitScreen } from "../kit/index.tsx";
 import { go } from "../router.ts";
@@ -68,7 +69,7 @@ function RateItem({ inspection, item, screenKey }: { inspection: Inspection; ite
       right={<RoundButton name="Menu" icon="more" onPress={() => setOpen("more")} />}
       side={
         <div className="rec-side">
-          <div className="rec-map"><FloorMap rooms={rooms} drawn={inspection.floorPlan?.rooms} current={item.room} onRoom={(name) => go(moveInPath(id, all.find((i) => i.room === name)!.id), { replace: true })} /></div>
+          <div className="rec-map"><FloorMap rooms={rooms} drawn={drawnOf(inspection)} current={item.room} onRoom={(name) => go(moveInPath(id, all.find((i) => i.room === name)!.id), { replace: true })} /></div>
           <div><p className="w-unit">{STEPS.record}</p><p className="g-dim">{done} of {all.length} rated</p><Bar done={done} total={all.length} /></div>
         </div>
       }

@@ -1,0 +1,57 @@
+/* The floor put together from ready-made rooms, from pages/Layout.tsx, and one room in 3D on the walk. */
+@layer screens {
+  .lay .g-main { min-height: calc(100dvh - 76px); }
+  .lay-stage { place-items: stretch; min-height: 300px; touch-action: none; cursor: grab; }
+  .lay-stage .f-map { touch-action: none; }
+  .lay-stage[data-carry] { cursor: grabbing; }
+  .lay-line { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .lay-line line { stroke: var(--pick); stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 10px var(--pick)); animation: lay-glow 700ms ease-in-out infinite alternate; }
+  @keyframes lay-glow { from { opacity: .65; } }
+  .lay-chip { position: absolute; z-index: 4; left: 0; top: 0; padding: 8px 16px; border-radius: var(--r-full); background: var(--pick); color: var(--on-pick); font: var(--t-tile); font-style: normal; white-space: nowrap; box-shadow: var(--lift); pointer-events: none; }
+
+  .lay-names { display: flex; gap: 8px; margin: var(--s-4) calc(0px - var(--pad)) 0; padding: 0 var(--pad); overflow-x: auto; scrollbar-width: none; }
+  .lay-names button, .lay-sizes button { flex: none; min-height: 48px; padding: 0 18px; border-radius: var(--r-full); background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); font: var(--t-tile); white-space: nowrap; }
+  .lay-tools { display: grid; gap: var(--s-3); margin-top: var(--s-3); min-width: 0; }
+  .lay-kinds { display: flex; gap: 8px; margin: 0 calc(0px - var(--pad)); padding: 3px var(--pad); overflow-x: auto; scrollbar-width: none; }
+  .lay-kinds button { flex: none; display: grid; justify-items: center; gap: 2px; width: 96px; padding: 6px 4px 9px; border-radius: var(--r-tile); background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); font: var(--t-tag); }
+  .lay-kinds button > span { display: block; width: 84px; height: 66px; }
+  .lay-sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .lay-sizes button { display: grid; place-items: center; padding: 0 8px; }
+  :is(.lay-kinds, .lay-sizes) button[aria-pressed="true"] { background: var(--pick); color: var(--on-pick); }
+  .lay-ways { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .lay-ways button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 54px; border-radius: 19px; color: var(--ink); font: var(--t-rating-word); }
+  .lay-ways button[aria-disabled] { opacity: .35; cursor: default; }
+  .lay-ways i { display: block; }
+  @media screen and (min-width: 900px) { .lay .g-column { max-width: 860px; } }
+
+  /* A short phone: smaller tools, so the floor stays in view. */
+  @media screen and (max-height: 720px) and (max-width: 899px) {
+    .lay-stage { min-height: 200px; }
+    .lay .g-panel { padding-top: 12px; }
+    .lay-tools { gap: 8px; margin-top: 6px; }
+    .lay-kinds button { width: 84px; padding-block: 3px 6px; }
+    .lay-kinds button > span { width: 66px; height: 40px; }
+    .lay .g-dock { margin-top: 8px; }
+  }
+
+  /* ---- the live floor while rooms are being ticked */
+  .add-floor { position: sticky; z-index: 3; top: 72px; height: 240px; margin: 0 var(--inset) var(--s-3); border-radius: var(--r-card); background: var(--sheet); box-shadow: var(--flat-edge); overflow: hidden; }
+
+  /* ---- one room on the walk */
+  /* Flying into a room: the floor takes the whole screen, and everything else gets out of its way. */
+  .w-home :is(.g-steps, .g-panel, .g-top, .w-arrange) { transition: opacity 260ms ease-out, translate 420ms var(--ease-sheet); }
+  .w-home:has([data-diving]) :is(.g-steps, .g-top, .g-top ~ *:not(main, .g-main), .w-arrange) { opacity: 0; pointer-events: none; }
+  .w-home:has([data-diving]) .g-panel { translate: 0 calc(100% + 40px); }
+  .w-home:has([data-diving]) .w-stand { position: fixed; z-index: 5; inset: 0; margin: 0; pointer-events: none; }
+  .w-home:has([data-diving]) .g-column { overflow: clip; }
+  .w-in { position: absolute; inset: 0; }
+  .w-arrange { position: absolute; z-index: 4; right: var(--side); top: 0; }
+  .w-shots { display: flex; gap: 8px; margin: var(--s-3) calc(0px - var(--pad)) 0; padding: 0 var(--pad); overflow-x: auto; scrollbar-width: none; }
+  .w-shot { position: relative; flex: none; display: grid; place-items: center; align-content: center; gap: 2px; width: 92px; height: 72px; border-radius: 18px; overflow: hidden; background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); font: var(--t-rating-word); text-decoration: none; }
+  .w-shot img { width: 100%; height: 100%; object-fit: cover; }
+  .w-shot > b { position: absolute; left: 5px; bottom: 5px; padding: 1px 7px; border-radius: 9px; background: var(--tag); color: var(--on-tag); font: 600 .75rem/1rem var(--font); }
+
+  /* ---- the floor as a picture for the report: only the floor, on navy */
+  .lay-picture { position: fixed; z-index: 100; inset: 0; background: radial-gradient(75% 70% at 50% 42%, #24486a, #10253a 62%, #0b1825); }
+  .lay-picture .f-map > canvas { transition: none; }
+}
