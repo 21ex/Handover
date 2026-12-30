@@ -160,6 +160,7 @@
     .g-side { position: sticky; top: 20px; height: calc(100dvh - 40px); overflow: hidden auto; padding: var(--s-5); border-radius: var(--r-sheet); scrollbar-width: none; -webkit-backdrop-filter: saturate(1.8); backdrop-filter: saturate(1.8); }   /* only the still background is behind it, so there is nothing to blur */
     .g-screen[data-side] > .g-column { width: 100%; max-width: none; margin: 0; }
     .g-dock > div:has(> .g-go) { max-width: 520px; margin-inline: auto; }
+    .g-top::before { inset-inline: -40px; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
     .g-dock::before { -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
     .g-pair[data-count="2"] { grid-template-columns: 1fr 1fr; }
     .g-pair[data-count="2"] > .g-photo { height: var(--pair-h, clamp(240px, 46dvh, 520px)); }
