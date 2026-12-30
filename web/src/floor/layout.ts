@@ -1,12 +1,11 @@
-import { sizeText } from "../../../shared/measure.ts";
+import { LONGEST, sizeText } from "../../../shared/measure.ts";
 import type { Box, FloorPlan, Inspection, PlacedRoom, RoomDims, RoomSize } from "../../../shared/types.ts";
 import { roomKind } from "../art/kind.ts";
 import { overlap, planOf, SHAPE, SIZE } from "./plan.ts";
 
-/* A floor put together from ready-made rooms: rows of rooms, from the front door back. Rows always fill the floor, so there is never a gap to tidy. No 3D in here. */
+/* A floor put together from ready-made rooms. It starts as rows of rooms, from the front door back, and once a person moves or resizes one, every room keeps its own place. No 3D in here. */
 
 export type Rows = PlacedRoom[][];
-export type Drop = { row: number; at: number } | { between: number };
 export const SCALE: Record<RoomSize, number> = { s: 0.68, m: 1, l: 1.5 };
 export const MOST_IN_ROW = 4;
 const LEAST_DEEP = 2.7; // a row of one small room is still a room, not a corridor
@@ -33,8 +32,8 @@ const METRE = 0.8;
 export type Sizes = Record<string, RoomDims>;
 /** Where a size comes from: a person, a number printed on the drawing, the scale of the drawing, or only what such a room usually is. */
 export type SizeFrom = RoomDims["from"] | "scaled" | "usual";
-export interface Floor { /** By share of a square picture: x runs right and y runs down, from the back. */ boxes: Record<string, Box>; sizes: Record<string, { w: number; d: number; from: SizeFrom }> }
-type Rects = Record<string, Box>; // in metres
+export interface Floor { /** By share of a square picture: x runs right and y runs down, from the back. */ boxes: Record<string, Box>; sizes: Record<string, { w: number; d: number; from: SizeFrom }>; /** The same rooms in metres. */ rects: Rects }
+export type Rects = Record<string, Box>; // in metres
 
 const squared = (rects: Rects): Rects => {
   const all = Object.values(rects);
@@ -67,7 +66,7 @@ export function floorOfRows(rows: Rows, real: Sizes = {}): Floor {
     }
     y -= deep;
   });
-  return { boxes: squared(rects), sizes };
+  return { boxes: squared(rects), sizes, rects };
 }
 export const boxesOf = (rows: Rows, real: Sizes = {}) => floorOfRows(rows, real).boxes;
 
@@ -137,13 +136,31 @@ export function floorOfPlan(names: readonly string[], plan: Pick<FloorPlan, "pho
     sizes[n] = size;
     x += size.w;
   }
-  return { boxes: squared(rects), sizes };
+  return { boxes: squared(rects), sizes, rects };
+}
+
+/** The floor from rooms a person placed one by one. Rooms that came later stand behind it. */
+export function floorOfPlaces(names: readonly string[], placed: readonly PlacedRoom[], real: Sizes = {}, plan?: Pick<FloorPlan, "rooms" | "wideFrom"> | null): Floor {
+  const rects: Rects = {}, sizes: Floor["sizes"] = {}, known = placed.filter((r) => r.at && names.includes(r.name));
+  for (const { name, kind, at } of known) rects[name] = { ...at!, kind };
+  let x = known.length ? Math.min(...known.map((r) => r.at!.x)) : 0;
+  const back = known.length ? Math.min(...known.map((r) => r.at!.y)) : 0;
+  for (const n of names) {
+    if (!rects[n]) {
+      const kind = placed.find((r) => r.name === n)?.kind ?? roomKind(n), side = Math.sqrt(SIZE[kind] * 16) * METRE, { w, d } = real[n] ?? { w: side, d: side };
+      rects[n] = { x, y: back - d, w, h: d, kind };
+      x += w;
+    }
+    sizes[n] = real[n] ?? { w: rects[n]!.w, d: rects[n]!.h, from: plan?.rooms[n] && plan.wideFrom === "printed" ? "scaled" : "usual" };
+  }
+  return { boxes: squared(rects), sizes, rects };
 }
 
 type Placed = Pick<Inspection, "layout" | "floorPlan" | "items" | "rooms" | "sizes">;
 export const roomNames = (i: Pick<Inspection, "items" | "rooms">) => [...new Set([...i.rooms, ...i.items.map((x) => x.room)])].filter((n) => i.items.some((x) => x.room === n));
 /** The floor a person put together or drew. Null means nobody has, and the map is an example. */
 export function floorOf(i: Placed): Floor | null {
+  if (i.layout?.flat().some((r) => r.at)) return floorOfPlaces(roomNames(i), i.layout.flat(), i.sizes, i.floorPlan);
   if (i.layout?.length) return floorOfRows(rowsOfFloor(roomNames(i), i.layout), i.sizes);
   return i.floorPlan && Object.keys(i.floorPlan.rooms).length ? floorOfPlan(roomNames(i), i.floorPlan, i.sizes) : null;
 }
@@ -154,50 +171,97 @@ export function saidSize(i: Placed & Pick<Inspection, "units">, room: string): s
   return !size || size.from === "usual" ? "" : `${size.from === "scaled" ? "About " : ""}${sizeText(size, i.units ?? "m")}`;
 }
 
-/** Rows of ready-made rooms that stand about where the rooms of a drawing do, for moving them by hand. */
-export function rowsOfPlan(boxes: Record<string, Box>): Rows {
-  const rows: { y: number; h: number; rooms: [string, Box][] }[] = [];
-  // The deepest rooms make the rows, and the others join the one they stand beside.
-  for (const [name, b] of Object.entries(boxes).sort(([, a], [, z]) => z.h - a.h)) {
-    const row = rows.find((r) => r.rooms.length < MOST_IN_ROW && overlap(r.y, r.h, b.y, b.h) > b.h * 0.5);
-    if (row) row.rooms.push([name, b]); else rows.push({ y: b.y, h: b.h, rooms: [[name, b]] });
+// ------------------------------------------------------------------ moving and resizing. All in metres, and no room ever lies over another.
+
+const HAIR = 1e-6, WAY_IN = 0.9; // rooms share at least this much wall, so a door fits
+const LINES_UP = 0.35; // this close to a wall, a room lines up with it
+export const LEAST = 1;
+export type Side = "left" | "right" | "back" | "front";
+/** A wall that lines up with another one. */
+export interface Guide { x1: number; y1: number; x2: number; y2: number }
+
+const clash = (a: Box, b: Box) => overlap(a.x, a.w, b.x, b.w) > HAIR && overlap(a.y, a.h, b.y, b.h) > HAIR;
+/** How much wall two rooms share. */
+const shared = (a: Box, b: Box) => {
+  const x = overlap(a.x, a.w, b.x, b.w), y = overlap(a.y, a.h, b.y, b.h);
+  return Math.abs(x) < HAIR ? Math.max(0, y) : Math.abs(y) < HAIR ? Math.max(0, x) : 0;
+};
+const others = (rects: Rects, name: string) => Object.entries(rects).filter(([n]) => n !== name).map(([, r]) => r);
+
+/** The nearest place to `want` where a room touches another and covers none. It lines up with a wall when one is close. */
+export function landing(rects: Rects, name: string, want: { x: number; y: number }): Box | null {
+  const me = rects[name]!, rest = others(rects, name);
+  const along = (at: "x" | "y", long: "w" | "h") => [...new Set([want[at], ...rest.flatMap((o) => [o[at], o[at] + o[long], o[at] - me[long], o[at] + o[long] - me[long]])])]
+    .map((v) => ({ v, off: Math.abs(v - want[at]) + (v === want[at] ? LINES_UP : 0) }));
+  const xs = along("x", "w"), ys = along("y", "h");
+  let best: Box | null = null, least = Infinity;
+  for (const x of xs) for (const y of ys) {
+    const cost = Math.hypot(x.off, y.off);
+    if (cost >= least) continue;
+    const at = { ...me, x: x.v, y: y.v };
+    if (rest.some((o) => clash(at, o)) || !rest.some((o) => shared(at, o) >= Math.min(WAY_IN, me.w, me.h, o.w, o.h) - HAIR)) continue;
+    best = at; least = cost;
   }
-  return rows.sort((a, z) => z.y + z.h / 2 - a.y - a.h / 2)
-    .map((r) => r.rooms.sort(([, a], [, z]) => a.x - z.x || a.y - z.y).map(([name, b]) => ({ name, kind: b.kind ?? roomKind(name), size: "m" })));
+  return best;
 }
 
-const spotIn = (rows: Rows, name: string) => { const row = rows.findIndex((r) => r.some((x) => x.name === name)); return { row, at: rows[row]?.findIndex((x) => x.name === name) ?? -1 }; };
-
-/** Puts a room somewhere else. Gives the same rows back when nothing would change or the row is full. */
-export function moveTo(rows: Rows, name: string, drop: Drop): Rows {
-  const from = spotIn(rows, name);
-  const room = rows[from.row]?.[from.at];
-  if (!room) return rows;
-  const next = rows.map((row) => [...row]);
-  next[from.row]!.splice(from.at, 1);
-  if ("between" in drop) {
-    if (rows[from.row]!.length === 1 && (drop.between === from.row || drop.between === from.row + 1)) return rows;
-    next.splice(drop.between, 0, [room]);
-  } else {
-    const same = drop.row === from.row;
-    if (same && (drop.at === from.at || drop.at === from.at + 1)) return rows;
-    if (!same && rows[drop.row]!.length >= MOST_IN_ROW) return rows;
-    next[drop.row]!.splice(same && drop.at > from.at ? drop.at - 1 : drop.at, 0, room);
+/** The walls of a room that run in one line with a wall of another room. */
+export function guides(rects: Rects, name: string): Guide[] {
+  const me = rects[name]!, out: Guide[] = [];
+  for (const [at, long, other, across] of [["x", "w", "y", "h"], ["y", "h", "x", "w"]] as const) for (const edge of [me[at], me[at] + me[long]]) {
+    const same = others(rects, name).filter((o) => Math.abs(o[at] - edge) < 1e-3 || Math.abs(o[at] + o[long] - edge) < 1e-3);
+    if (!same.length) continue;
+    const from = Math.min(...[me, ...same].map((r) => r[other])), to = Math.max(...[me, ...same].map((r) => r[other] + r[across]));
+    out.push(at === "x" ? { x1: edge, x2: edge, y1: from, y2: to } : { y1: edge, y2: edge, x1: from, x2: to });
   }
-  return next.filter((row) => row.length);
+  return out;
 }
 
-export type Way = "left" | "right" | "back" | "front";
-/** One step with a button: past its neighbour, or into the next row, or a row of its own at the edge. */
-export function step(rows: Rows, name: string, way: Way): Rows {
-  const { row, at } = spotIn(rows, name);
-  if (row < 0) return rows;
-  if (way === "left") return at ? moveTo(rows, name, { row, at: at - 1 }) : rows;
-  if (way === "right") return at < rows[row]!.length - 1 ? moveTo(rows, name, { row, at: at + 2 }) : rows;
-  const to = way === "back" ? row + 1 : row - 1;
-  const other = rows[to];
-  if (!other) return moveTo(rows, name, { between: way === "back" ? rows.length : 0 });
-  if (other.length >= MOST_IN_ROW) return moveTo(rows, name, { between: way === "back" ? to + 1 : to });
-  return moveTo(rows, name, { row: to, at: Math.round((at / rows[row]!.length) * other.length) });
+/** Two rooms trade places. Where both sizes are only estimates they trade those too, so the floor stays closed. Null when they can't. */
+export function swap(rects: Rects, a: string, b: string, sizes: Floor["sizes"]): Rects | null {
+  const A = rects[a]!, B = rects[b]!, put = (r: Box, kind: Box["kind"]): Box => ({ x: r.x, y: r.y, w: r.w, h: r.h, ...(kind && { kind }) });
+  if (sizes[a]?.from === "usual" && sizes[b]?.from === "usual") return { ...rects, [a]: put(B, A.kind), [b]: put(A, B.kind) };
+  const { [a]: _a, [b]: _b, ...rest } = rects;
+  const first = landing({ ...rest, [a]: A }, a, B);
+  const next = first && landing({ ...rest, [a]: first, [b]: B }, b, A);
+  return next && { ...rects, [a]: first, [b]: next };
 }
-export const change = (rows: Rows, name: string, part: Partial<PlacedRoom>): Rows => rows.map((row) => row.map((r) => (r.name === name ? { ...r, ...part } : r)));
+
+/** Moves one wall of a room out (or in, with less than nothing). Rooms in its way are pushed along and rooms on that wall come with it, all at their own size. */
+export function resize(rects: Rects, name: string, side: Side, by: number): Rects {
+  const [at, long] = side === "left" || side === "right" ? (["x", "w"] as const) : (["y", "h"] as const);
+  // Every side is worked out as if it were the far one.
+  const turned = (all: Rects): Rects => (side === "right" || side === "front" ? all : Object.fromEntries(Object.entries(all).map(([n, r]) => [n, { ...r, [at]: -r[at] - r[long] }])));
+  const out = turned(Object.fromEntries(Object.entries(rects).map(([n, r]) => [n, { ...r }])));
+  const me = out[name]!, end = me[at] + me[long], long_ = Math.min(LONGEST, Math.max(Math.min(LEAST, me[long]), me[long] + by)), moved = long_ - me[long];
+  if (moved < 0) {
+    const pulled = new Set<string>(), edge = [[me, end] as const];
+    for (const [r, wall] of edge) for (const [n, o] of Object.entries(out)) if (n !== name && !pulled.has(n) && Math.abs(o[at] - wall) < HAIR && shared(r, o) > HAIR) { pulled.add(n); edge.push([o, o[at] + o[long]]); }
+    const next: Rects = Object.fromEntries(Object.entries(out).map(([n, o]) => [n, n === name ? { ...o, [long]: long_ } : pulled.has(n) ? { ...o, [at]: o[at] + moved } : o]));
+    const all = Object.values(next);
+    return turned(all.some((a, i) => all.slice(i + 1).some((b) => clash(a, b))) ? { ...out, [name]: { ...me, [long]: long_ } } : next);
+  }
+  me[long] = long_;
+  const queue = [name];
+  for (const n of queue) for (const [m, o] of Object.entries(out)) if (m !== n && clash(out[n]!, o)) { o[at] = out[n]![at] + out[n]![long]; queue.push(m); }
+  return turned(out);
+}
+
+/** How far a wall moves: to the line of another wall when that is close, or else to a round length. */
+export function wallStep(rects: Rects, name: string, side: Side, by: number, grid: number): number {
+  const me = rects[name]!, [at, long] = side === "left" || side === "right" ? (["x", "w"] as const) : (["y", "h"] as const);
+  const far = side === "right" || side === "front", sign = far ? 1 : -1, edge = far ? me[at] + me[long] : me[at];
+  const near = others(rects, name).flatMap((o) => [o[at], o[at] + o[long]]).map((v) => (v - edge) * sign).filter((d) => Math.abs(d - by) < LINES_UP / 2 && Math.abs(d) > HAIR).sort((a, b) => Math.abs(a - by) - Math.abs(b - by))[0];
+  return near ?? Math.round((me[long] + by) / grid) * grid - me[long];
+}
+
+/** One step with a button: past the room on that side, or further out along the floor. Gives the same floor back when there is nowhere to go. */
+export function nudge(rects: Rects, name: string, side: Side, sizes: Floor["sizes"]): Rects {
+  const me = rects[name]!, far = side === "right" || side === "front", [at, long] = side === "left" || side === "right" ? (["x", "w"] as const) : (["y", "h"] as const);
+  const beside = Object.entries(rects).filter(([n, o]) => n !== name && shared(me, o) > HAIR && Math.abs(far ? o[at] - me[at] - me[long] : o[at] + o[long] - me[at]) < HAIR).sort(([, a], [, b]) => shared(me, b) - shared(me, a))[0];
+  if (beside) return swap(rects, name, beside[0], sizes) ?? rects;
+  const to = landing(rects, name, { x: me.x, y: me.y, [at]: me[at] + (far ? 1 : -1) });
+  return to && Math.hypot(to.x - me.x, to.y - me.y) > 0.01 ? { ...rects, [name]: to } : rects;
+}
+
+export const placesOf = (rects: Rects): Rows => Object.entries(rects).map(([name, { kind, x, y, w, h }]) => [{ name, kind: kind ?? roomKind(name), size: "m", at: { x, y, w, h } }]);

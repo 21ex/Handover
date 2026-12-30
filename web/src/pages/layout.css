@@ -4,16 +4,29 @@
   .lay-stage { place-items: stretch; touch-action: none; cursor: grab; }
   .lay-stage .f-map { touch-action: none; }
   .lay-stage[data-carry] { cursor: grabbing; }
-  .lay-line { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .lay-line line { stroke: var(--pick); stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 10px var(--pick)); animation: lay-glow 700ms ease-in-out infinite alternate; }
-  @keyframes lay-glow { from { opacity: .65; } }
-  .lay-chip { position: absolute; z-index: 4; left: 0; top: 0; padding: 8px 16px; border-radius: var(--r-full); background: var(--pick); color: var(--on-pick); font: var(--t-tile); font-style: normal; white-space: nowrap; box-shadow: var(--lift); pointer-events: none; }
+  .lay-over, .lay-over > svg { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .lay-spot { fill: none; stroke: var(--pick); stroke-width: 2.5; stroke-linejoin: round; }
+  .lay-over[data-ghost] .lay-spot { fill: color-mix(in srgb, var(--pick) 34%, transparent); stroke-width: 3; }
+  .lay-guides { fill: none; stroke: var(--pick); stroke-width: 2; stroke-dasharray: 5 6; stroke-linecap: round; filter: drop-shadow(0 0 5px var(--pick)); }
+  .lay-over rect { fill: var(--pick); }
+  .lay-over text { fill: var(--on-pick); font: 700 .8125rem/1 var(--font); font-variant-numeric: tabular-nums; }
+  /* A handle is small to see and big to touch. */
+  .lay-wall { position: absolute; z-index: 4; left: -22px; top: -22px; display: grid; place-items: center; width: 44px; height: 44px; pointer-events: auto; touch-action: none; cursor: ew-resize; }
+  .lay-grip { position: absolute; z-index: 4; left: 0; top: 0; }
+  .lay-grip b { display: grid; place-items: center; width: 38px; height: 38px; translate: -50% -50%; border-radius: 50%; background: var(--pick); color: var(--on-pick); box-shadow: var(--lift); }
+  .lay-grip .g-i { width: 22px; height: 22px; }
+  .lay-hint { position: absolute; z-index: 3; left: 50%; top: 6px; translate: -50% 0; display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; border-radius: var(--r-full); background: var(--pick); color: var(--on-pick); font: var(--t-tile); white-space: nowrap; pointer-events: none; }
+  .lay-hint .g-i { width: 20px; height: 20px; }
+  .lay-say { color: var(--ink-2); font: var(--t-tag); }
+  .lay-wall:is([data-wall="back"], [data-wall="front"]) { cursor: ns-resize; }
+  .lay-wall b { width: 18px; height: 18px; border: 3px solid var(--pick); border-radius: 50%; background: var(--on-pick); box-shadow: var(--lift); transition: scale 140ms ease-out; }
+  .lay-wall:is(:hover, [data-on]) b { scale: 1.35; }
 
   .lay-names { display: flex; gap: 8px; margin: var(--s-4) calc(0px - var(--pad)) 0; padding: 0 var(--pad); overflow-x: auto; scrollbar-width: none; }
   .lay-names button { flex: none; display: grid; align-content: center; justify-items: start; min-height: 56px; padding: 0 18px; border-radius: 20px; background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); font: var(--t-tile); white-space: nowrap; }
   .lay-names span { color: var(--ink-2); font: var(--t-tag); font-variant-numeric: tabular-nums; }
   .lay .f-room[aria-current]:not(:focus-visible) { opacity: 0; }   /* its measures and the panel's title say it */
-  .lay-stage[data-carry] .f-room { opacity: .75; }
+  .lay-stage[data-carry] .f-room { opacity: .85; }
 
   /* One tool at a time. They are equally tall on a phone, so the floor stays still between them. */
   .lay-tools { display: grid; align-content: start; gap: 10px; margin-top: var(--s-3); min-width: 0; min-height: 168px; }
@@ -29,7 +42,7 @@
   .lay-kinds button { flex: none; display: grid; justify-items: center; gap: 2px; width: 96px; padding: 6px 4px 9px; border-radius: var(--r-tile); background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); font: var(--t-tag); }
   .lay-kinds button > span { display: block; width: 84px; height: 66px; }
   .lay-ways { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .lay-ways button { display: grid; place-items: center; min-height: 60px; border-radius: 20px; background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); }
+  .lay-ways button { display: grid; place-items: center; align-content: center; gap: 2px; min-height: 64px; font: var(--t-tag); border-radius: 20px; background: var(--glass-press); box-shadow: var(--flat-edge); color: var(--ink); }
   .lay-ways button[aria-disabled] { opacity: .35; cursor: default; }
   .lay-ways i { display: block; }
   .lay-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -39,10 +52,6 @@
   .lay-side button { display: grid; place-items: center; height: 100%; color: var(--ink); }
   .lay-side label { display: grid; justify-items: center; min-width: 0; font: var(--t-rating-word); color: var(--ink-2); }
   .lay-side input { width: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 600 1.0625rem/1.5rem var(--font); font-variant-numeric: tabular-nums; text-align: center; }
-  .lay-ruler { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .lay-ruler path { fill: none; stroke: var(--pick); stroke-width: 2.5; stroke-linecap: round; }
-  .lay-ruler rect { fill: var(--pick); }
-  .lay-ruler text { fill: var(--on-pick); font: 700 .8125rem/1 var(--font); font-variant-numeric: tabular-nums; }
   .d-plan[data-reading]::after { content: ""; position: absolute; inset: 0 0 auto; height: 34%; background: linear-gradient(transparent, rgb(120 190 255 / .45)); border-bottom: 3px solid var(--pick); animation: lay-read 1.9s ease-in-out infinite alternate; pointer-events: none; }
   @keyframes lay-read { from { translate: 0 -100%; } to { translate: 0 194%; } }
   @media (prefers-reduced-motion: reduce) { .d-plan[data-reading]::after { animation: none; translate: 0 100%; } }
