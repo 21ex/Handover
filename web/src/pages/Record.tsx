@@ -43,7 +43,7 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
   return (
     <Screen
       className="rec" title={`Move-in · ${nameOf(inspection)}`}
-      top={<TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} right={<RoundButton name="More" icon="more" onPress={() => setOpen({ what: "menu" })} />} />}
+      top={<TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} title={nameOf(inspection)} right={<RoundButton name="More" icon="more" onPress={() => setOpen({ what: "menu" })} />} />}
       dock={<Dock>{go}</Dock>}
       sideName="Rooms"
       side={

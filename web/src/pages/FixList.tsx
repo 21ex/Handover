@@ -57,7 +57,7 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
   const close = () => setOpen(null);
   const at = `/i/${inspection.id}`;
 
-  const top = <TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`${at}/walk`} />} right={<RoundButton name="More" icon="more" onPress={() => setOpen({ what: "menu" })} />} />;
+  const top = <TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`${at}/walk`} />} title={nameOf(inspection)} right={<RoundButton name="More" icon="more" onPress={() => setOpen({ what: "menu" })} />} />;
   const menu = open?.what === "menu" && <MenuSheet inspection={inspection} current="fix" onClose={close} />;
   const title = `Fix list · ${nameOf(inspection)}`;
 

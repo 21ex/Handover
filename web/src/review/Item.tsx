@@ -62,8 +62,8 @@ export function ItemView(p: ItemProps) {
   );
 }
 
-/** The name, and one line: what was written at move-out. Both notes in full are one press away. */
-function Words({ inspection, item, say, chosen, slow, cleared, onAi, onNotes, finished }: ItemProps & { finished: boolean }) {
+/** The name, and one line: what was written at move-out. A desk has room for the move-in note too. Both in full are one press away. */
+function Words({ inspection, item, say, chosen, slow, cleared, wide, onAi, onNotes, finished }: ItemProps & { finished: boolean }) {
   const line = lineOf({ say, chosen, slow }, finished);
   const written = item.moveOut.note.trim() || item.moveOut.notCheckedReason.trim();
   const before = item.moveIn.note.trim();
@@ -77,6 +77,7 @@ function Words({ inspection, item, say, chosen, slow, cleared, onAi, onNotes, fi
         {!none && line && <span className="rv-ai" data-busy={say.state === "waiting" && !slow && !chosen ? true : undefined}><AiTag onPress={onAi}>{line.live || line.under ? <><span className="sr-only">{line.text} {line.under}</span><span aria-hidden>Why?</span></> : line.text}</AiTag></span>}
       </header>
       <div className="g-line">{none && <p className="rv-none">{none}</p>}<button type="button" className="rv-note" aria-haspopup="dialog" aria-label={`Both notes. ${said}`} onClick={onNotes} dir="auto">{said}</button></div>
+      {wide && written && before && <p className="rv-was" dir="auto">Move-in: {before}</p>}
       {cleared && !chosen && <p className="rv-cleared" role="status">{cleared}</p>}
     </div>
   );

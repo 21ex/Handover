@@ -53,6 +53,8 @@
   .rv-note { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .g-line .rv-note { margin: 0; padding: 0; }
   .rv-note::after { content: ""; position: absolute; inset: 58px 0 auto; height: 48px; }
+  .rv-ai button { min-width: 48px; justify-content: flex-end; }
+  .rv-was { margin-top: 4px; color: var(--ink-2); font: var(--t-small); }
   .rv-cleared { margin-top: 6px; font: var(--t-small); }
 
   /* ---------------------------------------------------------------- the labels, and the way on */
