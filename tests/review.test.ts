@@ -148,8 +148,8 @@ describe("the last screen", () => {
 
   it("says all done only when every item was looked at", () => {
     expect(words([decided(item(5, 2), "wear"), decided(item(4, 1), "damage"), item(4, 4)])).toBe("All done. 2 changes, 1 unsafe");
-    expect(words([decided(item(5, 2), "wear"), item(4, null, { name: "Railing" })])).toBe("All decided. 1 change. Not checked: Railing (Hall)");
-    expect(words([decided(item(5, 2), "wear"), ...locked])).toBe("All decided. 1 change. Not checked: 20 items");
+    expect(words([decided(item(5, 2), "wear"), item(4, null, { name: "Railing" })])).toBe("All decided. Not checked: Railing (Hall)");
+    expect(words([decided(item(5, 2), "wear"), ...locked])).toBe("All decided. Not checked: 20 items");
     expect(end([decided(item(5, 2), "wear"), item(4, "todo")])).toMatchObject({ title: "1 left to walk", lines: ["1 change"], go: "walk" });
     expect(end([item(4, "todo"), item(4, "todo")])).toMatchObject({ title: "Nothing walked yet", go: "walk" });
   });
