@@ -37,9 +37,9 @@ export function useAskAgain(inspectionId: string, itemId: string) {
 /**
  * Everything What changed does, with nothing about how it looks: the open item and its address, choices, Undo, reasons, keys,
  * the pause after a change, live updates and announcements. The layout needs data-rv-list around the list, data-rv-item around
- * the open item, id="rv-name" on its heading, and id="row-<item id>" or .k-row[aria-current] on rows, so focus and keys find them.
+ * the open item, id="rv-name" on its heading, and aria-current on the open row, so focus and keys find them.
  */
-export function useReview({ inspection, itemId, phone }: { inspection: Inspection; itemId: string; phone: boolean }) {
+export function useReview({ inspection, itemId, wide }: { inspection: Inspection; itemId: string; wide: boolean }) {
   const { id, items } = inspection;
   const ai = useHealth()?.ai ?? null;
   const finished = Boolean(inspection.finishedAt);
@@ -56,7 +56,7 @@ export function useReview({ inspection, itemId, phone }: { inspection: Inspectio
   }, [inspection, itemId]);
   const order = useMemo(() => orderOf(groups), [groups]);
   const named = items.find((i) => i.id === itemId);
-  const item = named ?? (phone ? null : firstToOpen(order));
+  const item = named ?? firstToOpen(order);
   const openId = item?.id ?? "";
 
   // Every open item has its own address, so a reload or a link opens the same one.
@@ -64,31 +64,17 @@ export function useReview({ inspection, itemId, phone }: { inspection: Inspectio
 
   const focusNext = useRef<"heading" | "row" | "">("");
   const moved = useRef(itemId !== ""); // someone has gone to an item, so keys may label it
-  const cameFromList = useRef(false);
   const open = useCallback((to: Item, focus: "heading" | "row" = "heading") => {
     moved.current = true;
     const path = reviewPath(id, to.id);
     if (location.pathname === path) return void place(focus);
     focusNext.current = focus;
-    const fromList = phone && !location.pathname.endsWith(to.id) && location.pathname === reviewPath(id);
-    if (fromList) cameFromList.current = true;
-    goTo(path, { replace: !fromList, keepScroll: !phone });
-  }, [id, phone]);
+    goTo(path, { replace: true, keepScroll: true }); // so Back leaves the page instead of walking through every item
+  }, [id]);
   useLayoutEffect(() => {
     if (focusNext.current) place(focusNext.current);
     focusNext.current = "";
   }, [openId]);
-
-  // Back on the phone's list, on the row it was left from.
-  const lastOpen = useRef("");
-  useLayoutEffect(() => {
-    if (openId) return void (lastOpen.current = openId);
-    if (!phone || !lastOpen.current) return;
-    const row = document.getElementById(`row-${lastOpen.current}`);
-    row?.scrollIntoView({ block: "center" });
-    row?.focus({ preventScroll: true });
-  }, [openId, phone]);
-  const toList = () => { if (cameFromList.current) { cameFromList.current = false; history.back(); } else goTo(reviewPath(id), { replace: true }); };
 
   useEffect(() => { document.title = `${item ? `${item.name}, ` : ""}What changed · ${inspection.unit || "Handover"}`; return () => { document.title = "Handover"; }; }, [item?.name, inspection.unit]);
 
@@ -154,7 +140,7 @@ export function useReview({ inspection, itemId, phone }: { inspection: Inspectio
     uncleared(i.id);
     const say = sayFor(i, ai);
     // A different label than AI's asks for a reason, with the cursor in the box. It stays optional.
-    if (say.state === "agree" && say.label !== label && !phone) setReasonFor({ itemId: i.id, focus: performance.now() });
+    if (say.state === "agree" && say.label !== label && wide) setReasonFor({ itemId: i.id, focus: performance.now() });
     void save(i, { label, note: reasonShown(typedNow.current[i.id], had?.note).trim() }, (now) => savedWords(i, label, now));
   };
 
@@ -219,23 +205,24 @@ export function useReview({ inspection, itemId, phone }: { inspection: Inspectio
     else if (say?.state === "failed") tell(`No suggestion for ${item.name} this time.`);
   }, [openId, say?.state]);
 
-  /* ---- The fourth cell, and presses that come too soon ---- */
+  /* ---- The way on, and presses that come too soon ---- */
 
   const ask = useAskAgain(id, openId);
   const slow = useAfter(item ? Date.parse(item.updatedAt) + 45_000 - Date.now() : 0, say?.state === "waiting", openId);
   const chosen = item && chosenFor(item);
-  const cell = item && say && goFor({ inspection, order, item, say, chosen: chosen !== null, failed: !finished && saving.get(openId)?.state === "failed", finished, aiReady: ai?.ready === true, slow });
+  const way = item && say && goFor({ inspection, order, item, say, chosen: chosen !== null, failed: !finished && saving.get(openId)?.state === "failed", finished, aiReady: ai?.ready === true, slow });
   const changedAt = useRef(0);
-  useLayoutEffect(() => { changedAt.current = performance.now(); }, [openId, cell?.kind, cell?.title]);
+  useLayoutEffect(() => { changedAt.current = performance.now(); }, [openId, way?.kind, way?.title]);
   const inTime = (press: () => void) => { if (!tooSoon(changedAt.current, performance.now())) press(); };
 
+  const end = () => { focusNext.current = "heading"; goTo(reviewPath(id), { replace: true, keepScroll: true }); };
   const press = () => inTime(() => {
-    if (!item || !cell) return;
-    if (cell.kind === "agree") choose(item, cell.label);
-    else if (cell.kind === "nothing") choose(item, null);
-    else if (cell.kind === "ask-again") ask.ask();
-    else if (cell.kind === "save-again") retry(item);
-    else if (cell.kind === "next") cell.to === "item" ? open(cell.item!) : goTo(cell.to === "report" ? `/i/${id}/report` : `/i/${id}/walk`);
+    if (!item || !way) return;
+    if (way.kind === "agree") choose(item, way.label);
+    else if (way.kind === "nothing") choose(item, null);
+    else if (way.kind === "ask-again") ask.ask();
+    else if (way.kind === "save-again") retry(item);
+    else if (way.kind === "next") way.to === "item" ? open(way.item) : end();
   });
   const retry = (i: Item) => {
     const want = saves.get(i.id)?.want;
@@ -266,11 +253,11 @@ export function useReview({ inspection, itemId, phone }: { inspection: Inspectio
         return tell(`${item.name} is open. Press the key again to use it here.`, { show: true });
       }
       if ("go" in means) {
-        if (cell?.kind === "wait") tell("There is no suggestion to agree with here. Press 1, 2 or 3 to choose.", { show: true });
-        else if (cell?.kind === "nothing") tell("AI picked no label here. Press 1, 2, 3, or 0 for nothing new.", { show: true });
+        if (way?.kind === "wait") tell("There is no suggestion to agree with here. Press 1, 2 or 3 to choose.", { show: true });
+        else if (way?.kind === "nothing") tell("AI picked no label here. Press 1, 2, 3, or 0 for nothing new.", { show: true });
         else press();
       } else if ("nothing" in means) {
-        if (cell?.kind === "nothing" || (say && canBeNothing(item))) inTime(() => choose(item, null));
+        if (way?.kind === "nothing" || (say && canBeNothing(item))) inTime(() => choose(item, null));
         else tell("This item got worse, so it needs one of the three labels.", { show: true });
       } else if (say?.state !== "none" || item.decision) inTime(() => choose(item, means.label));
     };
@@ -283,13 +270,13 @@ export function useReview({ inspection, itemId, phone }: { inspection: Inspectio
   useEffect(() => { for (const p of [following?.moveIn.photos[0], following?.moveOut.photos[0]]) if (p) new Image().src = photoUrl(p); }, [following?.id]);
 
   return {
-    ai, finished, groups, order, item, openId, open, toList, saving, choiceOf, chosen, say, slow, cell, press, retry, choose, undo, inTime,
+    ai, finished, groups, order, item, openId, open, saving, choiceOf, chosen, say, slow, way, press, retry, choose, undo, inTime,
     typed, typeReason, saveReason, reasonFor, setReasonFor, cleared, done, ask, photo, setPhoto, touched: () => { moved.current = true; },
   };
 }
 
 /** Puts the focus on the open item's name, or on its row, without moving the page. */
 function place(where: "heading" | "row") {
-  const at = where === "row" ? document.querySelector<HTMLElement>(".k-row[aria-current]") : document.getElementById("rv-name");
+  const at = where === "row" ? document.querySelector<HTMLElement>("[data-rv-list] [aria-current]") : document.getElementById("rv-name");
   at?.focus({ preventScroll: true });
 }

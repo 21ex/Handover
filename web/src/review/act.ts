@@ -1,18 +1,17 @@
 import { canFinish, changeOf, isDecided, needsDecision, questionFor, summarize } from "../../../shared/compare.ts";
 import { labelName, type Inspection, type Item, type Label } from "../../../shared/types.ts";
-import { fromTo } from "../desk/format.ts";
 import { nextUndecided } from "./order.ts";
 import type { Say } from "./suggest.ts";
-import { n, nothingNew } from "./words.ts";
+import { nothingNew } from "./words.ts";
 
-/* ---- The fourth cell: one place, one meaning at a time ---- */
+/* ---- The way on: what Enter does, and what the gold button says once there is a choice ---- */
 
+/** `title` is what it is called. `short` is what a button shows, because the name of the next item is a tap away. */
 export type Go =
-  | { kind: "agree"; label: Label; title: string; under: string }
-  | { kind: "nothing"; title: string; under: string }
-  | { kind: "save-again" | "ask-again"; title: string; under: string }
-  | { kind: "next"; to: "item" | "walk" | "report"; item?: Item; title: string; under: string }
-  | { kind: "wait"; title: string; under: string };
+  | { kind: "agree"; label: Label; title: string }
+  | { kind: "nothing" | "save-again" | "ask-again" | "wait"; title: string }
+  | { kind: "next"; to: "item"; item: Item; title: string; short: string }
+  | { kind: "next"; to: "end"; title: string; short: string };
 
 export interface Now {
   inspection: Inspection;
@@ -29,22 +28,22 @@ export interface Now {
 }
 
 export function goFor({ inspection, order, item, say, chosen, failed, finished, aiReady, slow }: Now): Go {
-  if (failed) return { kind: "save-again", title: "Not saved. Try again", under: "Your choice is still here" };
+  if (failed) return { kind: "save-again", title: "Try again" };
   if (finished) return onward(inspection, order[order.findIndex((i) => i.id === item.id) + 1] ?? null);
   if (chosen || !needsDecision(item)) return onward(inspection, nextUndecided(order, item.id));
-  if (say.state === "agree") return { kind: "agree", label: say.label, title: `Agree: ${labelName(say.label).toLowerCase()}`, under: "Makes it your choice" };
-  if (canBeNothing(item)) return { kind: "nothing", title: nothingNew, under: "The mark was there at move-in" };
-  if (aiReady && (say.state === "failed" || (say.state === "waiting" && slow))) return { kind: "ask-again", title: "Ask again", under: "For a suggestion on this item" };
-  return { kind: "wait", title: "Choose a label", under: "Then Next shows here" };
+  if (say.state === "agree") return { kind: "agree", label: say.label, title: `Agree: ${labelName(say.label).toLowerCase()}` };
+  if (canBeNothing(item)) return { kind: "nothing", title: nothingNew };
+  if (aiReady && (say.state === "failed" || (say.state === "waiting" && slow))) return { kind: "ask-again", title: "Ask again" };
+  return { kind: "wait", title: "Choose a label" };
 }
 
+/** The next item, or the last screen. That one says what is left, so it is never called done before it is. */
 function onward(inspection: Inspection, item: Item | null): Go {
-  if (item) return { kind: "next", to: "item", item, title: `Next: ${item.name}`, under: `${item.room}, ${fromTo(item)}` };
-  const s = summarize(inspection.items);
-  if (inspection.finishedAt || canFinish(inspection).ok) return { kind: "next", to: "report", title: "Go to the report", under: s.toDecide ? `${s.decided} of ${s.toDecide} decided` : "Every item is entered" };
-  const left = s.total - s.entered;
-  // The last label may still be on its way to the server, so there may be nothing left to walk either.
-  return left > 0 ? { kind: "next", to: "walk", title: "Finish the walk", under: `${n(left, "item")} not walked yet` } : { kind: "wait", title: "Saving", under: "Then the report opens from here" };
+  if (item) return { kind: "next", to: "item", item, title: `Next: ${item.name}`, short: "Next" };
+  if (inspection.finishedAt || canFinish(inspection).ok) return { kind: "next", to: "end", title: "Done", short: "Done" };
+  const { total, entered } = summarize(inspection.items);
+  // The last label may still be on its way to the server, and until it is there nothing is done.
+  return entered < total ? { kind: "next", to: "end", title: "What’s left", short: "What’s left" } : { kind: "wait", title: "Saving" };
 }
 
 /** A mark can turn out to be old. An item whose rating fell always needs one of the three labels. */
@@ -53,7 +52,7 @@ export const canBeNothing = (item: Item) => questionFor(item) === "new_mark" && 
 /* ---- Presses that come too soon ---- */
 
 export const GUARD_MS = 500;
-/** After the item or the fourth cell changes, a press was meant for what was there before. */
+/** After the item or the way on changes, a press was meant for what was there before. */
 export const tooSoon = (changedAt: number, now: number) => now - changedAt < GUARD_MS;
 
 /* ---- Keys ---- */
