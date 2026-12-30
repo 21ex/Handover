@@ -37,7 +37,7 @@ function Gallery({ inspection }: { inspection: Inspection }) {
   const step = (by: number) => { const to = looked[at + by]; return to ? () => setOpen({ id: to.id, when: "moveOut" as When }) : undefined; };
 
   return (
-    <DashPage title="Photos" name={`Photos · ${inspection.unit}`} inspection={inspection} line={`${countPhotos(inspection.items)} photos of ${inspection.items.length} items`}>
+    <DashPage title="Photos" todo="Add photos, and compare move-in with move-out." name={`Photos · ${inspection.unit}`} inspection={inspection} line={`${countPhotos(inspection.items)} photos of ${inspection.items.length} items`}>
       {!done && <AddPhotos inspection={inspection} />}
       <div className="d-tools">
         <SearchBox value={text} onChange={setText} name="Search photos" />

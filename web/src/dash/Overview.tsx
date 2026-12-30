@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { fixList, summarize } from "../../../shared/compare.ts";
+import { summarize } from "../../../shared/compare.ts";
 import { legendOf, marksOf, nameOfMark } from "../../../shared/map.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { day } from "../desk/format.ts";
@@ -8,10 +8,11 @@ import { Dot, FloorMap } from "../floor/FloorMap.tsx";
 import { Glyph, tell, UnsafeTag, useDesk, WaitScreen } from "../kit/index.tsx";
 import { nameOf, roomsOf } from "../pages/Home.tsx";
 import { go } from "../router.ts";
+import { nextStep, Steps } from "../steps.tsx";
 import { actions, useInspection } from "../store.ts";
 import { Link } from "../ui.tsx";
 import { Bars, barsTable, ChartCard, kindsIn, RatingColumns } from "./charts.tsx";
-import { byRating, byRoom, byTrade, countPhotos } from "./data.ts";
+import { byRating, byRoom, byTrade } from "./data.ts";
 import { Inspector } from "./Inspector.tsx";
 import { PlanPicture, PlanSheet } from "./Plan.tsx";
 import { DashPage } from "./Shell.tsx";
@@ -54,7 +55,7 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
 
   return (
     <DashPage
-      title={nameOf(inspection)} inspection={inspection} line={dates}
+      title={nameOf(inspection)} inspection={inspection} line={dates} todo={inspection.finishedAt ? "All four steps are done." : "Follow the four steps. The bright one is next."}
       actions={<>
         <button type="button" className="d-btn" aria-haspopup="dialog" onClick={() => setPlanning(true)}><Glyph name="map" />{plan ? "Floor plan" : "Add a floor plan"}</button>
         <NextStep inspection={inspection} />
@@ -113,32 +114,6 @@ function Apartment({ inspection, itemId, stale }: { inspection: Inspection; item
 
 /** The one main button: whatever this apartment is waiting for. */
 function NextStep({ inspection }: { inspection: Inspection }) {
-  const s = summarize(inspection.items);
-  const at = `/i/${inspection.id}`;
-  const [to, words] = inspection.finishedAt ? [`${at}/report`, "Open the report"] : s.entered < s.total ? [`${at}/walk`, s.entered ? "Carry on with the walk" : "Start the walk"] : s.decided < s.toDecide ? [`${at}/review`, "Decide what changed"] : [`${at}/report`, "Finish the report"];
-  return <Link to={to} className="d-btn main">{words}<Glyph name="forward" /></Link>;
-}
-
-/** How far this apartment is, from the walk to the report. Each one leads there. */
-function Steps({ inspection }: { inspection: Inspection }) {
-  const s = summarize(inspection.items);
-  const at = `/i/${inspection.id}`;
-  const jobs = fixList(inspection.items).length;
-  const steps = [
-    { to: `${at}/walk`, name: "Checked", n: s.entered, of: s.total, unit: "items" },
-    { to: `${at}/review`, name: "Decided", n: s.decided, of: s.toDecide, unit: "changes" },
-    { to: `${at}/photos`, name: "Photos", n: countPhotos(inspection.items) },
-    { to: `${at}/fix`, name: "To fix", n: jobs, unsafe: s.unsafe },
-  ];
-  return (
-    <ul className="d-tiles">
-      {steps.map((t) => (
-        <li key={t.name}><Link to={t.to} className="d-card d-tile">
-          <span>{t.name}</span>
-          <b>{t.n}{t.of !== undefined && <small> of {t.of} {t.unit}</small>}{t.unsafe ? <small className="d-unsafe">{t.unsafe} unsafe</small> : null}</b>
-          {t.of !== undefined && <i className="d-meter" aria-hidden><i style={{ scale: `${t.of ? t.n / t.of : 0} 1` }} /></i>}
-        </Link></li>
-      ))}
-    </ul>
-  );
+  const step = nextStep(inspection);
+  return <Link to={step.to} className="d-btn main">{step.name}<Glyph name="forward" /></Link>;
 }

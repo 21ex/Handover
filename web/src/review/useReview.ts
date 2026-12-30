@@ -5,6 +5,7 @@ import { fromTo, plainError } from "../desk/format.ts";
 import { useAct, useHealth } from "../desk/Page.tsx";
 import { tell } from "../kit/index.tsx";
 import { go as goTo, reviewPath } from "../router.ts";
+import { STEPS } from "../steps.tsx";
 import { actions, photoUrl } from "../store.ts";
 import { canBeNothing, goFor, keyMeans, savedWords, tooSoon, whereIs } from "./act.ts";
 import { isUnsaved, keep, reasonShown } from "./kept.ts";
@@ -76,7 +77,7 @@ export function useReview({ inspection, itemId, wide }: { inspection: Inspection
     focusNext.current = "";
   }, [openId]);
 
-  useEffect(() => { document.title = `${item ? `${item.name}, ` : ""}What changed · ${inspection.unit || "Handover"}`; return () => { document.title = "Handover"; }; }, [item?.name, inspection.unit]);
+  useEffect(() => { document.title = `${item ? `${item.name}, ` : ""}${STEPS.review} · ${inspection.unit || "Handover"}`; return () => { document.title = "Handover"; }; }, [item?.name, inspection.unit]);
 
   /* ---- Labels and reasons ---- */
 

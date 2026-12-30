@@ -39,7 +39,7 @@ function Part({ name, inspection }: { name: string; inspection: Inspection }) {
     <Screen
       top={<TopBar left={back} right={more} />}
       side={name === "building" ? <h2>Beside it</h2> : undefined}
-      dock={<Dock><RoundButton big name="Talk" icon="mic" /><GoButton onPress={() => setLit(lit + 1)}>{ROOMS[lit] ?? "See what changed"}</GoButton></Dock>}
+      dock={<Dock><RoundButton big name="Talk" icon="mic" /><GoButton onPress={() => setLit(lit + 1)}>{ROOMS[lit] ?? "Decide what changed"}</GoButton></Dock>}
     >
       <div style={{ padding: "6px 24px 0" }}><p className="g-dim" style={{ font: "var(--t-body)" }}>Maple Court</p><h1 data-hero>Apartment 210</h1></div>
       <div style={{ padding: "14px 13px 0" }}><Building rooms={some(name === "many" ? 12 : 7, (i) => i < lit)} current={name === "many" ? "Kitchen 1" : ROOMS[lit]} names={name === "many"} fit={wide ? "calc(100dvh - 270px)" : undefined} onOpen={() => setLit(0)} /></div>
@@ -88,7 +88,7 @@ function Part({ name, inspection }: { name: string; inspection: Inspection }) {
     </Screen>
   );
   if (name === "done") return (
-    <Screen top={<TopBar />} dock={<Dock><RoundButton big name="Share" icon="share" /><GoButton icon={null}>Open the report</GoButton></Dock>}>
+    <Screen top={<TopBar />} dock={<Dock><RoundButton big name="Share" icon="share" /><GoButton icon={null}>Report</GoButton></Dock>}>
       <div style={{ textAlign: "center" }}><h1 data-hero>All done</h1><p className="g-dim" style={{ font: "var(--t-body)", marginTop: 4 }}>19 changes, 2 urgent</p></div>
       <div style={{ padding: "18px 34px 0" }}><Building rooms={some(7, () => true)} onOpen={() => {}} /></div>
     </Screen>

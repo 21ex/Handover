@@ -60,7 +60,7 @@ export default function Home(_: { id: string; room?: string }) {
         {first ? (
           <>
             <div className="g-stage home-dark"><FloorMap mini rooms={EMPTY} /></div>
-            <Panel title="What changed since move-in?" line={wide && "Drag a file here, or"}>{trouble}</Panel>
+            <Panel title="What changed since move-in?" line="Load your move-in record, or try the sample first.">{trouble}<GoButton quiet icon={null} busy={Boolean(file.loading)} onPress={() => void file.sample()}>Try the sample apartment</GoButton></Panel>
           </>
         ) : (
           <>
@@ -112,6 +112,12 @@ export function useLoadFile() {
       setLoading("");
     }
   };
+  const sample = async () => {
+    if (loading) return;
+    setProblem("");
+    setLoading("the sample");
+    try { go(`/i/${(await actions.loadSample()).id}`); } catch (e) { setProblem(plainError(e)); setLoading(""); }
+  };
   const holdsFile = (e: DragEvent) => e.dataTransfer.types.includes("Files");
   const move = (e: DragEvent, by: number) => {
     if (!holdsFile(e)) return;
@@ -131,7 +137,7 @@ export function useLoadFile() {
       void load(e.dataTransfer.files);
     },
   };
-  return { input, load, over, loading, problem, drop, choose: () => input.current?.click() };
+  return { input, load, sample, over, loading, problem, drop, choose: () => input.current?.click() };
 }
 
 const MOST_DOTS = 8;

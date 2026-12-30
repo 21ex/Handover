@@ -7,6 +7,7 @@ import { ageText, day, ratingText } from "../desk/format.ts";
 import { LostScreen, Problem, useAct, useHealth } from "../desk/Page.tsx";
 import { AddPhoto, PhotoViewer } from "../desk/Photos.tsx";
 import { Dock, Glyph, GoButton, MenuSheet, RatingBar, RatingDot, RoundButton, Screen, Sheet, SheetRow, tell, TopBar, WaitScreen } from "../kit/index.tsx";
+import { nextStep, STEPS } from "../steps.tsx";
 import { actions, photoUrl, useInspection } from "../store.ts";
 import { nameOf, PhoneAddress, phoneAddress, roomsOf } from "./Home.tsx";
 
@@ -22,11 +23,8 @@ const show = (id: string) => document.getElementById(id)?.scrollIntoView({ behav
 
 /** The way on, the same as on the apartment's own screen. */
 function wayOn(inspection: Inspection): { words: string; to: string } {
-  const s = summarize(inspection.items);
-  const at = `/i/${inspection.id}`;
-  if (s.entered === 0) return { words: "Start the walk", to: `${at}/walk` };
-  if (s.entered < s.total) return { words: "Carry on with the walk", to: `${at}/walk` };
-  return s.decided < s.toDecide ? { words: "See what changed", to: `${at}/review` } : { words: "Open the report", to: `${at}/report` };
+  const step = nextStep(inspection);
+  return { words: step.name, to: step.to };
 }
 
 function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; stale: string; health: Health | null }) {
@@ -43,7 +41,7 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
 
   return (
     <Screen
-      className="rec" title={`Move-in · ${nameOf(inspection)}`}
+      className="rec" title={`${STEPS.record} · ${nameOf(inspection)}`}
       top={<TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} title={nameOf(inspection)} right={<RoundButton name="Menu" icon="more" onPress={() => setOpen({ what: "menu" })} />} />}
       dock={<Dock>{go}</Dock>} light={lightOfAll(rooms)}
       sideName="Rooms"
@@ -55,7 +53,8 @@ function MoveInRecord({ inspection, stale, health }: { inspection: Inspection; s
       }
     >
       <header className="g-head">
-        <h1>Move-in</h1>
+        <h1>{STEPS.record}</h1>
+        <p>Look it over. Add anything that is missing.</p>
         <p>{facts}</p>
       </header>
       {stale && <p className="rec-line" role="status"><Glyph name="info" />{stale} What you see here may be out of date.</p>}

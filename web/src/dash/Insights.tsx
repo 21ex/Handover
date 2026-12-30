@@ -14,7 +14,7 @@ export default function Insights(_: { id: string; room?: string }) {
   }, [all]);
   const none = "Nothing checked yet.";
   return (
-    <DashPage title="Insights" line={all ? `${all.length} ${all.length === 1 ? "apartment" : "apartments"}` : undefined}>
+    <DashPage title="Insights" todo="See where problems come up most, in every apartment." line={all ? `${all.length} ${all.length === 1 ? "apartment" : "apartments"}` : undefined}>
       <Problem>{problem}</Problem>
       {all && (
         <div className="d-two">

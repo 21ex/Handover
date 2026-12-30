@@ -30,7 +30,7 @@ export function Leave({ inspection }: { inspection: Inspection }) {
     >
       <div className="w-lead">
         <h1>Before you leave</h1>
-        {!asks.length && !missed.length && <p>Nothing is missing</p>}
+        <p>{!asks.length && !missed.length ? "Nothing is missing." : "Check these while you are still in the apartment."}</p>
         {waiting > 0 && <p>{waiting} {plural(waiting, "change")} still to send. {signal ? "Keep this page open." : "They go by themselves when you have signal."}</p>}
       </div>
       {groups.map((g) => (

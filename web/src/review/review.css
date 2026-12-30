@@ -44,6 +44,8 @@
   .rv-words > header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
   .rv-words h1 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .rv-words h1 small { color: var(--ink-2); font: var(--t-body); }
+  .rv-where { color: var(--ink-2); font: var(--t-small-press); }
+  .rv-ask { margin-bottom: 14px; font: var(--t-press); }
   .rv-none { color: var(--ink); }
   .rv-ai { flex: none; }
   .rv-ai .g-ai { min-height: 48px; margin-block: -7px; }
@@ -56,7 +58,7 @@
   .rv-cleared { margin-top: 6px; font: var(--t-small); }
 
   /* ---------------------------------------------------------------- the labels, and the way on */
-  .rv-do { display: flex; flex-direction: column; margin-top: 26px; }
+  .rv-do { display: flex; flex-direction: column; margin-top: 14px; }
   .rv-tiles[data-four] { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .rv-tiles[data-four] .g-tiles { display: contents; }
   .rv-tiles[data-four] .g-tile { height: 52px; }

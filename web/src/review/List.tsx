@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { changeOf, needsDecision, summarize } from "../../../shared/compare.ts";
 import { labelName, type Inspection, type Item } from "../../../shared/types.ts";
 import { Glyph, Sheet } from "../kit/index.tsx";
+import { STEPS } from "../steps.tsx";
 import { foldedGroups, needsLabelGroups, type Group } from "./order.ts";
 import type { Choice } from "./useReview.ts";
 import { n, progressOf, ratingsLine } from "./words.ts";
@@ -69,7 +70,7 @@ export function List({ inspection, groups, openId, choiceOf, onOpen }: Props) {
   );
 }
 
-export const listTitle = (inspection: Inspection) => (summarize(inspection.items).toDecide ? progressOf(inspection.items).text : "What changed");
+export const listTitle = (inspection: Inspection) => (summarize(inspection.items).toDecide ? progressOf(inspection.items).text : STEPS.review);
 
 export const ListSheet = ({ onClose, onOpen, ...rest }: Props & { onClose: () => void }) => (
   <Sheet title={listTitle(rest.inspection)} onClose={onClose}>{(close) => <List {...rest} onOpen={(i) => { close(); onOpen(i); }} />}</Sheet>

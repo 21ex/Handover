@@ -2,6 +2,7 @@ import { useCallback, useId, useRef, type PointerEvent, type ReactNode } from "r
 import { canFinish, fixList, summarize } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { go } from "../router.ts";
+import { STEPS } from "../steps.tsx";
 import { useBackCloses, useModal } from "./focus.ts";
 import { Glyph, type GlyphName } from "./glyphs.tsx";
 
@@ -92,11 +93,12 @@ export function MenuSheet({ inspection, current, onClose, children }: { inspecti
   return (
     <Sheet title={inspection.unit} onClose={onClose}>
       <nav className="g-rows" aria-label="This apartment">
-        <SheetRow icon="record" to={`${at}/record`} current={current === "record"}>Move-in</SheetRow>
-        <SheetRow icon="compare" to={`${at}/review`} current={current === "review"} done={ready} state={left > 0 ? `${left} left` : undefined}>What changed</SheetRow>
+        <SheetRow icon="record" to={`${at}/record`} current={current === "record"}>{STEPS.record}</SheetRow>
+        <SheetRow icon="walk" to={`${at}/walk`}>{STEPS.walk}</SheetRow>
+        <SheetRow icon="compare" to={`${at}/review`} current={current === "review"} done={ready} state={left > 0 ? `${left} left` : undefined}>{STEPS.review}</SheetRow>
         <SheetRow icon="picture" to={`${at}/photos`}>Photos</SheetRow>
         <SheetRow icon="maintenance" to={`${at}/fix`} current={current === "fix"} state={jobs ? `${jobs}` : undefined}>Fix list</SheetRow>
-        <SheetRow icon="file" to={`${at}/report`} current={current === "report"} done={Boolean(inspection.finishedAt)}>Report</SheetRow>
+        <SheetRow icon="file" to={`${at}/report`} current={current === "report"} done={Boolean(inspection.finishedAt)}>{STEPS.report}</SheetRow>
         {children}
       </nav>
     </Sheet>

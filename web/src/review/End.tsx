@@ -7,6 +7,7 @@ import { FloorMap } from "../floor/FloorMap.tsx";
 import { Key } from "../floor/Key.tsx";
 import { Dock, GoButton, Panel } from "../kit/index.tsx";
 import { go, reviewPath } from "../router.ts";
+import { STEPS } from "../steps.tsx";
 import { endOf } from "./words.ts";
 
 /** Every room in walking order, and whether each of its items has an answer. */
@@ -45,8 +46,8 @@ export function End({ inspection }: { inspection: Inspection }) {
         <Key tones={legendOf(marks)} />
         <Dock>
         {end.go === "report"
-          ? <GoButton to={`/i/${inspection.id}/report`}>Open the report</GoButton>
-          : <GoButton to={walk}>{end.title === "Nothing walked yet" ? "Start the walk" : "Go on with the walk"}</GoButton>}
+          ? <GoButton to={`/i/${inspection.id}/report`}>{STEPS.report}</GoButton>
+          : <GoButton to={walk}>{STEPS.walk}</GoButton>}
         </Dock>
       </Panel>
     </>

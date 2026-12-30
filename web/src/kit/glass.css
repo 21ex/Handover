@@ -83,6 +83,22 @@
   :is(.g-go, .g-round)[aria-disabled="true"]:not([aria-busy]) { background: var(--flat); box-shadow: none; color: var(--ink-2); cursor: default; }
   .g-screen :focus-visible:not(h1), .g-sheet :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
+  /* ---------------------------------------------------------------- the four steps: rows on a phone, side by side when there is room */
+  .g-steps { container-type: inline-size; }
+  .g-steps ol { display: grid; gap: 6px; }
+  .g-step { display: flex; align-items: center; gap: var(--s-3); height: 100%; min-height: 52px; padding: 6px 14px; border-radius: 20px; background: var(--flat); box-shadow: var(--flat-edge); color: var(--ink); text-decoration: none; }
+  .g-step > i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--glass-press); font: var(--t-small-name); font-style: normal; }
+  .g-step > i .g-i { width: 20px; height: 20px; }
+  .g-step > span { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s-3); }
+  .g-step b { font: var(--t-row-name); }
+  .g-step small { color: var(--ink-2); font: var(--t-small); }
+  .g-step[data-done] > i { color: var(--pick); }
+  .g-step[aria-current] { background: var(--pick); box-shadow: none; color: var(--on-pick); }
+  .g-step[aria-current] small { color: inherit; }
+  .g-step[aria-current] > i { background: var(--on-pick); color: var(--pick); }
+  .g-main > .g-steps { margin: 0 var(--inset) var(--s-2); }
+  @container (min-width: 640px) { .g-steps ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .g-step { align-items: flex-start; padding: 14px 16px; } .g-step > span { display: grid; gap: 2px; } }
+
   /* ---------------------------------------------------------------- the dock */
   .g-dock { position: sticky; z-index: 9; bottom: 0; margin-top: auto; padding: var(--s-5) var(--side) max(var(--s-5), calc(env(safe-area-inset-bottom) + 4px)); pointer-events: none; }
   .g-dock::before { content: ""; position: absolute; z-index: -1; inset: -28px 0 0; background: linear-gradient(transparent, var(--base) 62%); }

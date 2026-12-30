@@ -30,10 +30,10 @@ export function RoomScreen({ inspection, room, home }: { inspection: Inspection;
       id={id} side={<ApartmentPanel inspection={inspection} current={room.name} />} back={home ? undefined : { name: "Back to the building", to: paths.home(id) }}
       right={!locked && <RoundButton name="More for this room" icon="more" onPress={() => setMore(true)} />}
       light={lightOf(room.name, isLit(room))}
-      dock={<Dock>{locked ? <Finished inspection={inspection} /> : <>{left && <RoundButton big name="Talk through the room" icon="mic" to={paths.room(id, room.name, "talk")} />}{left ? <GoButton to={paths.item(id, left)}>{left.name}</GoButton> : <GoButton to={on.path}>{on.label}</GoButton>}</>}</Dock>}
+      dock={<Dock>{locked ? <Finished inspection={inspection} /> : <>{left && <RoundButton big name="Talk through the room" icon="mic" to={paths.room(id, room.name, "talk")} />}{left ? <GoButton to={paths.item(id, left)}>{`Next: ${left.name}`}</GoButton> : <GoButton to={on.path}>{on.label}</GoButton>}</>}</Dock>}
     >
       <RoomCard
-        id={id} room={room} title={room.name} float={!locked && <UndoRest inspection={inspection} room={room} />}
+        id={id} room={room} title={room.name} line={locked ? undefined : "Tap an item to rate it."} float={!locked && <UndoRest inspection={inspection} room={room} />}
       >
         <ul className="w-items">
           {room.items.map((i) => (
@@ -99,7 +99,7 @@ export function RestOfRoom({ inspection, room }: { inspection: Inspection; room:
       id={id} side={<ApartmentPanel inspection={inspection} current={room.name} />} back={{ name: "Back to the room", to: back }} title={room.name}
       dock={<Dock><GoButton icon="check" disabled={!mark.length} onPress={() => void confirm()}>Mark {mark.length} {plural(mark.length, "item")}</GoButton></Dock>}
     >
-      <RoomCard id={id} room={room} title="Same as move-in?">
+      <RoomCard id={id} room={room} title="Same as move-in?" line="These get the same rating they had at move-in.">
         <ul className="w-items">
           {mark.map((i) => <li key={i.id} className="w-row"><span>{i.name}{i.moveIn.note && <small>{i.moveIn.note}</small>}</span><RatingDot rating={i.moveIn.rating} /></li>)}
         </ul>
@@ -128,7 +128,7 @@ export function AddItem({ inspection, room }: { inspection: Inspection; room: Ro
       id={inspection.id} side={<ApartmentPanel inspection={inspection} current={room.name} />} back={{ name: "Back to the room", to: paths.room(inspection.id, room.name) }} title={room.name}
       dock={<Dock><GoButton disabled={!name} onPress={() => void add()}>Add and check it</GoButton></Dock>}
     >
-      <RoomCard id={inspection.id} room={room} title="Add an item">
+      <RoomCard id={inspection.id} room={room} title="Add an item" line="For something that isn’t on the list yet.">
         <TextBox id="new-name" label="What to check" value={entry.name} onChange={(v) => set({ name: v })} maxLength={120} autoFocus />
         <h2 className="w-if">At move-in, if you know</h2>
         <RatingBar value={entry.rating} onPick={(r) => set({ rating: r === entry.rating ? null : r })} name="Rating at move-in" />

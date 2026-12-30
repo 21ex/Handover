@@ -21,6 +21,7 @@
   .home .g-main { position: relative; }
 
   /* Before the first file */
+  .home-first .g-panel > .g-go { margin-top: var(--s-5); } .home-first .g-panel .g-dock { margin-top: 10px; }
   .home-dark { place-items: stretch; margin: 0 6px var(--s-4); }
 
   .home-ask { display: grid; gap: var(--s-3); }

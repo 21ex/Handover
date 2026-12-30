@@ -4,6 +4,7 @@ import type { Health, Inspection } from "../../../shared/types.ts";
 import { useHealth } from "../desk/Page.tsx";
 import { Glyph, Messages, MenuSheet, RoundButton, Sheet, TopBar, useDesk, type GlyphName } from "../kit/index.tsx";
 import { nameOf, PhoneAddress, phoneAddress } from "../pages/Home.tsx";
+import { STEPS } from "../steps.tsx";
 import { useLoaded } from "../store.ts";
 import { Link } from "../ui.tsx";
 import { countPhotos } from "./data.ts";
@@ -50,13 +51,13 @@ function ApartmentRows({ inspection, view }: { inspection: Inspection; view: str
     <div className="d-group" role="group" aria-label={nameOf(inspection)}>
       <p title={nameOf(inspection)}>{nameOf(inspection)}</p>
       <Row to={at} icon="map" on={view === "" || view === "map"}>Overview</Row>
-      <Row to={`${at}/walk`} icon="walk" on={view === "walk"} n={s.total - s.entered}>Walk</Row>
-      <Row to={`${at}/review`} icon="compare" on={view === "review"} n={s.toDecide - s.decided}>What changed</Row>
+      <Row to={`${at}/record`} icon="record" on={view === "record"}>{STEPS.record}</Row>
+      <Row to={`${at}/walk`} icon="walk" on={view === "walk"} n={s.total - s.entered}>{STEPS.walk}</Row>
+      <Row to={`${at}/review`} icon="compare" on={view === "review"} n={s.toDecide - s.decided}>{STEPS.review}</Row>
+      <Row to={`${at}/report`} icon="file" on={view === "report"}>{STEPS.report}</Row>
       <Row to={`${at}/photos`} icon="picture" on={view === "photos"} n={countPhotos(inspection.items)}>Photos</Row>
       <Row to={`${at}/items`} icon="table" on={view === "items"} n={s.total}>All items</Row>
       <Row to={`${at}/fix`} icon="maintenance" on={view === "fix"} n={fixList(inspection.items).length}>Fix list</Row>
-      <Row to={`${at}/record`} icon="record" on={view === "record"}>Move-in</Row>
-      <Row to={`${at}/report`} icon="file" on={view === "report"}>Report</Row>
     </div>
   );
 }
@@ -68,7 +69,7 @@ const AiRow = ({ health, on }: { health: Health | null; on: boolean }) => (
 );
 
 /** A dashboard page: its title, what can be done, and the page. On a phone it gets the way back that the menu gives on a computer. */
-export function DashPage({ title, name, line, actions, inspection, className, children }: { title: string; name?: string; line?: ReactNode; actions?: ReactNode; inspection?: Inspection; className?: string; children: ReactNode }) {
+export function DashPage({ title, name, todo, line, actions, inspection, className, children }: { title: string; name?: string; /** What to do here, in 12 words at most. */ todo?: string; line?: ReactNode; actions?: ReactNode; inspection?: Inspection; className?: string; children: ReactNode }) {
   const desk = useDesk();
   const [menu, setMenu] = useState(false);
   useEffect(() => { document.title = name ?? title; return () => { document.title = "Handover"; }; }, [name, title]);
@@ -78,7 +79,7 @@ export function DashPage({ title, name, line, actions, inspection, className, ch
       <a className="g-skip" href="#main">Skip to the main part</a>
       {!desk && <TopBar left={<RoundButton name={inspection ? "Back to the apartment" : "All apartments"} icon="back" to={inspection ? `/i/${inspection.id}/walk` : "/"} />} right={inspection && <RoundButton name="Menu" icon="more" onPress={() => setMenu(true)} />} />}
       <main id="main" className="d-main" tabIndex={-1}>
-        <header className="d-head"><div><h1 tabIndex={-1}>{title}</h1>{line && <p>{line}</p>}</div>{actions && <div className="d-actions">{actions}</div>}</header>
+        <header className="d-head"><div><h1 tabIndex={-1}>{title}</h1>{todo && <p className="d-todo">{todo}</p>}{line && <p>{line}</p>}</div>{actions && <div className="d-actions">{actions}</div>}</header>
         {children}
       </main>
       {menu && inspection && <MenuSheet inspection={inspection} onClose={() => setMenu(false)} />}

@@ -31,6 +31,8 @@ export interface Parts {
   /** The built screens and the test results, both optional. */
   distDir?: string;
   accuracyFile?: string;
+  /** The made-up apartment for trying the tool. */
+  sampleFile?: string;
   phoneUrl?: () => string | undefined;
   /** How long an item has to be left alone before the AI is asked about it. */
   waitMs?: number;
@@ -492,6 +494,16 @@ export function createApp(parts: Parts) {
     if (!(file instanceof File)) throw new Problem("No file arrived. Choose the Excel file with the move-in inspection.");
     const imported = await readInspectionFile(Buffer.from(await file.arrayBuffer()), file.name);
     return c.json(await store.create(imported, changeId));
+  });
+
+  /** The same as loading the sample file by hand: only its move-in record, with no photos, move-out ratings or decisions. */
+  app.post("/api/inspections/sample", async (c) => {
+    const changeId = changeIdOf(c);
+    const already = store.createdBy(changeId);
+    if (already) return c.json(already);
+    const file = parts.sampleFile && (await readFile(parts.sampleFile).catch(() => null));
+    if (!file) throw new Problem("The sample file isn’t on this computer. Load your own Excel file instead.", 404);
+    return c.json(await store.create(await readInspectionFile(file, path.basename(parts.sampleFile!)), changeId));
   });
 
   app.get("/api/inspections/:id", (c) => {

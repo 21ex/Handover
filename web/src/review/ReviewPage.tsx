@@ -5,6 +5,7 @@ import { lightOf, lightOfAll } from "../art/index.tsx";
 import { LostScreen } from "../desk/Page.tsx";
 import { PhotoViewer } from "../desk/Photos.tsx";
 import { MenuSheet, RoundButton, Screen, SheetRow, TopBar, useWide, WaitScreen } from "../kit/index.tsx";
+import { STEPS } from "../steps.tsx";
 import { photoUrl, useInspection } from "../store.ts";
 import { paths } from "../walk/where.ts";
 import { End, roomsOf } from "./End.tsx";
@@ -65,7 +66,7 @@ function Changes({ inspection, itemId, stale }: { inspection: Inspection; itemId
     <TopBar
       left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${id}/walk`} />}
       right={<RoundButton name="Menu" icon="more" onPress={() => setSheet("menu")} />}
-      title={item?.room}
+      title={STEPS.review}
       progress={summarize(items).toDecide > 0 && item ? { done: progress.done, total: progress.total, name: wide ? progress.text : `${progress.text}. All changes`, onOpen: wide ? undefined : () => setSheet("list") } : undefined}
     />
   );

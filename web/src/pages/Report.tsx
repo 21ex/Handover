@@ -9,6 +9,7 @@ import { day, fromTo, plainError } from "../desk/format.ts";
 import { LostScreen, Problem, useAct } from "../desk/Page.tsx";
 import { Dock, GoButton, MenuSheet, Panel, ReadAloud, RoundButton, Screen, Sheet, SheetRow, TopBar, useBackCloses, useModal, useWide, WaitScreen } from "../kit/index.tsx";
 import { reviewPath } from "../router.ts";
+import { STEPS } from "../steps.tsx";
 import { actions, useInspection } from "../store.ts";
 
 export default function Report({ id }: { id: string; room?: string }) {
@@ -33,7 +34,7 @@ function Shell({ inspection, stale, title, line, dock, menu, children, beside, o
   const wide = useWide();
   const [more, setMore] = useState(false);
   const top = (
-    <TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} right={<><ReadAloud id={`report ${inspection.id}`} text={spokenReport(inspection)} name="Read the summary aloud" /><RoundButton name="More" icon="more" onPress={() => setMore(true)} /></>} />
+    <TopBar left={<RoundButton name="Back to the apartment" icon="back" to={`/i/${inspection.id}/walk`} />} title={STEPS.report} right={<><ReadAloud id={`report ${inspection.id}`} text={spokenReport(inspection)} name="Read the summary aloud" /><RoundButton name="Menu" icon="more" onPress={() => setMore(true)} /></>} />
   );
   const words = <Panel title={title} line={line}>{stale}{children}</Panel>;
   return (
@@ -113,8 +114,8 @@ function NotReady({ inspection, stale }: Says) {
   return (
     <>
       <Shell
-        inspection={inspection} stale={stale} title={line} line="" beside={<Cover inspection={inspection} large />}
-        dock={<Dock>{first && <GoButton to={first.to}>{toWalk.length ? first.name : "Continue"}</GoButton>}</Dock>}
+        inspection={inspection} stale={stale} title={line} line="Do these first. Then you can finish the report." beside={<Cover inspection={inspection} large />}
+        dock={<Dock>{first && <GoButton to={first.to}>{`Next: ${first.name}`}</GoButton>}</Dock>}
       >
         {wide ? <nav className="rep-left g-glass flat" aria-label="Still to do">{left.map((x) => row(x, true))}</nav>
           : left.length > 1 && <button type="button" className="rep-see" onClick={() => setAll(true)}>See all</button>}
@@ -137,8 +138,8 @@ function Ready({ inspection, stale }: Says) {
   return (
     <>
       <Shell
-        inspection={inspection} stale={stale} title="Ready" line="" menu={asks.length ? (close) => <SheetRow icon="camera" state={`${asks.length}`} onPress={() => { close(); setThin(true); }}>Worth adding</SheetRow> : undefined} onOpen={() => setOpen("read")} beside={<Preview inspection={inspection} frame={frame} />}
-        dock={<Dock><GoButton icon="check" busy={busy} onPress={() => act(() => actions.finish(inspection.id, true))}>Finish</GoButton></Dock>}
+        inspection={inspection} stale={stale} title="Ready to finish" line="Read it through, then press Finish report." menu={asks.length ? (close) => <SheetRow icon="camera" state={`${asks.length}`} onPress={() => { close(); setThin(true); }}>Worth adding</SheetRow> : undefined} onOpen={() => setOpen("read")} beside={<Preview inspection={inspection} frame={frame} />}
+        dock={<Dock><GoButton icon="check" busy={busy} onPress={() => act(() => actions.finish(inspection.id, true))}>Finish report</GoButton></Dock>}
       >
         <Problem>{problem}</Problem>
       </Shell>

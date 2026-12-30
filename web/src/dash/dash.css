@@ -10,7 +10,7 @@
   .d-page { min-width: 0; }
   .d-none, .d-none > .d-page { display: contents; }
   @media screen and (min-width: 1024px) {
-    .d-app { --nav: 232px; display: grid; grid-template-columns: var(--nav) minmax(0, 1fr); background: var(--base); }
+    .d-app { --nav: 260px; display: grid; grid-template-columns: var(--nav) minmax(0, 1fr); background: var(--base); }
     /* A page's own back button only repeats the menu. In the walk it goes from an item to its room, so there it stays. */
     .d-app:not([data-view="walk"]) .g-top [data-back] { display: none; }
     .d-app .home-over { left: calc(var(--nav) + 16px); }
@@ -21,18 +21,19 @@
   @media screen and (min-width: 1024px) and (max-width: 1599px) { .d-app .rv-card { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); } }
 
   /* ---------------------------------------------------------------- the menu */
-  .d-nav { position: sticky; z-index: 12; top: 0; display: flex; flex-direction: column; gap: 2px; height: 100dvh; padding: var(--s-4) 12px; overflow: hidden auto; border-right: 1px solid var(--glass-line); background: var(--board); color: var(--ink); font: var(--t-small-press); scrollbar-width: none; }
+  .d-nav { position: sticky; z-index: 12; top: 0; display: flex; flex-direction: column; gap: 2px; height: 100dvh; padding: var(--s-4) 8px; overflow: hidden auto; border-right: 1px solid var(--glass-line); background: var(--board); color: var(--ink); font: var(--t-small-press); scrollbar-width: none; }
   .d-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: var(--s-3); padding: 0 12px; border-radius: var(--r-small); font: var(--t-name); letter-spacing: -.015em; text-decoration: none; }
   .d-brand svg { flex: none; width: 26px; height: 26px; }
   .d-brand path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
   .d-brand circle { fill: var(--tone-maintenance); }
-  .d-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: var(--r-small); color: var(--ink-2); text-decoration: none; }
+  .d-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: var(--r-small); color: var(--ink-2); text-decoration: none; }
   .d-row .g-i { width: 21px; height: 21px; }
   .d-row > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .d-row > small { min-width: 18px; text-align: right; }
   .d-row small { flex: none; color: var(--ink-2); font: var(--t-small); font-variant-numeric: tabular-nums; }
   .d-row:hover { background: var(--glass-press); color: var(--ink); }
   .d-row[aria-current] { background: var(--glass-press); color: var(--ink); font-weight: 600; }
-  .d-group { display: grid; gap: 2px; margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--glass-line); }
+  .d-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--glass-line); }
   .d-group > p { overflow: hidden; padding: 0 12px 6px; font: var(--t-small-name); text-overflow: ellipsis; white-space: nowrap; }
   .d-nav-end { margin-top: auto; padding-top: var(--s-4); }
   .d-ai[data-on] { color: var(--ai-word); }
@@ -42,6 +43,7 @@
   .d-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 48px; margin-bottom: 20px; }
   .d-head > div:first-child { min-width: 0; }
   .d-head p { margin-top: 2px; color: var(--ink-2); font: var(--t-small); }
+  .d-head .d-todo { color: var(--ink); font: var(--t-press); }
   .d-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .d-card { min-width: 0; padding: 18px 20px; border-radius: 22px; background: var(--flat); box-shadow: var(--flat-edge); }
   .d-card > header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
@@ -87,11 +89,9 @@
   .d-tile > b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin-top: 2px; font: 600 1.875rem/2.25rem var(--font-big); letter-spacing: -.02em; }
   .d-tile > b .g-i { align-self: center; color: var(--unsafe-solid); }
   .d-tile small { color: var(--ink-2); font: var(--t-small); letter-spacing: 0; }
-  .d-tile .d-unsafe { color: var(--unsafe); }
-  a.d-tile:hover { background: var(--glass-press); }
+  .d-main > .g-steps { margin-bottom: 16px; }
   .d-meter { display: block; height: 6px; overflow: hidden; border-radius: 3px; background: var(--glass-press); }
   .d-meter > i { display: block; height: 100%; border-radius: 3px; background: var(--pick-line); transform-origin: 0 0; }
-  .d-tile .d-meter { margin-top: 10px; }
 
   /* ---------------------------------------------------------------- the floor, and what is beside it */
   .d-front, .d-over { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; margin-bottom: 16px; }

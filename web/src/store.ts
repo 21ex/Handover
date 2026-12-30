@@ -46,6 +46,7 @@ export const actions = {
     form.append("file", file);
     return put(await call<Inspection>("POST", "/inspections/import", form, { seconds: 60 }));
   },
+  loadSample: async () => put(await call<Inspection>("POST", "/inspections/sample", undefined, { seconds: 60 })),
   remove: async (id: string) => {
     const done = await call<{ ok: true }>("DELETE", at(id));
     await local.forget(id);

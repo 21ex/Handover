@@ -40,7 +40,7 @@ let store: Store;
 async function start(over: Partial<Ai> = {}, waitMs = 5) {
   ai = pretendAi(over);
   store = await Store.open(dataDir);
-  running = createApp({ store, photos: await PhotoFiles.open(dataDir), ai, waitMs });
+  running = createApp({ store, photos: await PhotoFiles.open(dataDir), ai, waitMs, sampleFile: path.join(import.meta.dirname, "../sample/maple-court-210.xlsx") });
 }
 beforeEach(async () => {
   dataDir = await mkdtemp(path.join(tmpdir(), "handover-test-"));
@@ -93,6 +93,13 @@ describe("loading and listing", () => {
     expect(await ok("GET", "/api/inspections")).toHaveLength(1);
     await start();
     expect(await current(made)).toEqual(made);
+  });
+
+  it("loads the sample apartment with only its move-in record", async () => {
+    const [tried, loaded] = [await ok("POST", "/api/inspections/sample"), await importSample()];
+    const plain = (i: Inspection) => i.items.map(({ id: _, updatedAt: __, ...rest }) => rest);
+    expect(plain(tried)).toEqual(plain(loaded));
+    for (const i of tried.items) expect(i).toMatchObject({ moveIn: { photos: [] }, moveOut: { status: "todo", rating: null, note: "", photos: [] }, decision: null, suggestion: null, trade: null });
   });
 
   it("still starts when one saved file is broken, and leaves that file alone", async () => {

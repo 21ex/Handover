@@ -8,6 +8,7 @@ import { lightOfAll } from "../art/index.tsx";
 import { FloorMap } from "../floor/FloorMap.tsx";
 import { Dock, Glass, Glyph, GoButton, MenuSheet, Panel, RoundButton, Screen, Sheet, SheetRow, TopBar, UnsafeTag, useWide, WaitScreen } from "../kit/index.tsx";
 import { actions, photoUrl, useInspection } from "../store.ts";
+import { STEPS } from "../steps.tsx";
 import { nameOf, roomsOf } from "./Home.tsx";
 import { Locked } from "./Record.tsx";
 
@@ -63,9 +64,9 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
   const title = `Fix list · ${nameOf(inspection)}`;
 
   if (s.entered === 0) return (
-    <Screen className="fix" title={title} top={top} light={lightOfAll(roomsOf(inspection))} dock={<Dock><GoButton to={`${at}/walk`}>Start the walk</GoButton></Dock>}>
+    <Screen className="fix" title={title} top={top} light={lightOfAll(roomsOf(inspection))} dock={<Dock><GoButton to={`${at}/walk`}>{STEPS.walk}</GoButton></Dock>}>
       <div className="g-stage fix-dark"><FloorMap mini rooms={roomsOf(inspection)} drawn={inspection.floorPlan?.rooms} /></div>
-      <Panel title="Nobody has checked yet" />
+      <Panel title="Nothing to fix yet" line="Jobs show up here as you walk the apartment." />
       {menu}
     </Screen>
   );
@@ -85,6 +86,7 @@ function Fixes({ inspection, stale }: { inspection: Inspection; stale: string })
   const head = (
     <header className="g-head">
       <h1>{all.length === 0 ? (missed.length || left ? "Nothing so far" : "Nothing to fix") : "Fix list"}</h1>
+      {all.length > 0 && <p>Choose who does each job, then print or download the list.</p>}
       {all.length > 0 && <p>{all.length} {plural(all.length, "job")}{unsafe > 0 && `, ${unsafe} unsafe`}{only && `, ${tradeName(only).toLowerCase()}`}</p>}
     </header>
   );

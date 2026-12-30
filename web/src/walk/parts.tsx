@@ -3,6 +3,7 @@ import { plural } from "../../../shared/compare.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { RoomArt } from "../art/index.tsx";
 import { Glyph, GoButton, Panel, RoundButton, Screen, TopBar, useModal } from "../kit/index.tsx";
+import { STEPS } from "../steps.tsx";
 import { actions, useSaveState, useSignal } from "../store.ts";
 import { Link } from "../ui.tsx";
 import { isLit, paths, type RoomInfo } from "./where.ts";
@@ -13,7 +14,7 @@ export function WalkScreen({ id, back, title, right, side, dock, light, classNam
 }) {
   return (
     <Screen
-      className={className ? `w-screen ${className}` : "w-screen"} title={title && `${title} · Walk`} side={side} sideName="The apartment" dock={dock} light={light}
+      className={className ? `w-screen ${className}` : "w-screen"} title={title === STEPS.walk ? title : title && `${title} · ${STEPS.walk}`} side={side} sideName="The apartment" dock={dock} light={light}
       top={<><TopBar left={back && <RoundButton name={back.name} icon="back" to={back.to} />} title={title} right={right} /><SaveStatus id={id} /></>}
     >
       <Refused id={id} />

@@ -37,9 +37,9 @@ export default function Apartments() {
 
   return (
     <div {...file.drop}>
-      <DashPage title={all && !all.length ? "What changed since move-in?" : "Apartments"} name="Handover" actions={all?.length ? load1 : undefined} className="d-home">
+      <DashPage title={all && !all.length ? "What changed since move-in?" : "Apartments"} name="Handover" todo={all && !all.length ? "Load your move-in record, or try the sample first." : "Open an apartment to carry on, or add a new one."} actions={all?.length ? load1 : undefined} className="d-home">
         {trouble && <p className="d-line" role="alert"><Glyph name="info" />{trouble}</p>}
-        {all && !main && <section className="d-card d-first"><div className="d-map-stage"><FloorMap mini rooms={EMPTY} /></div><p>Drag a file here, or</p>{load1}</section>}
+        {all && !main && <section className="d-card d-first"><div className="d-map-stage"><FloorMap mini rooms={EMPTY} /></div><p>Drag a file here, or</p><div className="d-actions">{load1}<button type="button" className="d-btn" aria-busy={Boolean(file.loading) || undefined} onClick={() => void file.sample()}>Try the sample apartment</button></div></section>}
         {main && (
           <>
             <ul className="d-tiles">

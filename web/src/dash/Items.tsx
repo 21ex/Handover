@@ -41,7 +41,7 @@ function Table({ inspection, itemId }: { inspection: Inspection; itemId: string 
 
   return (
     <DashPage
-      title="All items" name={`All items · ${inspection.unit}`} inspection={inspection} line={shown.length === inspection.items.length ? `${shown.length} items` : `${shown.length} of ${inspection.items.length} items`}
+      title="All items" todo="Search or sort. Press an item to open it." name={`All items · ${inspection.unit}`} inspection={inspection} line={shown.length === inspection.items.length ? `${shown.length} items` : `${shown.length} of ${inspection.items.length} items`}
       actions={<a className="d-btn" href={`/api/inspections/${inspection.id}/items.csv`} download><Glyph name="download" />Export</a>}
     >
       <div className="d-tools">

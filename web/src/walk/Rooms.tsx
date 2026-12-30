@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { canFinish, needsDecision, plural } from "../../../shared/compare.ts";
+import { needsDecision, plural } from "../../../shared/compare.ts";
 import { legendOf, marksOf } from "../../../shared/map.ts";
 import type { Inspection } from "../../../shared/types.ts";
 import { lightOfAll } from "../art/index.tsx";
@@ -7,6 +7,7 @@ import { Key } from "../floor/Key.tsx";
 import { FloorMap } from "../floor/FloorMap.tsx";
 import { Bar, Dock, Figure, GoButton, MenuSheet, Panel, RoundButton, SheetRow, tell } from "../kit/index.tsx";
 import { go, reviewPath } from "../router.ts";
+import { nextStep, STEPS, Steps } from "../steps.tsx";
 import { actions, useSignal } from "../store.ts";
 import { extraKeys } from "./db.ts";
 import { useLights, WalkScreen } from "./parts.tsx";
@@ -22,13 +23,13 @@ export function Rooms({ inspection }: { inspection: Inspection }) {
   const on = useWayOn(inspection, next);
   return (
     <WalkScreen
-      id={id} className="w-home" back={{ name: "All apartments", to: "/" }} right={<MenuButton inspection={inspection} />}
+      id={id} className="w-home" title={STEPS.walk} back={{ name: "All apartments", to: "/" }} right={<MenuButton inspection={inspection} />}
       dock={<Dock><GoButton to={on.path}>{on.label}</GoButton></Dock>} light={buildingLight(rooms)}
     >
+      <Steps inspection={inspection} />
       <Lights inspection={inspection} rooms={rooms} current={next?.name} />
-      <Panel title={nameOf(inspection)}>
-        <Checked inspection={inspection} />
-        {next ? <Bar {...checked(inspection)} /> : <Key tones={legendOf(marksOf(inspection.items))} />}
+      <Panel title={nameOf(inspection)} line={inspection.finishedAt ? "The report is finished." : next ? "Go room by room. Rate each item in it." : "Every room is done."}>
+        {!next && <Key tones={legendOf(marksOf(inspection.items))} />}
         {!next && asks > 0 && <div className="w-asks"><SheetRow to={paths.leave(id)} state={String(asks)}>Before you leave</SheetRow></div>}
       </Panel>
     </WalkScreen>
@@ -39,19 +40,22 @@ const nameOf = (i: Inspection) => i.unit || i.sourceFile || "This apartment";
 /** What nobody could check has an answer, so its room is lit, but it is never counted as checked. */
 function checked({ items }: Inspection) {
   const missed = items.filter((i) => i.moveOut.status === "not_checked").length;
-  const answered = items.filter(isDone).length;
-  return { done: answered === items.length ? items.length - missed : answered, total: items.length };
+  return { done: items.filter(isDone).length - missed, total: items.length };
 }
-const Checked = ({ inspection }: { inspection: Inspection }) => { const { done, total } = checked(inspection); return <Figure n={done}>of {total} {plural(total, "item")} checked</Figure>; };
+const Checked = ({ inspection }: { inspection: Inspection }) => {
+  const { done, total } = checked(inspection), missed = total - done;
+  const all = inspection.items.every(isDone);
+  return <Figure n={done}>{all ? `checked${missed ? `, ${missed} couldn’t be checked` : ""}` : `of ${total} ${plural(total, "item")} checked`}</Figure>;
+};
 /** What the screen around an apartment is lit by. */
 export const buildingLight = (rooms: RoomInfo[]) => lightOfAll(rooms.map((r) => ({ name: r.name, lit: isLit(r) })));
 
-/** The one main button: the next room, then the changes to decide, then the report. */
+/** The one main button: the next room, then the next step. */
 export function useWayOn(inspection: Inspection, next: RoomInfo | null): { label: string; path: string } {
   const { id } = inspection;
-  if (next && !inspection.finishedAt) return { label: next.name, path: paths.room(id, next.name) };
-  if (inspection.finishedAt || canFinish(inspection).ok) return { label: "Open the report", path: `/i/${id}/report` };
-  return { label: "See what changed", path: paths.changed(id) };
+  if (next && !inspection.finishedAt) return { label: `Next: ${next.name}`, path: paths.room(id, next.name) };
+  const step = nextStep(inspection);
+  return { label: step.name, path: step.to };
 }
 
 /** The apartment on the left of a wide screen, beside the room or the item that is open. */

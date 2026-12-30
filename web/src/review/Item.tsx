@@ -52,6 +52,7 @@ export function ItemView(p: ItemProps) {
       <article className="g-panel rv-card" data-rv-item aria-label={item.name}>
         <Words key={`words ${item.id}`} {...p} finished={finished} />
         <div className="rv-do" role="group" aria-label={`Your decision for ${item.name}`}>
+          {deciding && !finished && <p className="rv-ask" aria-hidden>Pick the one that fits best.</p>}
           {deciding && !finished && <Tiles item={item} say={p.say} chosen={chosen} onPick={p.onPick} />}
           {finished && chosen && <Settled chosen={chosen} />}
           <NextRow {...p} finished={finished} deciding={deciding} key={`next ${item.id}`} />
@@ -72,8 +73,9 @@ function Words({ inspection, item, say, chosen, slow, cleared, wide, onAi, onNot
   const said = written || (before ? `Was: ${before}` : ratingsLine(item));
   return (
     <div className="rv-words">
+      <p className="rv-where">{item.room}</p>
       <header>
-        <h1 id="rv-name" tabIndex={-1} title={item.name.length > 40 ? item.name : undefined} dir="auto">{item.name}<span className="sr-only">, {item.room}</span>{twins && <small> item {item.number}</small>}</h1>
+        <h1 id="rv-name" tabIndex={-1} title={item.name.length > 40 ? item.name : undefined} dir="auto">{item.name}{twins && <small> item {item.number}</small>}</h1>
         {!none && line && <span className="rv-ai" data-busy={say.state === "waiting" && !slow && !chosen ? true : undefined}><AiTag onPress={onAi}>{line.live || line.under ? <><span className="sr-only">{line.text} {line.under}</span><span aria-hidden>Why?</span></> : line.text}</AiTag></span>}
       </header>
       <div className="g-line">{none && <p className="rv-none">{none}</p>}<button type="button" className="rv-note" aria-haspopup="dialog" aria-label={`Both notes. ${said}`} onClick={onNotes} dir="auto">{said}</button></div>
