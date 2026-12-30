@@ -244,7 +244,7 @@ function Finished({ inspection, stale }: Says) {
 function Parts({ inspection, frame }: { inspection: Inspection; frame: RefObject<HTMLIFrameElement | null> }) {
   const show = (id: string) => frame.current?.contentDocument?.getElementById(id)?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const unsafe = inspection.items.filter(isUnsafe).length;
-  const changed = inspection.items.filter((x) => x.decision?.label && changeOf(x) !== "cannot_compare").length;
+  const changed = inspection.items.filter((x) => changeOf(x) === "better" || (x.decision?.label && changeOf(x) !== "cannot_compare")).length;
   const overruled = inspection.items.filter((x) => x.decision?.suggested && x.decision.suggested !== x.decision.label && x.decision.label);
   const parts: [string, string, number][] = [["urgent", "Urgent", unsafe], ["changed", "What changed", changed], [`item-${overruled[0]?.number}`, "Changed by a person", overruled.length], ["fix", "Fix list", fixList(inspection.items).length]];
   return <>{parts.filter(([, , n]) => n > 0).map(([id, name, n]) => <SheetRow key={id} state={`${n}`} onPress={() => show(id)}>{name}</SheetRow>)}</>;

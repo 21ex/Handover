@@ -103,14 +103,16 @@ describe("the report", () => {
     expect(html).toContain("<title>Apartment 210, Maple Court: move-out inspection report</title>");
     expect(cover).toContain("Move-out inspection report Apartment 210 Maple Court");
     expect(cover).toContain("Move-in September 1, 2024 Move-out December 15, 2026 Ratings entered December 29, 2026");
-    expect(cover).toContain("items in 7 rooms 26 changed 19 can’t be compared 2 unsafe 2");
-    expect(text).toMatch(/What changed 19 .*Can’t be compared 2 .*Got better 1 .*Unchanged 4 /);
+    // Better is a change too: 18 worse, 1 new mark and 1 better.
+    expect(cover).toContain("20 of 26 items changed got worse 18 new mark 1 got better 1 can’t be compared 2 unsafe 2");
+    expect(cover).toContain("7 rooms Changed Entrance 1 unsafe 2 Living room 4 Kitchen 4 Bathroom 5 Bedroom 3 Laundry closet 1 Balcony 1 unsafe 1");
+    expect(text).toMatch(/What changed 20 .*Can’t be compared 2 .*Got better 1 .*Unchanged 4 /);
     expect(text).toContain("18 Normal wear From everyday use or age 1 Damage Caused by the tenant beyond everyday use 0 Maintenance Something the landlord needs to fix");
   });
 
   it("puts unsafe items first, and only there", async () => {
     const text = words(await renderReport(i, readPhoto));
-    const urgent = text.slice(text.indexOf("Urgent 2"), text.indexOf("What changed 19"));
+    const urgent = text.slice(text.indexOf("Urgent 2"), text.indexOf("What changed 20"));
     expect(urgent).toContain("Smoke alarm Unsafe Normal wear");
     expect(urgent).toContain("Alarm is gone, only the bracket is left");
     expect(urgent).toContain("Loose, moves when you lean on it");
@@ -181,7 +183,7 @@ describe("the report", () => {
     expect(block(html, 13)).toContain("Their note: The coating has lifted.");
     expect(block(html, 2)).toContain("Walls Normal wear ");
     expect(block(html, 2)).not.toContain("Changed by a person");
-    expect(words(html)).toContain("AI suggested labels. A person chose every one and changed 1. 2 are under Urgent.");
+    expect(words(html)).toContain("AI suggested labels. A person chose every one and changed 1. 1 got better. 2 are under Urgent.");
   });
 
   it("leaves a person's own words exactly as they were typed", async () => {
@@ -235,6 +237,26 @@ describe("the report", () => {
     expect(block(html, 4)).toContain("Move-out photo 2. Added to the record December 29, 2026");
     expect(block(html, 17)).toContain("No move-in photo");
     expect(block(html, 9)).toContain("No photos");
+  });
+
+  it("gives every photo the same size when one side has more, and keeps equal sides in two columns", async () => {
+    get(i, 4).moveIn.photos.push(photo());
+    get(i, 4).moveOut.photos.push(photo(), photo());
+    get(i, 9).moveIn.photos.push(photo());
+    get(i, 9).moveOut.photos.push(photo());
+    const html = await renderReport(i, readPhoto);
+    const shots = (n: number) => new RegExp(`id="item-${n}">[\\s\\S]*?class="shots ([^"]*)"`).exec(html)![1];
+    expect(shots(4)).toBe("spread");
+    expect(shots(9)).toBe("");
+    expect(block(html, 4)).toMatch(/Move-in photo\. .*Move-out photo 1\. .*Move-out photo 2\. /);
+  });
+
+  it("names the rooms with the most to see on the cover of a big place, and counts the others", async () => {
+    for (let n = 0; n < 12; n++) i.items.push({ ...structuredClone(get(i, 1)), id: `more-${n}`, number: 100 + n, room: `Spare room ${n + 1}` });
+    const text = words(await renderReport(i, readPhoto)), cover = text.slice(0, text.indexOf("Condition at a glance"));
+    expect(cover).toContain("19 rooms Changed Entrance 1 unsafe 2");
+    expect(cover).toContain("Balcony 1 unsafe 1");
+    expect(cover).toContain("and 11 more rooms");
   });
 
   it("still works when one photo can't be read", async () => {
@@ -310,7 +332,8 @@ describe("the report", () => {
     Object.assign(i, { unit: "Unit 9", building: "", moveInDate: "", items: [...i.items.slice(0, 5), extra], rooms: ["Entrance", "Living room"] });
     const text = words(await renderReport(i, readPhoto));
     expect(text).toContain("Move-in Date not recorded");
-    expect(text).toContain("items in 3 rooms 6");
+    expect(text).toContain("of 6 items changed");
+    expect(text).toContain("3 rooms Changed");
     expect(text).toMatch(/Shelf .*Den .*Added by hand, not in the move-in file/);
   });
 });

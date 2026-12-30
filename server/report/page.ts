@@ -77,27 +77,31 @@ const icon = (name: keyof typeof PATHS) => trusted(`<svg class="i" viewBox="0 0 
 const labelTag = (l: Label) => html`<span class="tag ${l}">${icon(l)}${labelName(l)}</span>`;
 const unsafeTag = html`<span class="tag unsafe">${icon("unsafe")}Unsafe</span>`;
 
-const diamond = (x: number, y: number, r: number, fill: string, line: number) =>
-  `<path d="M${x} ${y - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}z" fill="${fill}" stroke="#0b1825" stroke-width="${line}" stroke-linejoin="round"/>`;
-const NOW = "#2f7fc1";
+const HELD = "#04427a", GAINED = "#7fb2dc", EMPTY = "#e3eaf1", RED = "#b01e10";
+const blockOf = (x: number, y: number, w: number, h: number, look: "held" | "red" | "lost" | "gained" | "unknown" | "empty") => {
+  const line = look === "lost" ? `fill="#fff" stroke="${HELD}" stroke-width="1"` : look === "unknown" ? `fill="#fff" stroke="${HELD}" stroke-width="1" stroke-dasharray="2 1.6"`
+    : `fill="${{ held: HELD, red: RED, gained: GAINED, empty: EMPTY }[look]}"`;
+  const inset = look === "lost" || look === "unknown" ? 0.5 : 0;
+  return `<rect x="${x + inset}" y="${y + inset}" width="${w - inset * 2}" height="${h - inset * 2}" rx="2" ${line}/>`;
+};
 
-/** Where the item stood on both dates, from 1 at the left to 5. Hollow is move-in, blue is move-out. The words beside it say the same. */
+/** Five blocks, 1 at the left to 5. Filled is what is left at move-out, outlined is what was lost since move-in. The words beside it say the same. */
 function scale(item: Item, size: "small" | "large"): Markup {
   const was = item.moveIn.rating, now = item.moveOut.rating;
   const large = size === "large";
-  const [step, edge, y, r, line] = large ? [37, 9, 9, 6.5, 1.3] : [18.5, 6, 6, 4.2, 1];
-  const x = (n: Rating) => edge + (n - 1) * step;
-  const width = edge * 2 + step * 4;
-  const marks = ([1, 2, 3, 4, 5] as Rating[]).map((n) => {
+  const [w, h, gap] = large ? [20, 10, 3] : [13, 8, 2.5];
+  const x = (n: number) => (n - 1) * (w + gap);
+  const lookOf = (n: Rating) => now === null ? (was !== null && n <= was ? "unknown" : "empty")
+    : n <= now ? (was !== null && n > was ? "gained" : now === 1 ? "red" : "held")
+    : was !== null && n <= was ? "lost" : "empty";
+  const blocks = ([1, 2, 3, 4, 5] as Rating[]).map((n) => {
     const on = n === was || n === now;
-    return `<path d="M${x(n)} ${y - 2.5}v5" stroke="#8296a8" stroke-width=".75"/>` +
-      (large ? `<text x="${x(n)}" y="28" text-anchor="middle" font-size="8.5" font-weight="${on ? 700 : 400}" fill="${on ? "#0b1825" : "#5a6d7f"}">${n}</text>` : "");
+    return blockOf(x(n), 0, w, h, lookOf(n)) +
+      (large ? `<text x="${x(n) + w / 2}" y="21" text-anchor="middle" font-size="8.5" font-weight="${on ? 700 : 400}" fill="${on ? "#0b1825" : "#5a6d7f"}">${n}</text>` : "");
   }).join("");
-  const between = was && now && was !== now ? `<path d="M${x(was)} ${y}H${x(now)}" stroke="#0b1825" stroke-width="${large ? 2.6 : 1.7}"/>` : "";
-  const both = was !== null && was === now;
-  return trusted(`<svg class="scale" viewBox="0 0 ${width} ${large ? 31 : 12}" aria-hidden="true"><path d="M${x(1)} ${y}H${x(5)}" stroke="#a9b8c6" stroke-width=".75"/>${marks}${between}` +
-    `${was ? diamond(x(was), y, both ? r + (large ? 2.2 : 1.6) : r, "#fff", line) : ""}${now ? diamond(x(now), y, both ? r - (large ? 1.2 : 0.9) : r, NOW, line) : ""}</svg>`);
+  return trusted(`<svg class="scale" viewBox="0 0 ${x(5) + w} ${large ? 24 : h}" aria-hidden="true">${blocks}</svg>`);
 }
+const keyBlock = (look: Parameters<typeof blockOf>[4]) => trusted(`<svg viewBox="0 0 13 8" aria-hidden="true">${blockOf(0, 0, 13, 8, look)}</svg>`);
 
 /** The drawing of one kind of room, lit or dark. The report is fine without them. */
 const drawings = new Map<string, string>();
@@ -137,48 +141,70 @@ function building(c: Ctx): Part {
   const left = Math.min(...spots.map((s) => s.x)) - 6, right = Math.max(...spots.map((s) => s.x)) + wide + 6;
   const high = Math.max(...spots.map((s) => s.y)) + tall + 6;
   const box = `${left.toFixed(1)} -6 ${(right - left).toFixed(1)} ${(high + 6).toFixed(1)}`;
-  return trusted(`<svg class="home" viewBox="${box}" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><defs>${[...new Set(kinds)].map((k) => `<image id="art-${k}" width="${wide}" height="${tall.toFixed(1)}" href="data:image/webp;base64,${drawing(k)}"/>`).join("")}</defs>` +
+  return trusted(`<svg class="home" viewBox="${box}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>${[...new Set(kinds)].map((k) => `<image id="art-${k}" width="${wide}" height="${tall.toFixed(1)}" href="data:image/webp;base64,${drawing(k)}"/>`).join("")}</defs>` +
     `${spots.map((s) => `<use href="#art-${s.kind}" x="${s.x.toFixed(1)}" y="${s.y.toFixed(1)}"/>`).join("")}</svg>`);
 }
 
 // ------------------------------------------------------------------ page 1
 
+/** Navy as a drawing, not a background, so white words on it stay readable when a printer leaves backgrounds out. */
 const NIGHT = trusted(`<svg class="night" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="1" fill="#0b1825"/></svg>`);
+/** The cover's own, with a soft light behind the building. */
+const NIGHT_LIT = trusted(`<svg class="night" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="glow" cx=".34" cy=".56" r=".62"><stop offset="0" stop-color="#1b4266"/><stop offset=".55" stop-color="#112a41"/><stop offset="1" stop-color="#0b1825"/></radialGradient></defs><rect width="1" height="1" fill="url(#glow)"/></svg>`);
+
+/** Rooms on the cover. A big place names the ones with the most to see, and counts the others. */
+const ROOMS_SHOWN = 9;
 
 function cover(c: Ctx): Markup {
   const { i, dates } = c;
   const missing = canFinish(i).missing;
   const n = (...k: Kind[]) => of(c, ...k).length;
+  const all = c.items.length;
   const unsafe = c.items.filter(isUnsafe).length;
   const title = i.unit.trim() || i.building.trim() || "Apartment";
   const under = i.unit.trim() ? i.building.trim() : "";
   const longest = Math.max(...title.split(/\s+/).map((w) => w.length));
-  const size = title.length > 46 || longest > 17 ? "longer" : title.length > 22 || longest > 10 ? "long" : "";
-  const rows = [["changed", n("worse", "mark"), "changed"], ["gap", n("gap"), "can’t be compared"], ["todo", n("todo"), "not walked yet"], ["red", unsafe, "unsafe"]] as const;
+  const size = title.length > 46 || longest > 17 ? "longer" : title.length > 22 || longest > 12 ? "long" : "";
+  const changed = n("worse", "mark", "better");
+  const tiles = [["", n("worse"), "got worse"], ["", n("mark"), "new mark"], ["", n("better"), "got better"], ["", n("gap"), "can’t be compared"], ["", n("todo"), "not walked yet"], ["red", unsafe, "unsafe"]] as const;
   const entered = daysOf(c.items.map((x) => (x.moveOut.rating === null ? null : x.moveOut.enteredAt)));
+  const nobody = all > 0 && c.items.every((x) => x.moveOut.rating === null);
+  const rooms = [...new Set(c.items.map((x) => x.room))].map((name) => {
+    const own = c.items.filter((x) => x.room === name);
+    return { name, unsafe: own.filter(isUnsafe).length, changed: own.filter((x) => ["worse", "mark", "better"].includes(kindOf(x))).length };
+  });
+  const most = rooms.length <= ROOMS_SHOWN ? rooms : [...rooms].sort((a, b) => b.unsafe - a.unsafe || b.changed - a.changed).slice(0, ROOMS_SHOWN - 1);
+  const shown = rooms.filter((r) => most.includes(r));
+  // The panel has to fit between the name and the dates, whatever the apartment is like.
+  const tight = !i.finishedAt || shown.length > 7 || size !== "" || shown.some((r) => r.name.length > 24) || shown.filter((r) => r.unsafe).length > 3;
   return html`<section class="cover">
-${NIGHT}
-${building(c)}
-<div class="words">
+${NIGHT_LIT}
+<div class="head">
 <p class="kind-of">Move-out inspection report</p>
 <h1 class="${size}">${title}</h1>
 ${under && html`<p class="building ${under.length > 30 && "long"}">${under}</p>`}
-<div class="low">
 ${!i.finishedAt && html`<p class="draft"><b>Draft.</b> This inspection isn’t finished${missing.length > 0 && `: ${list(missing)}`}.</p>`}
-${c.items.every((x) => x.moveOut.rating === null) && c.items.length > 0 && html`<p class="say">${n("todo") ? "Nothing has been checked at move-out yet." : "Nobody could check anything at move-out."}</p>`}
-<dl class="tally ${c.items.length > 99 && "wide"}">
-<div><dt>${c.items.length === 1 ? "item" : "items"} in ${count(new Set(c.items.map((x) => x.room)).size, "room")}</dt><dd>${c.items.length}</dd></div>
-${rows.filter(([, many]) => many > 0).map(([kind, many, words]) => html`<div class="${kind === "red" && "red"}"><dt>${words}</dt><dd>${many}</dd></div>`)}
-</dl>
+</div>
+${building(c)}
+<div class="panel ${tight && "tight"}">
+${nobody ? html`<p class="say">${n("todo") ? "Nothing has been checked at move-out yet." : "Nobody could check anything at move-out."}</p>`
+    : html`<p class="big"><b>${changed}</b> of ${count(all, "item")} changed</p>
+${trusted(`<svg class="bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="2" fill="#1f3b56"/><rect width="${all ? ((changed / all) * 100).toFixed(1) : 0}" height="2" fill="#fff"/></svg>`)}`}
+<dl class="tiles">${tiles.filter(([, many]) => many > 0).map(([kind, many, words]) => html`<div class="${kind}"><dt>${words}</dt><dd>${many}</dd></div>`)}</dl>
+<p class="over-rooms"><span>${count(rooms.length, "room")}</span><span>Changed</span></p>
+<dl class="rooms">${shown.map((r) => html`<div class="${r.unsafe > 0 ? "first" : r.changed === 0 && "calm"}"><dt><b>${r.name}</b>${r.unsafe > 0 && html`<span>${r.unsafe} unsafe</span>`}</dt><dd>${r.changed}</dd></div>`)}</dl>
+${rooms.length > shown.length && html`<p class="more">and ${count(rooms.length - shown.length, "more room")}</p>`}
+</div>
 <dl class="facts">
 <div><dt>Move-in</dt><dd>${dates.moveIn}</dd></div>
 <div><dt>Move-out</dt><dd>${dates.moveOut}</dd></div>
 <div><dt>Ratings entered</dt><dd>${entered.length ? daysText(entered) : "None"}</dd></div>
 </dl>
-</div>
-</div>
 </section>`;
 }
+
+/** The navy head of a main part: its name, how many, and at most one more thing. */
+const plate = (id: string, title: string, many: number, more: Part = null) => html`<header class="plate">${NIGHT}<h2 id="${id}">${title}${many > 0 && html` <span>${many}</span>`}</h2>${more}</header>`;
 
 // ------------------------------------------------------------------ page 2
 
@@ -217,9 +243,8 @@ function glance(c: Ctx): Markup {
     return Array.from({ length: Math.ceil(own.length / 16) }, (_, n) => ({ room: n ? `${room}, continued` : room, items: own.slice(n * 16, n * 16 + 16) }));
   });
   return html`<section class="new-page">
-<h2 id="all">Condition at a glance</h2>
-${findings(c) && html`<p class="lead">${findings(c)}</p>`}
-<p class="keys"><span>${trusted(`<svg viewBox="0 0 12 12" aria-hidden="true">${diamond(6, 6, 4.6, "#fff", 1.2)}</svg>`)}Move-in</span><span>${trusted(`<svg viewBox="0 0 12 12" aria-hidden="true">${diamond(6, 6, 4.6, NOW, 1.2)}</svg>`)}Move-out</span><span>5 excellent, 4 good, 3 fair, 2 poor, 1 unsafe</span></p>
+${plate("all", "Condition at a glance", 0, findings(c) && html`<p class="lead">${findings(c)}</p>`)}
+<p class="keys"><span>${keyBlock("held")}At move-out</span><span>${keyBlock("lost")}Lost since move-in</span>${of(c, "better").length > 0 && html`<span>${keyBlock("gained")}Gained</span>`}${c.items.some((x) => x.moveOut.rating === null && x.moveIn.rating !== null) && html`<span>${keyBlock("unknown")}Not seen at move-out</span>`}<span>5 excellent, 4 good, 3 fair, 2 poor, 1 unsafe</span></p>
 <table class="all ${c.items.length > 32 && "dense"}" aria-labelledby="all">
 ${parts.map((part) => html`<tbody>${part.items.map((x, n) => html`<tr>${n === 0 && html`<th class="room" scope="rowgroup" rowspan="${part.items.length}">${part.room}</th>`}
 <td><a href="#item-${x.number}">${x.name}</a></td><td class="scale-in">${scale(x, "small")}</td><td class="was">${fromTo(x)}</td><td class="is">${outcome(x)}</td></tr>`)}</tbody>`)}
@@ -255,9 +280,10 @@ function itemBlock(c: Ctx, item: Item): Markup {
 <div class="where">${whereOf(item).map((line) => html`<p>${line}</p>`)}</div>
 <div class="proof">
 <div class="sides ${Math.max(item.moveIn.note.length, item.moveOut.note.length) > 700 && "stack"}">${sideOf(item, "moveIn", c.dates.moveIn)}${sideOf(item, "moveOut", c.dates.moveOut)}</div>
-${photoPair(c, item)}
+${!isSpread(item) && photoPair(c, item)}
 ${why && html`<div class="who">${why}</div>`}
 </div>
+${isSpread(item) && photoPair(c, item)}
 </article>`;
 }
 
@@ -267,28 +293,32 @@ const boxOf = (item: Item) => {
   return Math.min(1.9, Math.max(1.12, Math.min(...shapes))).toFixed(3);
 };
 
+/** Close-ups come on top of the view that matches move-in. Then every photo gets the same size, three to a row across the page, so none turns into a stamp. */
+const isSpread = (item: Item) => item.moveIn.photos.length !== item.moveOut.photos.length && Math.max(item.moveIn.photos.length, item.moveOut.photos.length) > 1;
+
 function photoPair(c: Ctx, item: Item): Part {
   if (item.moveIn.photos.length + item.moveOut.photos.length === 0) return null;
+  const spread = isSpread(item);
   const side = (when: When) => {
     const own = item[when].photos;
-    if (own.length === 0) return html`<div class="side"><figure class="shot"><div class="none">No ${sideName[when].toLowerCase()} photo</div></figure></div>`;
-    // One prints large. More go in pairs, with a large one first if the number is odd, so no gap is left.
-    const large = own.length % 2;
-    return html`<div class="side">${own.map((p, n) => shot(c, item, when, p, n >= large, own.length > 1 ? n + 1 : 0))}</div>`;
+    if (own.length === 0) return [html`<figure class="shot"><div class="none">No ${sideName[when].toLowerCase()} photo</div></figure>`];
+    return own.map((p, n) => shot(c, item, when, p, own.length > 1 ? n + 1 : 0, spread));
   };
-  return html`<div class="shots" style="--box:${boxOf(item)}">${side("moveIn")}${side("moveOut")}</div>`;
+  const both = [side("moveIn"), side("moveOut")] as const;
+  // The same number on both sides stands in two columns: move-in left, move-out right, one row for each view.
+  const shots = spread ? both.flat() : both[0].flatMap((x, n) => [x, both[1][n]!]);
+  return html`<div class="shots ${spread && "spread"}" style="--box:${boxOf(item)}">${shots}</div>`;
 }
 
-function shot(c: Ctx, item: Item, when: When, p: Photo, half: boolean, n: number): Markup {
+function shot(c: Ctx, item: Item, when: When, p: Photo, n: number, named: boolean): Markup {
   const data = c.photos.get(p.id);
   const added = dateText(localDay(p.addedAt) || "");
   const late = localDay(p.addedAt) && added !== c.dates[when];
-  return html`<figure class="shot ${half && "half"}">
+  return html`<figure class="shot">
 ${data ? html`<img src="${trusted(data)}" alt="${item.name}, ${item.room}. ${sideName[when]}${n ? ` photo ${n}` : ""}, ${c.dates[when]}">` : html`<div class="none">This ${sideName[when].toLowerCase()} photo couldn’t be opened</div>`}
-<figcaption>${[n > 0 ? `${sideName[when]} photo ${n}` : !late && `${sideName[when]} photo, ${c.dates[when]}`, late && `Added to the record ${added}`].filter(Boolean).join(". ")}</figcaption>
+<figcaption>${[n > 0 ? `${sideName[when]} photo ${n}` : !late ? `${sideName[when]} photo, ${c.dates[when]}` : named && `${sideName[when]} photo`, late && `Added to the record ${added}`].filter(Boolean).join(". ")}</figcaption>
 </figure>`;
 }
-
 
 /** What has to be said under the evidence. A label a person changed always says so, and so does one the tool wasn’t sure about. */
 function verdict(item: Item): Part {
@@ -316,7 +346,7 @@ function urgent(c: Ctx): Part {
   const unsafe = fixList(c.items).filter(isUnsafe);
   if (unsafe.length === 0) return null;
   return html`<section class="${!c.short && "new-page"}">
-<h2 id="urgent">Urgent <span>${unsafe.length}</span></h2>
+${plate("urgent", "Urgent", unsafe.length)}
 ${unsafe.map((x) => itemBlock(c, x))}
 </section>`;
 }
@@ -326,16 +356,17 @@ function changes(c: Ctx): Part {
   if (changed.length === 0) return null;
   const here = changed.filter((x) => !isUnsafe(x));
   const above = changed.filter(isUnsafe);
+  const better = of(c, "better").length; // a change too, listed on its own because it needs no label
   const helped = changed.some((x) => x.decision?.suggested);
   const other = changed.filter((x) => x.decision?.suggested && x.decision.suggested !== x.decision.label).length;
   const lead = [
     changed.every((x) => x.decision) && (helped ? `AI suggested labels. A person chose every one${other ? ` and changed ${other}` : ""}.` : "A person chose every label."),
+    better > 0 && `${better} got better.`,
     above.length > 0 && `${here.length === 0 ? "All of it is" : above.length === 1 ? "1 is" : `${above.length} are`} under Urgent.`,
   ];
   return html`<section class="${!c.short && !c.items.some(isUnsafe) && "new-page"}">
-<h2 id="changed">What changed <span>${changed.length}</span></h2>
-<p class="lead">${lead.filter(Boolean).join(" ")}</p>
-<dl class="meanings">${LABELS.map((l) => html`<div><dt><span class="n">${changed.filter((x) => x.decision?.label === l.value).length}</span>${labelTag(l.value)}</dt><dd>${l.meaning}</dd></div>`)}</dl>
+${plate("changed", "What changed", changed.length + better, html`<p class="lead">${lead.filter(Boolean).join(" ")}</p>
+<dl class="meanings">${LABELS.map((l) => html`<div><dt><span class="n">${changed.filter((x) => x.decision?.label === l.value).length}</span>${icon(l.value)}${labelName(l.value)}</dt><dd>${l.meaning}</dd></div>`)}</dl>`)}
 ${here.map((x) => itemBlock(c, x))}
 </section>`;
 }
@@ -398,8 +429,7 @@ function toFix(c: Ctx): Markup {
   const problem = (x: Item) => brief(problemOf(x), x);
   const place = [c.i.unit, c.i.building].filter(Boolean).join(", ");
   return html`<section class="${items.length + unseen.length > 0 && "new-page fix-page"}">
-<h2 id="fix">Fix before the next tenant ${items.length > 0 && html`<span>${items.length}</span>`}</h2>
-<p class="lead">${items.length === 0 ? (unseen.length ? `Nothing on the list yet, but ${count(unseen.length, "item")} ${unseen.length === 1 ? "has" : "have"} no move-out rating.` : "Nothing was rated poor or unsafe, and nothing was labelled maintenance.") : `${place}`}</p>
+${plate("fix", "Fix before the next tenant", items.length, html`<p class="lead">${items.length === 0 ? (unseen.length ? `Nothing on the list yet, but ${count(unseen.length, "item")} ${unseen.length === 1 ? "has" : "have"} no move-out rating.` : "Nothing was rated poor or unsafe, and nothing was labelled maintenance.") : `${place}`}</p>`)}
 ${items.length + unseen.length > 0 && html`<table class="jobs ${items.length + unseen.length > 14 && "dense"}" aria-labelledby="fix">
 <thead><tr><th scope="col" class="tick"></th><th scope="col" class="what">What</th><th scope="col">Problem</th><th scope="col" class="trade">Trade</th><th scope="col" class="done">Done on</th></tr></thead>
 ${group(html`<span class="red">${icon("unsafe")}Unsafe, fix first</span>`, items.filter(isUnsafe), problem)}
