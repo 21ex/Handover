@@ -38,8 +38,6 @@ export interface End {
   go: "walk" | "report";
 }
 
-const few = (words: string[]) => (words.length > 2 ? `${words.slice(0, 1).join("")} and ${words.length - 1} more` : list(words));
-
 /** What the last screen says. Only "All done" when every item was looked at, and never "nothing" for something nobody saw. */
 export function endOf(inspection: Inspection): End {
   const { items } = inspection;
@@ -57,7 +55,7 @@ export function endOf(inspection: Inspection): End {
     const reasons = [...new Set(unseen.map((i) => i.moveOut.notCheckedReason.trim()).filter(Boolean))];
     return say(s.total === 1 ? "Nobody could check it" : `Nobody could check the ${s.total} items`, "walk", reasons.length === 1 ? `“${reasons[0]}”` : "");
   }
-  const missed = unseen.length ? `${few(unseen.map((i) => i.name))} ${unseen.length === 1 ? "wasn’t" : "weren’t"} checked` : "";
+  const missed = unseen.length ? `Not checked: ${unseen.length === 1 ? `${unseen[0]!.name} (${unseen[0]!.room})` : n(unseen.length, "item")}` : "";
   if (compared === 0) return say("Nothing to compare", "report", missed, unsafe, unseen.length < s.total ? "No move-in ratings" : "");
   if (missed) return say(s.toDecide ? "All decided" : "No label to choose", "report", counts, missed);
   if (s.toDecide === 0 && s.cannotCompare === 0) return say(s.better ? "Nothing got worse" : "Nothing changed", "report", counts || n(s.total, "item"));
@@ -86,10 +84,9 @@ export interface Chosen {
 /** The two ratings in words: "Excellent to Poor". */
 export function ratingsLine(item: Item): string {
   const a = item.moveIn.rating, b = item.moveOut.rating;
-  const now = b === null ? (item.moveOut.status === "todo" ? "not walked yet" : "not checked") : ratingWord(b);
-  if (a === null) return b === null ? "Not rated" : `No move-in rating, now ${now}`;
-  if (b === null) return `Was ${ratingWord(a)}, ${now}`;
-  return a === b ? `Still ${now}` : `${ratingWord(a)} to ${now}`;
+  if (a === null) return b === null ? "Not rated" : `No move-in rating, now ${ratingWord(b)}`;
+  if (b === null) return `Was ${ratingWord(a)}`;
+  return a === b ? `Still ${ratingWord(b)}` : `${ratingWord(a)} to ${ratingWord(b)}`;
 }
 
 /** Why an item takes no label. Empty when it does take one. */

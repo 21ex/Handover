@@ -147,8 +147,8 @@ describe("the last screen", () => {
 
   it("says all done only when every item was looked at", () => {
     expect(words([decided(item(5, 2), "wear"), decided(item(4, 1), "damage"), item(4, 4)])).toBe("All done. 2 changes, 1 unsafe");
-    expect(words([decided(item(5, 2), "wear"), item(4, null, { name: "Railing" })])).toBe("All decided. 1 change. Railing wasn’t checked");
-    expect(words([decided(item(5, 2), "wear"), ...locked])).toMatch(/^All decided\. 1 change\. Thing \d+ and 19 more weren’t checked$/);
+    expect(words([decided(item(5, 2), "wear"), item(4, null, { name: "Railing" })])).toBe("All decided. 1 change. Not checked: Railing (Hall)");
+    expect(words([decided(item(5, 2), "wear"), ...locked])).toBe("All decided. 1 change. Not checked: 20 items");
     expect(end([decided(item(5, 2), "wear"), item(4, "todo")])).toMatchObject({ title: "1 left to walk", lines: ["1 change"], go: "walk" });
     expect(end([item(4, "todo"), item(4, "todo")])).toMatchObject({ title: "Nothing walked yet", go: "walk" });
   });
@@ -204,7 +204,7 @@ describe("who decided", () => {
   it("says why an item takes no label, and the two ratings in words", () => {
     expect([item(null, 3), item(2, 5), item(4, 4), item(4, "todo"), worse].map(standing)).toEqual(["Can’t be compared", "Got better", "Same as at move-in", "Not walked yet", ""]);
     expect([item(5, 2), item(4, 4), item(null, 3), item(4, null), item(4, "todo"), item(null, null)].map(ratingsLine))
-      .toEqual(["Excellent to Poor", "Still Good", "No move-in rating, now Fair", "Was Good, not checked", "Was Good, not walked yet", "Not rated"]);
+      .toEqual(["Excellent to Poor", "Still Good", "No move-in rating, now Fair", "Was Good", "Was Good", "Not rated"]);
   });
 });
 
