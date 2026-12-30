@@ -29,8 +29,8 @@
   .g-stage { position: relative; flex: 1 1 0; display: grid; place-items: center; min-width: 0; min-height: 220px; container-type: size; }
   .g-panel { position: sticky; z-index: 2; bottom: max(var(--inset), env(safe-area-inset-bottom)); margin: auto var(--inset) max(var(--inset), env(safe-area-inset-bottom)); padding: 22px var(--pad) var(--pad); border-radius: var(--r-sheet); }
   /* A pane: clear, with a rim that is brightest where the light falls on it. */
-  :is(.g-panel, .g-side, .g-pane) { background: var(--pane); box-shadow: var(--pane-lift); -webkit-backdrop-filter: blur(28px) saturate(1.9); backdrop-filter: blur(28px) saturate(1.9); }
-  :is(.g-panel, .g-side, .g-pane, .g-sheet-in)::before { content: ""; position: absolute; z-index: 1; inset: 0; padding: 1px; border-radius: inherit; background: var(--pane-rim); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+  :is(.g-panel, .g-side.g-glass, .g-pane) { background: var(--pane); box-shadow: var(--pane-lift); -webkit-backdrop-filter: blur(28px) saturate(1.9); backdrop-filter: blur(28px) saturate(1.9); }
+  :is(.g-panel, .g-pane, .g-sheet-in)::before { content: ""; position: absolute; z-index: 1; inset: 0; padding: 1px; border-radius: inherit; background: var(--pane-rim); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
   .g-foot:empty { display: none; }
   .g-panel .g-dock { position: static; margin: var(--s-5) 0 0; padding: 0; }
   .g-panel .g-dock::before { content: none; }
@@ -80,7 +80,7 @@
 
   /* ---------------------------------------------------------------- the dock */
   .g-dock { position: sticky; z-index: 9; bottom: 0; margin-top: auto; padding: var(--s-5) var(--side) max(var(--s-5), calc(env(safe-area-inset-bottom) + 4px)); pointer-events: none; }
-  .g-dock::before { content: ""; position: absolute; z-index: -1; inset: -28px 0 0; background: linear-gradient(transparent, var(--base) 80%); }
+  .g-dock::before { content: ""; position: absolute; z-index: -1; inset: -28px 0 0; background: linear-gradient(transparent, var(--base) 62%); }
   .g-dock > div { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
   .g-dock.inside { position: static; margin: 0; padding: var(--s-4) 0 0; }
   .g-dock.inside::before { content: none; }
@@ -126,7 +126,7 @@
   .g-tile[data-said]:not([aria-pressed="true"]) { background: var(--ai); box-shadow: var(--ai-edge); }
   .g-tile[aria-disabled="true"] { cursor: default; }
   .g-tiles:not(:has([aria-busy])) .g-tile[aria-disabled="true"]:not([aria-pressed="true"]) { opacity: .5; }
-  @media screen and (max-width: 359px) { .g-tiles { gap: 6px; } .g-tile { font-size: .875rem; letter-spacing: -.03em; } }
+  @media screen and (max-width: 379px) { .g-tiles { gap: 6px; } .g-tile { font-size: .875rem; letter-spacing: -.02em; } }
 
   /* ---------------------------------------------------------------- the two photos */
   .g-pair { --one: calc((var(--pair-h, clamp(200px, 100dvh - 404px, 540px)) - 5px) / 2); position: relative; display: grid; gap: 5px; margin-inline: var(--side-photo); }
@@ -177,6 +177,7 @@
     .g-panel { margin-inline: 0; }
     .g-screen[data-side] { display: grid; grid-template-columns: var(--panel-w) minmax(0, 1fr); gap: var(--s-4); max-width: none; padding-inline: max(20px, (100vw - var(--page)) / 2); }
     .g-side { position: sticky; top: 20px; height: calc(100dvh - 40px); overflow: hidden auto; padding: var(--s-5); border-radius: var(--r-sheet); scrollbar-width: none; }
+    .g-side.g-glass { box-shadow: var(--flat-edge), var(--pane-lift); }   /* it scrolls, so its rim can't be a drawing */
     .g-screen[data-side] > .g-column { width: 100%; max-width: none; margin: 0; }
     .g-panel { bottom: 20px; margin-bottom: 20px; }
     .g-top::before { inset-inline: -40px; -webkit-mask: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }

@@ -62,6 +62,7 @@
 @media screen and (max-width: 1360px) { :root { --list-w: 296px; --board-pad: 20px; --gutter: 8px; --decide-h: 72px; --go-w: 232px; --panel-w: 340px; } }
 @media screen and (max-width: 1100px) { :root { --list-w: 280px; --decide-h: 92px; --go-w: 176px; --t-words: 400 1.75rem/2.25rem var(--font-big); } }
 @media screen and (max-width: 720px), (pointer: coarse) { :root { --control-s: 48px; } }
+@media screen and (max-width: 379px) { :root { --inset: 8px; --pad: 14px; --side: 22px; --side-words: 22px; --side-photo: 8px; } }
 @media screen and (max-width: 720px) { :root { --board-pad: 16px; --gutter: 0px; --decide-h: 56px; } }
 
 /* ------------------------------------------------------------------ the one theme */

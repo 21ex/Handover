@@ -149,8 +149,10 @@ export function TextBox({ id, label, bare, value, onChange, placeholder, rows = 
       el.style.height = `${el.scrollHeight + 2}px`;
     };
     fit();
-    addEventListener("resize", fit); // turning the phone changes how many lines the words take
-    return () => removeEventListener("resize", fit);
+    // Turning the phone changes how many lines the words take, and so does the font arriving a moment later.
+    addEventListener("resize", fit);
+    document.fonts.addEventListener("loadingdone", fit);
+    return () => { removeEventListener("resize", fit); document.fonts.removeEventListener("loadingdone", fit); };
   }, [text]);
   return (
     <div className="w-field" data-bare={bare || undefined}>

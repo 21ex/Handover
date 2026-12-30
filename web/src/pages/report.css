@@ -49,6 +49,7 @@
     .rep-panel .g-dock { position: static; }
     .rep-panel .g-panel { position: static; flex: 1; min-height: 0; margin: 0; padding-block: 12px 16px; overflow: hidden auto; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
     .rep-panel .g-panel::before { content: none; }
+    .rep-panel .g-panel:has(.rep-left) { padding-bottom: 32px; -webkit-mask: linear-gradient(#000 calc(100% - 36px), transparent); mask: linear-gradient(#000 calc(100% - 36px), transparent); }
     .rep-panel > .g-dock { margin: 0; padding: 0 var(--pad) var(--pad); }
     .rep-panel > .g-dock::before { content: none; }
     .rep-panel .rep-left { background: none; box-shadow: none; }
