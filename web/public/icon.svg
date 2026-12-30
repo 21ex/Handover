@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#0b1825"/>
-  <g fill="none" stroke="#f2f7fb" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M168 392V132a12 12 0 0 1 12-12h152a12 12 0 0 1 12 12v260"/>
-    <path d="M128 392h256"/>
-    <path d="M214 262l32 32 56-64"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><title>Handover</title><rect width="32" height="32" rx="7" fill="#16181b"/><path fill="#fff" d="M8 7h3v7.5h5V7h8v18h-8v-7.5h-5V25H8z"/></svg>
