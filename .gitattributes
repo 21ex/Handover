@@ -1,0 +1,8 @@
+# Text files keep LF line endings on every system. The tests and the prompts depend on it.
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.webp binary
+*.glb binary
+*.xlsx binary
+*.woff2 binary

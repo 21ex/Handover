@@ -432,7 +432,7 @@ describe("the PDF", () => {
     expect(browserPlaces("darwin", { CHROME_PATH: "/mine" })[0]).toBe("/mine");
     expect(browserPlaces("darwin", {})).toContain("/Applications/Brave Browser.app/Contents/MacOS/Brave Browser");
     expect(browserPlaces("win32", { PROGRAMFILES: "C:\\Program Files" })).toContain("C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe");
-    expect(browserPlaces("linux", { PATH: "/usr/bin" })).toContain("/usr/bin/chromium");
+    expect(browserPlaces("linux", { PATH: "/usr/bin" }).map((p) => p.replaceAll("\\", "/"))).toContain("/usr/bin/chromium");
   });
 
   it("says plainly when there is no browser", async () => {
