@@ -44,11 +44,11 @@ function Changes({ inspection, ai, opened }: { inspection: Inspection; ai: Healt
   const left = s.toDecide - s.decided;
   const walking = s.entered < s.total;
 
-  const goTo = (id: string) => {
+  const goTo = (id: string, jump = false) => {
     if (!order.some((i) => i.id === id)) return;
     setCurrentId(id);
     const card = document.getElementById(`item-${id}`);
-    card?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    card?.scrollIntoView({ block: "start", behavior: jump || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     card?.focus({ preventScroll: true });
   };
   const nextOpen = () => {
@@ -59,7 +59,7 @@ function Changes({ inspection, ai, opened }: { inspection: Inspection; ai: Healt
   };
 
   // The address can name an item, as the links on the Report page do. An unknown one opens the page as usual.
-  useEffect(() => { if (opened) goTo(opened); }, [opened]);
+  useEffect(() => { if (opened) goTo(opened, true); }, [opened]);
 
   // Keep the current item in view in the side list, without moving the page.
   const rail = useRef<HTMLElement>(null);
