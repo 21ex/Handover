@@ -235,6 +235,50 @@ describe("a phone that sends the same change twice", () => {
   });
 });
 
+describe("two devices on one item", () => {
+  const same = (i: Inspection, seen: string | null) => ({ rating: numbered(i, 1).moveIn.rating, status: "rated", notCheckedReason: "", via: "tap", ifEnteredAt: seen });
+
+  it("never lets a late “same as move-in” replace a rating that phone hadn't seen", async () => {
+    const made = await importSample();
+    const unsafe = await ok("PATCH", at(made, 1, "move-out"), { rating: 1, note: "Bare wires" });
+    await refused(409, "This item was rated 1 Unsafe in the meantime. That rating was kept.", "PATCH", at(made, 1, "move-out"), same(made, null), { "x-change-id": "late" });
+    expect(await current(made)).toEqual(unsafe);
+
+    await ok("PATCH", at(made, 1, "move-out"), { status: "not_checked", notCheckedReason: "Locked" });
+    await refused(409, "This item was marked as not checked in the meantime (“Locked”). That was kept.", "PATCH", at(made, 1, "move-out"), same(made, null));
+    await refused(409, "rated 5 Excellent in the meantime", "PATCH", at(await ok("PATCH", at(made, 1, "move-out"), { rating: 5 }), 1, "move-out"), { status: "todo", ifEnteredAt: numbered(unsafe, 1).moveOut.enteredAt }); // a late undo
+    await ok("PATCH", at(made, 1, "move-out"), { status: "todo" });
+    await refused(409, "This item’s answer was cleared in the meantime. Look at it again.", "PATCH", at(made, 1, "move-out"), same(made, numbered(unsafe, 1).moveOut.enteredAt));
+  });
+
+  it("takes it when nothing was entered since, whatever else changed on the item", async () => {
+    const made = await importSample();
+    await ok("PATCH", at(made, 1, "move-out"), { note: "Hinge squeaks" });
+    await ok("POST", at(made, 1, "photos/moveIn"), photoForm());
+    let i = await ok("PATCH", at(made, 1, "move-out"), same(made, null));
+    expect(numbered(i, 1).moveOut).toMatchObject({ rating: numbered(made, 1).moveIn.rating, status: "rated", note: "Hinge squeaks" });
+    expect(JSON.stringify(i)).not.toContain("ifEnteredAt");
+
+    i = await ok("PATCH", at(made, 1, "move-out"), { rating: 2 });
+    i = await ok("PATCH", at(made, 1, "move-out"), same(made, numbered(i, 1).moveOut.enteredAt)); // this person saw the 2
+    expect(numbered(i, 1).moveOut.rating).toBe(numbered(made, 1).moveIn.rating);
+  });
+
+  it("doesn't refuse a phone its own answer when the reply was lost and a note was added", async () => {
+    const made = await importSample();
+    await ok("PATCH", at(made, 1, "move-out"), same(made, null), { "x-change-id": "first" });
+    const i = await ok("PATCH", at(made, 1, "move-out"), { ...same(made, null), note: "Squeaks" }, { "x-change-id": "second" });
+    expect(numbered(i, 1).moveOut).toMatchObject({ rating: numbered(made, 1).moveIn.rating, note: "Squeaks" });
+    await refused(400, "nothing to save", "PATCH", at(made, 1, "move-out"), { ifEnteredAt: null });
+  });
+
+  it("leaves a phone that doesn't send it working as before", async () => {
+    const made = await importSample();
+    await ok("PATCH", at(made, 1, "move-out"), { rating: 1 });
+    expect(numbered(await ok("PATCH", at(made, 1, "move-out"), { rating: 4 }), 1).moveOut.rating).toBe(4);
+  });
+});
+
 describe("suggestions", () => {
   it("asks once after quick edits, saves the answer and tells the screens", async () => {
     await start({}, 40);

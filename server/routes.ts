@@ -71,14 +71,26 @@ function enterMoveOut(item: Item, edit: MoveOutEdit, stamp: string) {
   if (status === "not_checked" && !reason.trim()) throw new Problem("Say why it couldn’t be checked.");
   if (status !== "not_checked" && edit.notCheckedReason?.trim()) throw new Problem("A reason only goes with an item that couldn’t be checked.");
 
-  const before = JSON.stringify([out.status, out.rating, out.notCheckedReason]);
+  const answer = () => JSON.stringify([out.status, out.rating, out.notCheckedReason]);
+  const before = answer();
+  const earlier = { ...out };
   out.status = status;
   out.rating = rating;
   out.notCheckedReason = status === "not_checked" ? reason : "";
+  if (edit.ifEnteredAt !== undefined && answer() !== before && !isWhatTheySaw(earlier, edit.ifEnteredAt)) throw new Problem(keptInstead(earlier), 409);
   if (edit.note !== undefined) out.note = edit.note;
   if (edit.via !== undefined) out.via = edit.via;
-  if (JSON.stringify([out.status, out.rating, out.notCheckedReason]) !== before) out.enteredAt = stamp;
+  if (answer() !== before) out.enteredAt = stamp;
   if (status === "todo") out.via = out.enteredAt = null;
+}
+
+/** `enteredAt` moves with every new rating or reason, and with nothing else. Null is an item nobody had answered. */
+const isWhatTheySaw = (out: Item["moveOut"], seen: string | null) => (seen === null ? out.status === "todo" : out.enteredAt === seen);
+
+function keptInstead(out: Item["moveOut"]): string {
+  if (out.status === "todo") return "This item’s answer was cleared in the meantime. Look at it again.";
+  if (out.status === "not_checked") return `This item was marked as not checked in the meantime (“${out.notCheckedReason.trim()}”). That was kept.`;
+  return `This item was rated ${out.rating} ${RATINGS.find((r) => r.value === out.rating)!.word} in the meantime. That rating was kept.`;
 }
 
 /** After any edit: a decision made on other facts no longer stands, and neither does an answer about them. */
@@ -330,6 +342,11 @@ const MoveOutBody = z.object({
   status: z.enum(["todo", "rated", "not_checked"], { error: "That isn’t something an item can be marked as." }).optional(),
   notCheckedReason: text("The reason", 500).optional(),
   via: z.enum(["tap", "voice"], { error: "An entry is either tapped or spoken." }).nullable().optional(),
+  /**
+   * The item's moveOut.enteredAt in the server's copy this person was looking at. If someone has answered it since, the
+   * change is refused instead of replacing their answer. For "same as move-in" and its undo, which are entered without a look at the newest rating.
+   */
+  ifEnteredAt: text("The time of the last answer", 40).nullable().optional(),
 });
 const NewItemBody = z.object({
   room: needed("The room", 80),
@@ -514,7 +531,7 @@ export function createApp(parts: Parts) {
 
   app.patch("/api/inspections/:id/items/:itemId/move-out", textLimit, async (c) => {
     const edit = await bodyOf(c, MoveOutBody);
-    if (Object.values(edit).every((v) => v === undefined)) throw new Problem("There was nothing to save.");
+    if (Object.entries(edit).every(([name, v]) => name === "ifEnteredAt" || v === undefined)) throw new Problem("There was nothing to save.");
     return c.json(await changeItem(c, (item, stamp) => enterMoveOut(item, edit, stamp)));
   });
 
