@@ -74,17 +74,3 @@ export const daysOf = (moments: (string | null | undefined)[]): string[] =>
 export function daysText(days: string[]): string {
   return days.length > 2 ? `${days[0]} to ${days.at(-1)}` : list(days);
 }
-
-/** Which drawing stands for a room, from the words in its name. A drawing of the kind of room, never of this one. */
-const ROOM_WORDS: [RegExp, string][] = [
-  [/\b(bath|bathroom|ensuite|en-suite|washroom|powder|wc|toilet|shower)/i, "bathroom"],
-  [/\b(kitchen|kitchenette|pantry)/i, "kitchen"],
-  [/\b(laundry|washer|utility)/i, "laundry"],
-  [/\b(balcony|patio|terrace|deck|porch|yard)/i, "balcony"],
-  [/\b(bed|bedroom|nursery)/i, "bedroom"],
-  [/\bdining/i, "dining"],
-  [/\b(office|study|den)\b/i, "office"],
-  [/\b(living|family|lounge|sitting)/i, "living"],
-  [/\b(entrance|entry|entryway|hall|hallway|foyer|lobby|vestibule|corridor)\b/i, "entrance"],
-];
-export const drawingOf = (room: string) => ROOM_WORDS.find(([words]) => words.test(room))?.[1] ?? "room";

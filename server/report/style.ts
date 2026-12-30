@@ -57,7 +57,7 @@ b { font-weight: 650; }
 .cover .night { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cover .home { position: absolute; right: 0.5in; bottom: 0.6in; width: 4.65in; height: 7.6in; }
 .cover .words { position: relative; height: 100%; display: flex; flex-direction: column; }
-.cover .line { display: block; width: 100%; height: 1pt; }
+.cover .line { flex: none; display: block; width: 100%; height: 1pt; }
 .cover .kind-of { margin-top: 13pt; font-size: 12pt; line-height: 16pt; color: #c9ccd4; }
 .cover h1 { margin-top: 34pt; max-width: 100%; font-weight: 700; letter-spacing: -0.03em; line-height: 0.98; font-size: 82pt; }
 .cover h1.long { font-size: 52pt; line-height: 1.02; }
@@ -122,7 +122,7 @@ h2.small { font-size: 20pt; line-height: 24pt; letter-spacing: -0.02em; }
 .item .name { display: flex; flex-wrap: wrap; align-items: center; gap: 3pt 7pt; }
 h3 { font-size: 16pt; line-height: 20pt; font-weight: 650; letter-spacing: -0.018em; }
 h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
-.item .by { flex: 0 1 auto; max-width: 190pt; margin-left: 2pt; font-size: 8.5pt; line-height: 11pt; color: var(--ink-2); }
+.item .by { flex: 0 1 auto; max-width: 190pt; font-size: 8.5pt; line-height: 11pt; color: var(--ink-2); }
 .item .where { margin-top: 5pt; color: var(--ink-2); font-size: 9pt; line-height: 12.5pt; }
 .item .where p:first-child { color: var(--ink); font-weight: 600; }
 .item > header .scale { display: block; width: 1.6in; height: 25pt; }
@@ -152,7 +152,7 @@ h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
 
 /* ---- Items without a label: then and now on one line */
 .pairs { display: table; width: 100%; table-layout: fixed; margin-top: 6pt; }
-.over { display: table-header-group; }
+.over { display: table-header-group; break-inside: avoid; }
 .under { display: table-row-group; }
 .pair { display: grid; grid-template-columns: 1.43in 1fr 1fr; gap: 0 14pt; padding: 5pt 0 6pt; border-top: 0.5pt solid var(--hair); break-inside: avoid; }
 .pair.long { break-inside: auto; }
@@ -165,8 +165,14 @@ h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
 .pair .shots { grid-column: 2 / -1; }
 .pair .side-of { font-size: 9pt; color: var(--ink-2); }
 
+.still { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14pt; margin-top: 7pt; border-top: 0.75pt solid var(--rule); }
+.still article { padding: 5pt 0; border-bottom: 0.5pt solid var(--hair); font-size: 9pt; line-height: 12pt; color: var(--ink-2); break-inside: avoid; }
+.still h3 { font-size: 11pt; line-height: 14pt; letter-spacing: -0.005em; color: var(--ink); }
+.lead.step { margin-top: 10pt; font-size: 10pt; line-height: 14pt; color: var(--ink); font-weight: 600; }
+.pairs + .lead { margin-top: 9pt; font-size: 10pt; line-height: 14pt; }
+
 .how { break-inside: avoid; }
-.how ul { list-style: none; margin-top: 8pt; columns: 2; column-gap: 20pt; font-size: 9pt; line-height: 13pt; color: var(--ink-2); }
+.how ul { list-style: none; margin-top: 7pt; columns: 2; column-gap: 20pt; font-size: 9pt; line-height: 12.5pt; color: var(--ink-2); }
 .how li { break-inside: avoid; padding-bottom: 6pt; }
 
 /* ---- Fix list: one page to pull out and take along */
@@ -183,12 +189,14 @@ h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
 .jobs tbody:not(.group) tr:first-child td { border-top: 0.75pt solid var(--rule); }
 .jobs .tick { width: 22pt; }
 .jobs .what { width: 1.75in; }
+.jobs .what span { display: block; }
+.jobs.dense .what span { display: inline; } .jobs.dense .what span::before { content: ", "; }
 .jobs .trade { width: 1.3in; }
 .jobs .done { width: 0.95in; padding-right: 0; }
 .jobs td.done { border-bottom: 0.75pt solid var(--rule); }
 .box { display: block; width: 10.5pt; height: 10.5pt; margin-top: 1.5pt; border: 1pt solid var(--ink); border-radius: 2.5pt; }
 .jobs.dense { font-size: 9pt; line-height: 12pt; }
-.jobs.dense td { padding-top: 3.2pt; padding-bottom: 3.2pt; }
+.jobs.dense td { padding-top: 2.7pt; padding-bottom: 2.7pt; }
 .fix-page { page: fix; }
 
 @media screen {
@@ -220,6 +228,7 @@ h3.longname { font-size: 12.5pt; line-height: 16pt; letter-spacing: -0.01em; }
   .item { grid-template-columns: 1fr; } .item > header { grid-template-columns: 1fr; gap: 8pt; }
   .item .where, .item .by, .sides .date, .who { font-size: 10.5pt; line-height: 15pt; }
   .meanings { display: grid; gap: 10pt; }
+  .still { grid-template-columns: 1fr 1fr; }
   .meanings dd { font-size: 10.5pt; line-height: 15pt; }
   .pair { grid-template-columns: 1fr 1fr; gap: 4pt 12pt; }
   .pair > div:first-child, .pair .foot, .pair .shots { grid-column: 1 / -1; }
